@@ -1,0 +1,17 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"type": "npm",
+			"script": "db:push",
+			"path": "Interactive-Map-Explorer-main/frontend",
+			"problemMatcher": [],
+			"label": "npm: db:push - Interactive-Map-Explorer-main/frontend",
+			"detail": "drizzle-kit push",
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			}
+		}
+	]
+}

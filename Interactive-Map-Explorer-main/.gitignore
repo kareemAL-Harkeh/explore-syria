@@ -1,0 +1,38 @@
+# ==========================================
+# Node.js & React Frontend
+# ==========================================
+node_modules/
+.pnpm-store/
+build/
+dist/
+.cache/
+*.log
+.env
+.env.local
+.env.development.local
+.env.production.local
+
+# ==========================================
+# .NET Backend & C#
+# ==========================================
+bin/
+obj/
+out/
+.vs/
+.vscode/
+*.user
+*.userosscache
+*.sln.docstates
+appsettings.Development.json
+appsettings.Local.json
+
+# Database & Local Files
+*.db
+*.sqlite
+*.sqlite3
+
+# ==========================================
+# OS & System Files
+# ==========================================
+.DS_Store
+Thumbs.db
