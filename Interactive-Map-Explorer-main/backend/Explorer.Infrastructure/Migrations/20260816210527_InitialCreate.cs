@@ -9,7 +9,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Explorer.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialApplicationSchema : Migration
+    public partial class InitialCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -203,14 +203,80 @@ namespace Explorer.Infrastructure.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
+            migrationBuilder.CreateTable(
+                name: "Posts",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Title = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    Content = table.Column<string>(type: "text", nullable: false),
+                    ImageUrl = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: false),
+                    AuthorId = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    AuthorName = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: false),
+                    RegionId = table.Column<string>(type: "text", nullable: true),
+                    Category = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Posts", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Posts_Regions_RegionId",
+                        column: x => x.RegionId,
+                        principalTable: "Regions",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Comments",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    PostId = table.Column<Guid>(type: "uuid", nullable: false),
+                    UserId = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    UserName = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: false),
+                    Text = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Comments", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Comments_Posts_PostId",
+                        column: x => x.PostId,
+                        principalTable: "Posts",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "PostLikes",
+                columns: table => new
+                {
+                    PostId = table.Column<Guid>(type: "uuid", nullable: false),
+                    UserId = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    LikedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PostLikes", x => new { x.PostId, x.UserId });
+                    table.ForeignKey(
+                        name: "FK_PostLikes_Posts_PostId",
+                        column: x => x.PostId,
+                        principalTable: "Posts",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
             migrationBuilder.InsertData(
                 table: "AspNetRoles",
                 columns: new[] { "Id", "ConcurrencyStamp", "Name", "NormalizedName" },
                 values: new object[,]
                 {
-                    { "roles-admin-guid-001", "560fc41e-c9e6-415a-9b06-3b21c95baad5", "Admin", "ADMIN" },
-                    { "roles-influencer-guid-003", "18cc3922-f0be-4ab2-8979-8313eda10de9", "Influencer", "INFLUENCER" },
-                    { "roles-user-guid-002", "c37d6bd2-fddb-4586-8c76-3b4ba081aa72", "User", "USER" }
+                    { "roles-admin-guid-001", "a0294c32-51a4-4d2a-b3ef-4f5ad486edf2", "Admin", "ADMIN" },
+                    { "roles-influencer-guid-003", "dc0cb66b-640d-4510-9c41-b83ecf80b872", "Influencer", "INFLUENCER" },
+                    { "roles-user-guid-002", "96e3d80f-f698-4394-8161-ae445616df73", "User", "USER" }
                 });
 
             migrationBuilder.InsertData(
@@ -218,9 +284,9 @@ namespace Explorer.Infrastructure.Migrations
                 columns: new[] { "Id", "AccessFailedCount", "Address", "ConcurrencyStamp", "CreatedAt", "DateOfBirth", "Email", "EmailConfirmed", "FullName", "LockoutEnabled", "LockoutEnd", "NormalizedEmail", "NormalizedUserName", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "SecurityStamp", "TwoFactorEnabled", "UserName", "UserRole" },
                 values: new object[,]
                 {
-                    { "user-admin-001", 0, "Damascus Head Office", "STATIC-CONCURRENCY-FOR-ADMIN-USER-001", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), new DateTime(1995, 5, 15, 0, 0, 0, 0, DateTimeKind.Utc), "admin@interactive-map.local", true, "System Administrator", false, null, "ADMIN@INTERACTIVE-MAP.LOCAL", "ADMIN@INTERACTIVE-MAP.LOCAL", "AQAAAAIAAYagAAAAEFRTBCos+1aTGQn8t3YbHle29MvG4mUHEEiC16o84cURGRkWpBhDR+IbjR/x1UvXvw==", null, false, "STATIC-STAMP-FOR-ADMIN-USER-001", false, "admin@interactive-map.local", "Admin" },
-                    { "user-influencer-003", 0, "Latakia, Syria", "STATIC-CONCURRENCY-FOR-INFLUENCER-USER-003", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), new DateTime(1998, 3, 10, 0, 0, 0, 0, DateTimeKind.Utc), "traveler.syria@influencers.local", true, "Syrian Explorer Influencer", false, null, "TRAVELER.SYRIA@INFLUENCERS.LOCAL", "TRAVELER.SYRIA@INFLUENCERS.LOCAL", "AQAAAAIAAYagAAAAEI90PjYAu1O6TJuHcubd7dzk7x2AW5jr4ixF4yemXH9xigAaf3yP6QEOEqmwbJ7fHg==", null, false, "STATIC-STAMP-FOR-INFLUENCER-USER-003", false, "traveler.syria@influencers.local", "Influencer" },
-                    { "user-standard-002", 0, "Aleppo, Syria", "STATIC-CONCURRENCY-FOR-STANDARD-USER-002", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), new DateTime(2001, 8, 20, 0, 0, 0, 0, DateTimeKind.Utc), "kareem@explorer.local", true, "Kareem Firas", false, null, "KAREEM@EXPLORER.LOCAL", "KAREEM@EXPLORER.LOCAL", "AQAAAAIAAYagAAAAECRdD8m1YOnXcScMW0hcoeDVhZQHdG3XE+yflsX+hjhIxweU4hTciZ6bSYY2qXWQ6w==", null, false, "STATIC-STAMP-FOR-STANDARD-USER-002", false, "kareem@explorer.local", "User" }
+                    { "user-admin-001", 0, "Damascus Head Office", "STATIC-CONCURRENCY-FOR-ADMIN-USER-001", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), new DateTime(1995, 5, 15, 0, 0, 0, 0, DateTimeKind.Utc), "admin@interactive-map.local", true, "System Administrator", false, null, "ADMIN@INTERACTIVE-MAP.LOCAL", "ADMIN@INTERACTIVE-MAP.LOCAL", "AQAAAAIAAYagAAAAEGLTQnPLv6ep07dCdn4F4BOuqP8QDtf54R6Xp6Tr1lizm3i2UbCRZazMCj2T8gnDCw==", null, false, "STATIC-STAMP-FOR-ADMIN-USER-001", false, "admin@interactive-map.local", "Admin" },
+                    { "user-influencer-003", 0, "Latakia, Syria", "STATIC-CONCURRENCY-FOR-INFLUENCER-USER-003", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), new DateTime(1998, 3, 10, 0, 0, 0, 0, DateTimeKind.Utc), "traveler.syria@influencers.local", true, "Syrian Explorer Influencer", false, null, "TRAVELER.SYRIA@INFLUENCERS.LOCAL", "TRAVELER.SYRIA@INFLUENCERS.LOCAL", "AQAAAAIAAYagAAAAEABLcaU1gwQhSvsuHKNfjl7Qmo62o7bgLTP+C/8cN/8gac1b1hnGyIkTj8cHrDCBqw==", null, false, "STATIC-STAMP-FOR-INFLUENCER-USER-003", false, "traveler.syria@influencers.local", "Influencer" },
+                    { "user-standard-002", 0, "Aleppo, Syria", "STATIC-CONCURRENCY-FOR-STANDARD-USER-002", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), new DateTime(2001, 8, 20, 0, 0, 0, 0, DateTimeKind.Utc), "kareem@explorer.local", true, "Kareem Firas", false, null, "KAREEM@EXPLORER.LOCAL", "KAREEM@EXPLORER.LOCAL", "AQAAAAIAAYagAAAAEPvJxcWBDVHacDpfAicA03nqV2XuM/vKu3GE5UXryUj1uQYhMv07FCwNEAKVjFOvNg==", null, false, "STATIC-STAMP-FOR-STANDARD-USER-002", false, "kareem@explorer.local", "User" }
                 });
 
             migrationBuilder.InsertData(
@@ -236,7 +302,7 @@ namespace Explorer.Infrastructure.Migrations
                     { "daraa", "Southern Syria's gateway to the ancient Roman province...", new[] { "Bosra Roman Theater" }, null, "Daraa", "درعا" },
                     { "deir-ez-zor", "Gateway to the ancient sites of the Euphrates Valley...", new[] { "Dura-Europos" }, null, "Deir ez-Zor", "دير الزور" },
                     { "hama", "Famous for its ancient wooden norias...", new[] { "Historic Norias" }, null, "Hama", "حماة" },
-                    { "homs", "Located at the heart of Syria...", new[] { "Krak des Chevaliers" }, null, "Homs", "حمص" },
+                    { "homs", "Located at the heart of Syria...", new[] { "Krak des Chevalier" }, null, "Homs", "حمص" },
                     { "idlib", "The Idlib region contains some of Syria's most remarkable ancient sites...", new[] { "Dead Cities" }, null, "Idlib", "إدلب" },
                     { "latakia", "Syria's principal port city...", new[] { "Ugarit Ruins" }, null, "Latakia", "اللاذقية" },
                     { "quneitra", "Located in the scenic Golan Heights region...", new[] { "Golan Heights Views" }, null, "Quneitra", "القنيطرة" },
@@ -274,6 +340,20 @@ namespace Explorer.Infrastructure.Migrations
                     { "latakia-ugarit", "archaeological", "Ancient Bronze Age port city...", null, "Ugarit Archaeological Site", "أوغاريت", "latakia" },
                     { "rif-dimashq-maalula", "cultural", "An ancient village nestled...", null, "Maalula", "معلولا", "rif-dimashq" }
                 });
+
+            migrationBuilder.InsertData(
+                table: "Posts",
+                columns: new[] { "Id", "AuthorId", "AuthorName", "Category", "Content", "CreatedAt", "ImageUrl", "RegionId", "Title" },
+                values: new object[,]
+                {
+                    { new Guid("00000000-0000-0000-0000-000000000001"), "user-influencer-003", "Syrian Explorer Influencer", "تاريخية", "الجامع الأموي، الشوارع المرصوفة بالحصى، ورائحة الياسمين الدمشقي التي تفوح من بيوتها الأثرية. جولة لا تُنسى في أقدم عاصمة مأهولة في التاريخ.", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "/umayyad.jpg", "damascus", "سحر دمشق القديمة وحاراتها التاريخية" },
+                    { new Guid("00000000-0000-0000-0000-000000000002"), "user-admin-001", "System Administrator", "قلاع", "تعتبر قلعة حلب إحدى أقدم وأكبر القلاع في العالم. صمدت عبر العصور لتشهد على عظمة الحضارات التي مرت على هذه المدينة العريقة.", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800", "aleppo", "شموخ قلعة حلب التاريخية" }
+                });
+
+            migrationBuilder.InsertData(
+                table: "Comments",
+                columns: new[] { "Id", "CreatedAt", "PostId", "Text", "UserId", "UserName" },
+                values: new object[] { new Guid("00000000-0000-0000-0000-100000000001"), new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), new Guid("00000000-0000-0000-0000-000000000001"), "مكان ساحر جداً، تصوير رائع كوتش!", "user-standard-002", "Kareem Firas" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_AspNetRoleClaims_RoleId",
@@ -313,8 +393,23 @@ namespace Explorer.Infrastructure.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_Comments_PostId",
+                table: "Comments",
+                column: "PostId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Places_RegionId",
                 table: "Places",
+                column: "RegionId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Posts_Category",
+                table: "Posts",
+                column: "Category");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Posts_RegionId",
+                table: "Posts",
                 column: "RegionId");
         }
 
@@ -337,13 +432,22 @@ namespace Explorer.Infrastructure.Migrations
                 name: "AspNetUserTokens");
 
             migrationBuilder.DropTable(
+                name: "Comments");
+
+            migrationBuilder.DropTable(
                 name: "Places");
+
+            migrationBuilder.DropTable(
+                name: "PostLikes");
 
             migrationBuilder.DropTable(
                 name: "AspNetRoles");
 
             migrationBuilder.DropTable(
                 name: "AspNetUsers");
+
+            migrationBuilder.DropTable(
+                name: "Posts");
 
             migrationBuilder.DropTable(
                 name: "Regions");

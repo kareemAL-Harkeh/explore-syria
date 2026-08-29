@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Explorer.Infrastructure.Migrations
 {
     [DbContext(typeof(ExplorerDbContext))]
-    [Migration("20260614164848_InitialApplicationSchema")]
-    partial class InitialApplicationSchema
+    [Migration("20260816210527_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -188,6 +188,143 @@ namespace Explorer.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Explorer.Domain.Posts.Entities.Comment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PostId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PostId");
+
+                    b.ToTable("Comments");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-100000000001"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PostId = new Guid("00000000-0000-0000-0000-000000000001"),
+                            Text = "مكان ساحر جداً، تصوير رائع كوتش!",
+                            UserId = "user-standard-002",
+                            UserName = "Kareem Firas"
+                        });
+                });
+
+            modelBuilder.Entity("Explorer.Domain.Posts.Entities.Post", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AuthorId")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("AuthorName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("Category")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("RegionId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Category");
+
+                    b.HasIndex("RegionId");
+
+                    b.ToTable("Posts");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000001"),
+                            AuthorId = "user-influencer-003",
+                            AuthorName = "Syrian Explorer Influencer",
+                            Category = "تاريخية",
+                            Content = "الجامع الأموي، الشوارع المرصوفة بالحصى، ورائحة الياسمين الدمشقي التي تفوح من بيوتها الأثرية. جولة لا تُنسى في أقدم عاصمة مأهولة في التاريخ.",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ImageUrl = "/umayyad.jpg",
+                            RegionId = "damascus",
+                            Title = "سحر دمشق القديمة وحاراتها التاريخية"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000002"),
+                            AuthorId = "user-admin-001",
+                            AuthorName = "System Administrator",
+                            Category = "قلاع",
+                            Content = "تعتبر قلعة حلب إحدى أقدم وأكبر القلاع في العالم. صمدت عبر العصور لتشهد على عظمة الحضارات التي مرت على هذه المدينة العريقة.",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ImageUrl = "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800",
+                            RegionId = "aleppo",
+                            Title = "شموخ قلعة حلب التاريخية"
+                        });
+                });
+
+            modelBuilder.Entity("Explorer.Domain.Posts.Entities.PostLike", b =>
+                {
+                    b.Property<Guid>("PostId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("UserId")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("LikedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("PostId", "UserId");
+
+                    b.ToTable("PostLikes");
+                });
+
             modelBuilder.Entity("Explorer.Domain.Regions.Entities.Region", b =>
                 {
                     b.Property<string>("Id")
@@ -237,7 +374,7 @@ namespace Explorer.Infrastructure.Migrations
                         {
                             Id = "homs",
                             Description = "Located at the heart of Syria...",
-                            Highlights = new[] { "Krak des Chevaliers" },
+                            Highlights = new[] { "Krak des Chevalier" },
                             Name = "Homs",
                             NameArabic = "حمص"
                         },
@@ -430,7 +567,7 @@ namespace Explorer.Infrastructure.Migrations
                             LockoutEnabled = false,
                             NormalizedEmail = "ADMIN@INTERACTIVE-MAP.LOCAL",
                             NormalizedUserName = "ADMIN@INTERACTIVE-MAP.LOCAL",
-                            PasswordHash = "AQAAAAIAAYagAAAAEFRTBCos+1aTGQn8t3YbHle29MvG4mUHEEiC16o84cURGRkWpBhDR+IbjR/x1UvXvw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEGLTQnPLv6ep07dCdn4F4BOuqP8QDtf54R6Xp6Tr1lizm3i2UbCRZazMCj2T8gnDCw==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "STATIC-STAMP-FOR-ADMIN-USER-001",
                             TwoFactorEnabled = false,
@@ -451,7 +588,7 @@ namespace Explorer.Infrastructure.Migrations
                             LockoutEnabled = false,
                             NormalizedEmail = "KAREEM@EXPLORER.LOCAL",
                             NormalizedUserName = "KAREEM@EXPLORER.LOCAL",
-                            PasswordHash = "AQAAAAIAAYagAAAAECRdD8m1YOnXcScMW0hcoeDVhZQHdG3XE+yflsX+hjhIxweU4hTciZ6bSYY2qXWQ6w==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEPvJxcWBDVHacDpfAicA03nqV2XuM/vKu3GE5UXryUj1uQYhMv07FCwNEAKVjFOvNg==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "STATIC-STAMP-FOR-STANDARD-USER-002",
                             TwoFactorEnabled = false,
@@ -472,7 +609,7 @@ namespace Explorer.Infrastructure.Migrations
                             LockoutEnabled = false,
                             NormalizedEmail = "TRAVELER.SYRIA@INFLUENCERS.LOCAL",
                             NormalizedUserName = "TRAVELER.SYRIA@INFLUENCERS.LOCAL",
-                            PasswordHash = "AQAAAAIAAYagAAAAEI90PjYAu1O6TJuHcubd7dzk7x2AW5jr4ixF4yemXH9xigAaf3yP6QEOEqmwbJ7fHg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEABLcaU1gwQhSvsuHKNfjl7Qmo62o7bgLTP+C/8cN/8gac1b1hnGyIkTj8cHrDCBqw==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "STATIC-STAMP-FOR-INFLUENCER-USER-003",
                             TwoFactorEnabled = false,
@@ -510,21 +647,21 @@ namespace Explorer.Infrastructure.Migrations
                         new
                         {
                             Id = "roles-admin-guid-001",
-                            ConcurrencyStamp = "560fc41e-c9e6-415a-9b06-3b21c95baad5",
+                            ConcurrencyStamp = "a0294c32-51a4-4d2a-b3ef-4f5ad486edf2",
                             Name = "Admin",
                             NormalizedName = "ADMIN"
                         },
                         new
                         {
                             Id = "roles-user-guid-002",
-                            ConcurrencyStamp = "c37d6bd2-fddb-4586-8c76-3b4ba081aa72",
+                            ConcurrencyStamp = "96e3d80f-f698-4394-8161-ae445616df73",
                             Name = "User",
                             NormalizedName = "USER"
                         },
                         new
                         {
                             Id = "roles-influencer-guid-003",
-                            ConcurrencyStamp = "18cc3922-f0be-4ab2-8979-8313eda10de9",
+                            ConcurrencyStamp = "dc0cb66b-640d-4510-9c41-b83ecf80b872",
                             Name = "Influencer",
                             NormalizedName = "INFLUENCER"
                         });
@@ -664,6 +801,34 @@ namespace Explorer.Infrastructure.Migrations
                     b.Navigation("Region");
                 });
 
+            modelBuilder.Entity("Explorer.Domain.Posts.Entities.Comment", b =>
+                {
+                    b.HasOne("Explorer.Domain.Posts.Entities.Post", null)
+                        .WithMany("Comments")
+                        .HasForeignKey("PostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Explorer.Domain.Posts.Entities.Post", b =>
+                {
+                    b.HasOne("Explorer.Domain.Regions.Entities.Region", "Region")
+                        .WithMany()
+                        .HasForeignKey("RegionId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Region");
+                });
+
+            modelBuilder.Entity("Explorer.Domain.Posts.Entities.PostLike", b =>
+                {
+                    b.HasOne("Explorer.Domain.Posts.Entities.Post", null)
+                        .WithMany("Likes")
+                        .HasForeignKey("PostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -713,6 +878,13 @@ namespace Explorer.Infrastructure.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Explorer.Domain.Posts.Entities.Post", b =>
+                {
+                    b.Navigation("Comments");
+
+                    b.Navigation("Likes");
                 });
 
             modelBuilder.Entity("Explorer.Domain.Regions.Entities.Region", b =>

@@ -19,6 +19,7 @@ public class PostRepository : IPostRepository
         return await _context.Posts
             .Include(p => p.Comments)
             .Include(p => p.Likes)
+            .Include(p => p.Region) // 🌟 لتحميل بيانات المنطقة (الاسم العربي) مع كل بوست
             .OrderByDescending(p => p.CreatedAt)
             .ToListAsync(cancellationToken);
     }
@@ -28,6 +29,7 @@ public class PostRepository : IPostRepository
         return await _context.Posts
             .Include(p => p.Comments)
             .Include(p => p.Likes)
+            .Include(p => p.Region) // 🌟 نفس الشي هون
             .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
     }
 

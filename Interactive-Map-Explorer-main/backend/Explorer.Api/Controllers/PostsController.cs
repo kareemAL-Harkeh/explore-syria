@@ -52,7 +52,8 @@ public class PostsController : ControllerBase
             request.ImageUrl,
             userId,
             userName,
-            request.RegionName
+            request.RegionId,
+            request.Category
         );
 
         var postId = await _mediator.Send(command);
@@ -72,7 +73,8 @@ public class PostsController : ControllerBase
             request.Title,
             request.Content,
             request.ImageUrl,
-            request.RegionName,
+            request.RegionId,
+            request.Category,
             userId,
             userRole
         );
@@ -168,7 +170,7 @@ public class PostsController : ControllerBase
     }
 }
 
-// 🌟 الـ Requests الكبسولية المتوقعة من الـ Frontend لمنع الفوضى ب الباراميترز
-public record CreatePostRequest(string Title, string Content, string ImageUrl, string? RegionName);
-public record UpdatePostRequest(string Title, string Content, string ImageUrl, string? RegionName);
+// 🌟 RegionName صار RegionId، وأضفنا Category
+public record CreatePostRequest(string Title, string Content, string ImageUrl, string? RegionId, string? Category);
+public record UpdatePostRequest(string Title, string Content, string ImageUrl, string? RegionId, string? Category);
 public record AddCommentRequest(string Text);

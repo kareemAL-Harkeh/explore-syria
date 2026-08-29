@@ -246,6 +246,10 @@ namespace Explorer.Infrastructure.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
 
+                    b.Property<string>("Category")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<string>("Content")
                         .IsRequired()
                         .HasColumnType("text");
@@ -258,9 +262,8 @@ namespace Explorer.Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
-                    b.Property<string>("RegionName")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                    b.Property<string>("RegionId")
+                        .HasColumnType("text");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -268,6 +271,10 @@ namespace Explorer.Infrastructure.Migrations
                         .HasColumnType("character varying(200)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Category");
+
+                    b.HasIndex("RegionId");
 
                     b.ToTable("Posts");
 
@@ -277,10 +284,11 @@ namespace Explorer.Infrastructure.Migrations
                             Id = new Guid("00000000-0000-0000-0000-000000000001"),
                             AuthorId = "user-influencer-003",
                             AuthorName = "Syrian Explorer Influencer",
+                            Category = "تاريخية",
                             Content = "الجامع الأموي، الشوارع المرصوفة بالحصى، ورائحة الياسمين الدمشقي التي تفوح من بيوتها الأثرية. جولة لا تُنسى في أقدم عاصمة مأهولة في التاريخ.",
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             ImageUrl = "/umayyad.jpg",
-                            RegionName = "دمشق",
+                            RegionId = "damascus",
                             Title = "سحر دمشق القديمة وحاراتها التاريخية"
                         },
                         new
@@ -288,10 +296,11 @@ namespace Explorer.Infrastructure.Migrations
                             Id = new Guid("00000000-0000-0000-0000-000000000002"),
                             AuthorId = "user-admin-001",
                             AuthorName = "System Administrator",
+                            Category = "قلاع",
                             Content = "تعتبر قلعة حلب إحدى أقدم وأكبر القلاع في العالم. صمدت عبر العصور لتشهد على عظمة الحضارات التي مرت على هذه المدينة العريقة.",
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             ImageUrl = "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800",
-                            RegionName = "حلب",
+                            RegionId = "aleppo",
                             Title = "شموخ قلعة حلب التاريخية"
                         });
                 });
@@ -555,7 +564,7 @@ namespace Explorer.Infrastructure.Migrations
                             LockoutEnabled = false,
                             NormalizedEmail = "ADMIN@INTERACTIVE-MAP.LOCAL",
                             NormalizedUserName = "ADMIN@INTERACTIVE-MAP.LOCAL",
-                            PasswordHash = "AQAAAAIAAYagAAAAEA2qABnPApfecI1OfX+w07KiRqI/jAD2J+S5AZQb8AJ6+YQcRXLhDSYCfmaKZOxCxQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEGLTQnPLv6ep07dCdn4F4BOuqP8QDtf54R6Xp6Tr1lizm3i2UbCRZazMCj2T8gnDCw==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "STATIC-STAMP-FOR-ADMIN-USER-001",
                             TwoFactorEnabled = false,
@@ -576,7 +585,7 @@ namespace Explorer.Infrastructure.Migrations
                             LockoutEnabled = false,
                             NormalizedEmail = "KAREEM@EXPLORER.LOCAL",
                             NormalizedUserName = "KAREEM@EXPLORER.LOCAL",
-                            PasswordHash = "AQAAAAIAAYagAAAAEBLj7KGIx+9THR29+fyxX/ELeXUSvRobHNlNbepX9rsO9+yJ3qhdNqxOmXuF/MJibQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEPvJxcWBDVHacDpfAicA03nqV2XuM/vKu3GE5UXryUj1uQYhMv07FCwNEAKVjFOvNg==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "STATIC-STAMP-FOR-STANDARD-USER-002",
                             TwoFactorEnabled = false,
@@ -597,7 +606,7 @@ namespace Explorer.Infrastructure.Migrations
                             LockoutEnabled = false,
                             NormalizedEmail = "TRAVELER.SYRIA@INFLUENCERS.LOCAL",
                             NormalizedUserName = "TRAVELER.SYRIA@INFLUENCERS.LOCAL",
-                            PasswordHash = "AQAAAAIAAYagAAAAEPpGf1UF+cusjh8QIRMa4r+IfMTn3f5JbNpiKMz6DRqszMluKAc1Q80yg0fvg0Cj5Q==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEABLcaU1gwQhSvsuHKNfjl7Qmo62o7bgLTP+C/8cN/8gac1b1hnGyIkTj8cHrDCBqw==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "STATIC-STAMP-FOR-INFLUENCER-USER-003",
                             TwoFactorEnabled = false,
@@ -635,21 +644,21 @@ namespace Explorer.Infrastructure.Migrations
                         new
                         {
                             Id = "roles-admin-guid-001",
-                            ConcurrencyStamp = "e002c298-9713-4dba-a12a-0bc6ffce9839",
+                            ConcurrencyStamp = "a0294c32-51a4-4d2a-b3ef-4f5ad486edf2",
                             Name = "Admin",
                             NormalizedName = "ADMIN"
                         },
                         new
                         {
                             Id = "roles-user-guid-002",
-                            ConcurrencyStamp = "8726b352-e961-4bae-ad9b-cea4fb182b39",
+                            ConcurrencyStamp = "96e3d80f-f698-4394-8161-ae445616df73",
                             Name = "User",
                             NormalizedName = "USER"
                         },
                         new
                         {
                             Id = "roles-influencer-guid-003",
-                            ConcurrencyStamp = "492923f0-a50d-4ce8-8487-21a9528a0cfe",
+                            ConcurrencyStamp = "dc0cb66b-640d-4510-9c41-b83ecf80b872",
                             Name = "Influencer",
                             NormalizedName = "INFLUENCER"
                         });
@@ -796,6 +805,16 @@ namespace Explorer.Infrastructure.Migrations
                         .HasForeignKey("PostId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Explorer.Domain.Posts.Entities.Post", b =>
+                {
+                    b.HasOne("Explorer.Domain.Regions.Entities.Region", "Region")
+                        .WithMany()
+                        .HasForeignKey("RegionId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Region");
                 });
 
             modelBuilder.Entity("Explorer.Domain.Posts.Entities.PostLike", b =>

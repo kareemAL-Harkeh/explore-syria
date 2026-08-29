@@ -1,4 +1,6 @@
 // Explorer.Domain/Posts/Entities/Post.cs
+using Explorer.Domain.Regions.Entities;
+
 namespace Explorer.Domain.Posts.Entities;
 
 public class Post
@@ -9,7 +11,14 @@ public class Post
     public string ImageUrl { get; private set; } = null!;
     public string AuthorId { get; private set; } = null!;
     public string AuthorName { get; private set; } = null!;
-    public string? RegionName { get; private set; }
+
+    // 🌟 ربط حقيقي بجدول Regions بدل تخزين اسم نصي حر (RegionName سابقاً)
+    public string? RegionId { get; private set; }
+    public virtual Region? Region { get; private set; }
+
+    // 🌟 فئة المنشور (تاريخية / أثرية / طبيعية / دينية / قلاع...) — نفس فكرة Place.Category
+    public string? Category { get; private set; }
+
     public DateTime CreatedAt { get; private set; }
 
     // كبسلة حماية القوائم (Encapsulation)
@@ -22,7 +31,7 @@ public class Post
     private Post() { }
 
     // مصنع إنشاء المنشور الأساسي
-    public Post(string title, string content, string imageUrl, string authorId, string authorName, string? regionName)
+    public Post(string title, string content, string imageUrl, string authorId, string authorName, string? regionId, string? category)
     {
         if (string.IsNullOrWhiteSpace(title)) throw new ArgumentException("title_required");
         if (string.IsNullOrWhiteSpace(content)) throw new ArgumentException("content_required");
@@ -33,8 +42,22 @@ public class Post
         ImageUrl = imageUrl;
         AuthorId = authorId;
         AuthorName = authorName;
-        RegionName = regionName;
+        RegionId = regionId;
+        Category = category;
         CreatedAt = DateTime.UtcNow;
+    }
+
+    // 🌟 جديد: تعديل تفاصيل المنشور — تحتاجه UpdatePostCommand (مش مرفوع لعندي، بس المنطق لازم يكون بالدومين مش بالـ handler)
+    public void UpdateDetails(string title, string content, string imageUrl, string? regionId, string? category)
+    {
+        if (string.IsNullOrWhiteSpace(title)) throw new ArgumentException("title_required");
+        if (string.IsNullOrWhiteSpace(content)) throw new ArgumentException("content_required");
+
+        Title = title;
+        Content = content;
+        ImageUrl = imageUrl;
+        RegionId = regionId;
+        Category = category;
     }
 
     // 🌟 ميثود ذكية لإضافة تعليق عبر جذر الدومين
@@ -58,7 +81,6 @@ public class Post
         }
     }
 
-    // أضف هذه الميثود داخل كلاس Post في الدومين
     public void RemoveComment(Guid commentId)
     {
         var comment = _comments.FirstOrDefault(c => c.Id == commentId);

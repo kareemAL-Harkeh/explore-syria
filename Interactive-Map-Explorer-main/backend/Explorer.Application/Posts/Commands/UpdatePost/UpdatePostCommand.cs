@@ -1,10 +1,19 @@
 using MediatR;
-using Explorer.Domain.Posts.Entities;
 using Explorer.Domain.Posts.Repositories;
 
 namespace Explorer.Application.Posts.Commands.UpdatePost;
 
-public record UpdatePostCommand(Guid Id, string Title, string Content, string ImageUrl, string? RegionName, string CurrentUserId, string CurrentUserRole) : IRequest<bool>;
+// 🌟 RegionName صار RegionId، وأضفنا Category
+public record UpdatePostCommand(
+    Guid Id,
+    string Title,
+    string Content,
+    string ImageUrl,
+    string? RegionId,
+    string? Category,
+    string CurrentUserId,
+    string CurrentUserRole
+) : IRequest<bool>;
 
 public class UpdatePostCommandHandler : IRequestHandler<UpdatePostCommand, bool>
 {
@@ -23,13 +32,9 @@ public class UpdatePostCommandHandler : IRequestHandler<UpdatePostCommand, bool>
         if (post.AuthorId != request.CurrentUserId && request.CurrentUserRole != "Admin")
             throw new UnauthorizedAccessException("ليس لديك صلاحية لتعديل هذا المنشور.");
 
-        if (string.IsNullOrWhiteSpace(request.Title)) throw new ArgumentException("العنوان مطلوب.");
-        if (string.IsNullOrWhiteSpace(request.Content)) throw new ArgumentException("المحتوى مطلوب.");
-
-        typeof(Post).GetProperty(nameof(Post.Title))?.SetValue(post, request.Title);
-        typeof(Post).GetProperty(nameof(Post.Content))?.SetValue(post, request.Content);
-        typeof(Post).GetProperty(nameof(Post.ImageUrl))?.SetValue(post, request.ImageUrl);
-        typeof(Post).GetProperty(nameof(Post.RegionName))?.SetValue(post, request.RegionName);
+        // 🌟 صار التعديل عبر ميثود دومين حقيقية (UpdateDetails) بدل الـ reflection القديمة —
+        // نفس التحقق من صحة العنوان/المحتوى صار داخل الـ Entity نفسه
+        post.UpdateDetails(request.Title, request.Content, request.ImageUrl, request.RegionId, request.Category);
 
         _postRepository.Update(post);
         await _postRepository.SaveChangesAsync(cancellationToken);

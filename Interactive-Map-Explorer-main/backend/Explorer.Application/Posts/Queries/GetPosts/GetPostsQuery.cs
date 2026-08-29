@@ -16,7 +16,7 @@ public class GetPostsQueryHandler : IRequestHandler<GetPostsQuery, List<PostDto>
 
     public async Task<List<PostDto>> Handle(GetPostsQuery request, CancellationToken cancellationToken)
     {
-        var posts = await _postRepository.GetAllAsync(cancellationToken);
+        var posts = await _postRepository.GetAllAsync(cancellationToken); // بيرجع Region محمّلة (Include بالريبو)
 
         return posts.Select(p => new PostDto(
             p.Id,
@@ -25,7 +25,9 @@ public class GetPostsQueryHandler : IRequestHandler<GetPostsQuery, List<PostDto>
             p.ImageUrl,
             p.AuthorId,
             p.AuthorName,
-            p.RegionName,
+            p.RegionId,
+            p.Region?.NameArabic, // 🌟 اسم المنطقة صار محلول من العلاقة الحقيقية مش نص مخزن
+            p.Category,
             p.CreatedAt,
             p.Likes.Count,
             request.CurrentUserId != null && p.Likes.Any(l => l.UserId == request.CurrentUserId),

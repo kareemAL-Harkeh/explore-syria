@@ -89,8 +89,19 @@ public class ExplorerDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(e => e.ImageUrl).HasMaxLength(500).IsRequired();
             entity.Property(e => e.AuthorId).HasMaxLength(50).IsRequired();
             entity.Property(e => e.AuthorName).HasMaxLength(150).IsRequired();
-            entity.Property(e => e.RegionName).HasMaxLength(100);
             entity.Property(e => e.CreatedAt).IsRequired();
+
+            // 🌟 RegionName (نص حر) صار RegionId — FK حقيقي على Regions.Id (نفس النوع: text)
+            entity.Property(e => e.RegionId).HasColumnType("text");
+            entity.HasIndex(e => e.RegionId);
+            entity.HasOne(e => e.Region)
+                  .WithMany() // ما ضفنا Posts navigation على Region لعدم الحاجة حالياً؛ ممكن تضاف لاحقاً
+                  .HasForeignKey(e => e.RegionId)
+                  .OnDelete(DeleteBehavior.SetNull); // حذف منطقة ما لازم يحذف البوستات المرتبطة فيها
+
+            // 🌟 فئة المنشور — نفس منطق Place.Category (نص حر، بدون قيد قائمة ثابتة بمستوى الداتابيس)
+            entity.Property(e => e.Category).HasMaxLength(50);
+            entity.HasIndex(e => e.Category);
 
             // إعداد علاقة واحد إلى متعدد مع التعليقات مع الحذف التلقائي
             entity.HasMany(p => p.Comments)
@@ -255,7 +266,8 @@ public class ExplorerDbContext : IdentityDbContext<ApplicationUser>
                 ImageUrl = "/umayyad.jpg",
                 AuthorId = "user-influencer-003", // منشورة بواسطة الـ Influencer المعرف بالأعلى
                 AuthorName = "Syrian Explorer Influencer",
-                RegionName = "دمشق",
+                RegionId = "damascus", // 🌟 صار Id حقيقي بدل النص "دمشق"
+                Category = "تاريخية",
                 CreatedAt = staticSeedTime
             },
             new 
@@ -266,7 +278,8 @@ public class ExplorerDbContext : IdentityDbContext<ApplicationUser>
                 ImageUrl = "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800",
                 AuthorId = "user-admin-001", // منشورة بواسطة الـ Admin
                 AuthorName = "System Administrator",
-                RegionName = "حلب",
+                RegionId = "aleppo", // 🌟 صار Id حقيقي بدل النص "حلب"
+                Category = "قلاع",
                 CreatedAt = staticSeedTime
             }
         );
