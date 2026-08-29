@@ -8,7 +8,7 @@ public sealed class Region
     public required string Description { get; init; }
     public required string[] Highlights { get; init; }
     public string? ImageUrl { get; init; }
-    // Navigation property for EF / domain relations
+    public ICollection<Explorer.Domain.Cities.Entities.City>? Cities { get; init; }
     public ICollection<Explorer.Domain.Places.Entities.Place>? Places { get; init; }
 
     public static Region Create(string id, string name, string nameArabic, string description, string[] highlights, string? imageUrl = null)

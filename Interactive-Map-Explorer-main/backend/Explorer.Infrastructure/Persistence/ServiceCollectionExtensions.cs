@@ -64,6 +64,7 @@ public static class ServiceCollectionExtensions
 
         services.AddAuthorization();
         services.AddScoped<IRegionRepository, RegionRepository>();
+        services.AddScoped<ICityRepository, CityRepository>();
         services.AddScoped<IPlaceRepository, PlaceRepository>();
         services.AddScoped<IPostRepository, PostRepository>();
         services.AddScoped<IUserRepository, UserRepository>();

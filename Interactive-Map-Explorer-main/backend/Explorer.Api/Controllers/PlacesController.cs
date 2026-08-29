@@ -54,7 +54,7 @@ public class PlacesController : ControllerBase
     public async Task<IActionResult> Create([FromBody] PlaceDto input)
     {
         var id = string.IsNullOrWhiteSpace(input.Id) ? Guid.NewGuid().ToString() : input.Id;
-        var place = Place.Create(id, input.RegionId, input.Name, input.NameArabic, input.Description, input.Category, input.ImageUrl);
+        var place = Place.Create(id, input.RegionId, input.CityId, input.Name, input.NameArabic, input.Description, input.Category ?? "general", input.ImageUrl);
         await _repository.AddAsync(place);
         return CreatedAtAction(nameof(GetById), new { id = place.Id }, input);
     }
@@ -66,7 +66,7 @@ public class PlacesController : ControllerBase
         var existing = await _repository.GetByIdAsync(id);
         if (existing is null) return NotFound();
 
-        var place = Place.Create(id, input.RegionId, input.Name, input.NameArabic, input.Description, input.Category, input.ImageUrl);
+        var place = Place.Create(id, input.RegionId, input.CityId, input.Name, input.NameArabic, input.Description, input.Category ?? "general", input.ImageUrl);
         await _repository.UpdateAsync(place);
         return NoContent();
     }
