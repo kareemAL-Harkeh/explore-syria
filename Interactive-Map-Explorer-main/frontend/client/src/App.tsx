@@ -6,13 +6,14 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Navbar } from "@/components/Navbar";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
-import Posts from "@/pages/posts";
+import Posts from "@/pages/Posts";
 import Admin from "@/pages/admin";
 import RegionDetail from "@/pages/region-detail";
 import AboutUs from "./pages/about";
 import Login from "./pages/login";
 import Register from "./pages/Register";
 import InfluencerProfile from "./pages/influencer-profile";
+import { Footer } from "./components/Footer";
 
 function Router() {
   return (
@@ -35,13 +36,13 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
-        
+
         {/* 2. تضمين النافبار هنا ليكون ثابتًا فوق كل الصفحات */}
-        <Navbar /> 
-        
+        <Navbar />
+
         {/* محتوى الصفحات المتغيرة سيعرض هنا بالأسفل بناءً على الرابط */}
         <Router />
-        
+        <Footer />
       </TooltipProvider>
     </QueryClientProvider>
   );

@@ -1,11 +1,24 @@
-import { useEffect } from "react";
-import { useParams } from "wouter";
+// src/pages/region-detail.tsx
+import { useEffect, useState } from "react";
+import { Link, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { MapPin, Compass, Star } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { motion } from "framer-motion";
+import {
+  MapPin,
+  Compass,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { OrnamentalMotif, MotifDivider } from "@/components/OrnamentalMotif";
+import { FlipCard } from "@/components/FlipCard";
+import {
+  regionImages,
+  placeImages,
+  resolveImage,
+  resolveImages,
+} from "@/data/localImages";
 import type { Region, Place } from "@shared/schema";
 
 export default function RegionDetail() {
@@ -19,7 +32,7 @@ export default function RegionDetail() {
       const res = await fetch(`/api/regions/${id}`);
       if (!res.ok) return null;
       return (await res.json()) as Region;
-    }
+    },
   });
 
   const { data: places = [], isLoading: placesLoading } = useQuery<Place[]>({
@@ -29,85 +42,224 @@ export default function RegionDetail() {
       const res = await fetch(`/api/places/region/${id}`);
       if (!res.ok) return [] as Place[];
       return (await res.json()) as Place[];
-    }
+    },
   });
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [id]);
 
+  const heroImages = region
+    ? resolveImages(region.imageUrl, regionImages, region.id)
+    : [];
+  const [heroImageIndex, setHeroImageIndex] = useState(0);
+
+  useEffect(() => {
+    setHeroImageIndex(0);
+  }, [id]);
+
+  useEffect(() => {
+    if (heroImages.length < 2) return;
+
+    const interval = window.setInterval(() => {
+      setHeroImageIndex((current) => (current + 1) % heroImages.length);
+    }, 5000);
+
+    return () => window.clearInterval(interval);
+  }, [heroImages.length]);
+
+  const heroImage = heroImages[heroImageIndex];
+
+  const showPreviousHeroImage = () => {
+    setHeroImageIndex(
+      (current) => (current - 1 + heroImages.length) % heroImages.length,
+    );
+  };
+
+  const showNextHeroImage = () => {
+    setHeroImageIndex((current) => (current + 1) % heroImages.length);
+  };
+
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-12">
-        {regionLoading ? (
-          <div className="space-y-4">
-            <Skeleton className="h-12 w-1/3" />
-            <Skeleton className="h-6 w-2/3" />
-            <Skeleton className="h-64 rounded-md" />
+    <div className="min-h-screen bg-[#F1E7D5]" dir="rtl">
+      {/* ---------- الهيرو — عنوان المنطقة + خلفية من صورتها إذا موجودة ---------- */}
+      <section className="relative py-14 lg:py-20 overflow-hidden bg-[#2B1D14]">
+        {heroImage ? (
+          <motion.img
+            key={heroImage}
+            src={heroImage}
+            alt=""
+            className="absolute inset-0 w-full h-full object-cover"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.8 }}
+          />
+        ) : (
+          <div className="absolute -top-1/3 left-1/2 -translate-x-1/2 opacity-[0.06] text-[#C79A3E] pointer-events-none">
+            <OrnamentalMotif size={700} />
           </div>
-        ) : region ? (
-          <div className="max-w-4xl mx-auto bg-card rounded-2xl border border-card-border overflow-hidden">
-            {region.imageUrl && (
-              <div className="aspect-video bg-muted overflow-hidden">
-                <img src={region.imageUrl} alt={region.name} className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-              </div>
-            )}
+        )}
 
-            <div className="p-6">
-              <h1 className="text-2xl font-serif font-bold text-foreground mb-1">{region.name}</h1>
-              <p className="text-sm text-muted-foreground mb-4">{region.nameArabic}</p>
+        <div className="container mx-auto px-4 relative">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-sm text-[#F1E7D5]/60 hover:text-[#F1E7D5] transition-colors mb-8 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
+          >
+            <ArrowRight size={14} className="rotate-180" />
+            العودة للرئيسية
+          </Link>
 
-              <div className="mb-6">
-                <h3 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
-                  <Compass className="h-4 w-4 text-primary" /> About this region
-                </h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">{region.description}</p>
-              </div>
+          {regionLoading ? (
+            <div className="space-y-4 max-w-xl">
+              <Skeleton className="h-10 w-2/3" />
+              <Skeleton className="h-5 w-1/3" />
+              <Skeleton className="h-4 w-full" />
+            </div>
+          ) : region ? (
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+            >
+              <span className="flex items-center gap-1.5 text-xs tracking-[0.25em] text-[#C79A3E] font-semibold uppercase font-[El_Messiri] mb-3 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+                <Compass size={13} />
+                استكشف
+              </span>
+              <h1 className="text-4xl lg:text-5xl font-bold text-[#F1E7D5] font-[Reem_Kufi] mb-2 drop-shadow-[0_3px_10px_rgba(0,0,0,0.95)]">
+                {region.nameArabic}
+              </h1>
+              <p className="text-[#F1E7D5]/70 text-sm mb-6 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+                {region.name}
+              </p>
+              <p className="text-[#F1E7D5]/85 leading-relaxed max-w-2xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+                {region.description}
+              </p>
 
               {region.highlights && region.highlights.length > 0 && (
-                <div className="mb-6">
-                  <h4 className="text-sm font-semibold text-foreground mb-2">Highlights</h4>
-                  <div className="flex gap-2 flex-wrap">
-                    {region.highlights.map((h, idx) => (
-                      <Badge key={idx} variant="secondary" className="text-xs">{h}</Badge>
-                    ))}
-                  </div>
+                <div className="flex gap-2 flex-wrap mt-6">
+                  {region.highlights.map((h, idx) => (
+                    <span
+                      key={idx}
+                      className="text-xs font-semibold text-[#C79A3E] bg-[#C79A3E]/10 border border-[#C79A3E]/25 px-3 py-1 rounded-full"
+                    >
+                      {h}
+                    </span>
+                  ))}
                 </div>
               )}
+            </motion.div>
+          ) : (
+            <p className="text-[#F1E7D5]/60">هالمنطقة مش موجودة.</p>
+          )}
+        </div>
 
-              <div>
-                <h4 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-primary" /> Places to visit
-                </h4>
-
-                {placesLoading ? (
-                  <div className="space-y-3">
-                    <Skeleton className="h-16 rounded-md" />
-                    <Skeleton className="h-16 rounded-md" />
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    {places.map(p => (
-                      <div key={p.id} className="p-3 bg-muted/50 rounded-md border border-border">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <h5 className="font-medium text-sm text-foreground">{p.name}</h5>
-                            <p className="text-xs text-muted-foreground">{p.description}</p>
-                          </div>
-                          <Button variant="ghost" size="sm">View</Button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+        {heroImages.length > 1 && (
+          <div className="container mx-auto mt-8 px-4 relative flex items-center justify-center gap-4">
+            <button
+              type="button"
+              onClick={showPreviousHeroImage}
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#F1E7D5]/30 bg-[#2B1D14]/30 text-[#F1E7D5]/80 transition hover:border-[#C79A3E]/70 hover:bg-[#2B1D14]/55 hover:text-[#F1E7D5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C79A3E]"
+              aria-label="الصورة السابقة"
+            >
+              <ChevronRight size={16} />
+            </button>
+            <div className="flex items-center gap-2">
+              {heroImages.map((image, index) => (
+                <button
+                  key={image}
+                  type="button"
+                  onClick={() => setHeroImageIndex(index)}
+                  className={`h-2 rounded-full transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C79A3E] ${
+                    index === heroImageIndex
+                      ? "w-7 bg-[#C79A3E]"
+                      : "w-2 bg-[#F1E7D5]/60 hover:bg-[#F1E7D5]"
+                  }`}
+                  aria-label={`عرض الصورة ${index + 1}`}
+                  aria-current={index === heroImageIndex ? "true" : undefined}
+                />
+              ))}
             </div>
+            <button
+              type="button"
+              onClick={showNextHeroImage}
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#F1E7D5]/30 bg-[#2B1D14]/30 text-[#F1E7D5]/80 transition hover:border-[#C79A3E]/70 hover:bg-[#2B1D14]/55 hover:text-[#F1E7D5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C79A3E]"
+              aria-label="الصورة التالية"
+            >
+              <ChevronLeft size={16} />
+            </button>
           </div>
-        ) : (
-          <div className="text-center text-muted-foreground">Region not found.</div>
         )}
-      </div>
+      </section>
+
+      {region && (
+        <>
+          {/* ---------- معرض الصور القابلة للقلب — أول شي بيشوفه الزائر بعد الهيرو ---------- */}
+          <section className="py-14 lg:py-20">
+            <div className="container mx-auto px-4">
+              <div className="mb-8">
+                <span className="flex items-center gap-1.5 text-xs tracking-[0.25em] text-[#C79A3E] font-semibold uppercase font-[El_Messiri] mb-2">
+                  <MapPin size={13} />
+                  أماكن تستحق الزيارة
+                </span>
+                <h2 className="text-2xl lg:text-3xl font-bold text-[#2B1D14] font-[Reem_Kufi]">
+                  اضغط على أي صورة لتتعرف عليها أكتر
+                </h2>
+              </div>
+
+              {placesLoading ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <Skeleton key={i} className="aspect-[3/4] rounded-2xl" />
+                  ))}
+                </div>
+              ) : places.length > 0 ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+                  {places.map((place, i) => (
+                    <motion.div
+                      key={place.id}
+                      initial={{ opacity: 0, y: 16 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.3 }}
+                      transition={{ duration: 0.4, delay: i * 0.06 }}
+                    >
+                      <FlipCard
+                        imageUrl={resolveImage(
+                          place.imageUrl,
+                          placeImages,
+                          place.id,
+                        )}
+                        title={place.nameArabic || place.name}
+                        description={place.description}
+                        tag={place.category}
+                      />
+                    </motion.div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-[#2B1D14]/50 text-sm">
+                  ما في أماكن مضافة لهالمنطقة بعد.
+                </p>
+              )}
+            </div>
+          </section>
+
+          <MotifDivider count={16} size={16} className="text-[#2B1D14]/15" />
+
+          {/* ---------- رجوع لاستكشاف مناطق تانية ---------- */}
+          <section className="py-14 text-center">
+            <p className="text-[#2B1D14]/60 text-sm mb-4">
+              بدك تستكشف منطقة تانية؟
+            </p>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#A6432E] hover:opacity-70 transition-opacity"
+            >
+              العودة لخريطة سوريا
+              <ArrowRight size={14} className="rotate-180" />
+            </Link>
+          </section>
+        </>
+      )}
     </div>
   );
 }

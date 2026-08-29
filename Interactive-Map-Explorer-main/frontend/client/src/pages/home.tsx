@@ -1,16 +1,38 @@
+// src/pages/Home.tsx
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { MapPin, Star, ArrowRight } from "lucide-react";
+import {
+  MapPin,
+  Star,
+  ArrowRight,
+  Compass,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import { SyriaMap } from "@/components/SyriaMap";
 import { RegionPanel } from "@/components/RegionPanel";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { OrnamentalMotif, MotifDivider } from "@/components/OrnamentalMotif";
+import { EraTimeline } from "@/components/EraTimeline";
+import { CraftShowcase } from "@/components/CraftShowcase";
+import { TravelerVoices } from "@/components/TravelerVoices";
+import { ScrollytellingSection } from "@/components/scrollytelling/ScrollytellingSection";
+import { SeasonalRecommendations } from "@/components/SeasonalRecommendations";
+import { heroStories } from "@/data/heroStories";
+import { resolveImages, regionImages } from "@/data/localImages";
+import { Link } from "wouter";
+import {
+  summerRecommendations,
+  winterRecommendations,
+} from "@/data/seasonalRecommendations";
 import type { Region, Place } from "@shared/schema";
 
 export default function Home() {
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
+  const [featuredIndex, setFeaturedIndex] = useState(0);
 
   const { data: regions = [], isLoading: regionsLoading } = useQuery<Region[]>({
     queryKey: ["/api/regions"],
@@ -28,22 +50,43 @@ export default function Home() {
   });
 
   const selectedRegionData = regions.find((r) => r.id === selectedRegion);
-
-  const handleRegionClick = (regionId: string) => {
-    setSelectedRegion(regionId);
-  };
-
-  const handleClosePanel = () => {
-    setSelectedRegion(null);
-  };
-
+  const handleRegionClick = (regionId: string) => setSelectedRegion(regionId);
+  const handleClosePanel = () => setSelectedRegion(null);
   const featuredRegions = regions.slice(0, 4);
+  const featuredRegion = featuredRegions[featuredIndex];
+  const featuredImages = [
+    "/assets/111.jfif",
+    "/assets/22.jfif",
+    "/assets/33.jfif",
+  ];
+  const featuredImage = featuredRegion
+    ? featuredImages[featuredIndex] ||
+      resolveImages(featuredRegion.imageUrl, regionImages, featuredRegion.id)[0]
+    : undefined;
+  const showPreviousFeatured = () => {
+    setFeaturedIndex(
+      (current) =>
+        (current - 1 + featuredRegions.length) % featuredRegions.length,
+    );
+  };
+  const showNextFeatured = () => {
+    setFeaturedIndex((current) => (current + 1) % featuredRegions.length);
+  };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[#F1E7D5]" dir="rtl">
       <main>
-        <section className="relative py-12 lg:py-20 overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent" />
+        {/* ---------- NEW: GSAP scrollytelling intro — sits above the original hero, nothing removed below ---------- */}
+        <ScrollytellingSection stories={heroStories} />
+
+        {/* ---------- HERO — a courtyard, not a banner ---------- */}
+        <section className="relative -mt-px overflow-hidden bg-[#2B1D14] py-16 lg:py-24">
+          {/* Ambient rotating khatam star, oversized and faint — the signature motif */}
+          <div className="absolute -top-1/4 left-1/2 -translate-x-1/2 opacity-[0.07] text-[#C79A3E] pointer-events-none">
+            <OrnamentalMotif size={900} spin />
+          </div>
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#2B1D14]/20 to-[#2B1D14]" />
+
           <div className="container mx-auto px-4 relative">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -51,29 +94,36 @@ export default function Home() {
               transition={{ duration: 0.6 }}
               className="text-center max-w-3xl mx-auto mb-12"
             >
-              <Badge variant="secondary" className="mb-4" data-testid="badge-welcome">
-                <Star className="h-3 w-3 mr-1" />
-                Welcome to Syria
+              <Badge
+                variant="secondary"
+                className="mb-4 bg-[#C79A3E]/15 text-[#C79A3E] border border-[#C79A3E]/30"
+                data-testid="badge-welcome"
+              >
+                <Star className="h-3 w-3 ml-1" />
+                أهلاً بكم في سوريا
               </Badge>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-foreground mb-4 leading-tight">
-                Discover the Cradle of
-                <span className="text-primary block sm:inline"> Civilization</span>
+              <h2 className="text-3xl sm:text-4xl lg:text-6xl font-bold text-[#F1E7D5] mb-4 leading-tight font-[Reem_Kufi]">
+                مهد الحضارات
+                <span className="text-[#C79A3E] block sm:inline">
+                  {" "}
+                  بانتظاركم
+                </span>
               </h2>
-              <p className="text-muted-foreground text-base sm:text-lg leading-relaxed">
-                Journey through ancient cities, marvel at UNESCO World Heritage sites, 
-                and experience the rich cultural tapestry of one of history's most 
-                significant regions.
+              <p className="text-[#F1E7D5]/70 text-base sm:text-lg leading-relaxed">
+                من أعمدة تدمر إلى أزقة دمشق القديمة، رحلة عبر آلاف السنين من
+                القلاع والأسواق المسقوفة والمواقع المدرجة على لائحة اليونسكو
+                للتراث العالمي.
               </p>
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.6, delay: 0.2 }}
               className="relative"
             >
-              <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-transparent to-accent/10 rounded-2xl blur-3xl -z-10" />
-              <div className="bg-card/50 backdrop-blur-sm rounded-2xl border border-card-border p-4 sm:p-8">
+              <div className="absolute inset-0 bg-gradient-to-r from-[#0F6E68]/10 via-transparent to-[#A6432E]/10 rounded-2xl blur-3xl -z-10" />
+              <div className="bg-[#F1E7D5]/95 backdrop-blur-sm rounded-2xl border-2 border-[#C79A3E]/30 p-4 sm:p-8 shadow-2xl">
                 {regionsLoading ? (
                   <div className="w-full max-w-4xl mx-auto aspect-[5/4]">
                     <Skeleton className="w-full h-full rounded-xl" />
@@ -86,111 +136,180 @@ export default function Home() {
                     onRegionHover={() => {}}
                   />
                 )}
-                <p className="text-center text-sm text-muted-foreground mt-4" data-testid="text-map-instruction">
-                  <MapPin className="inline h-4 w-4 mr-1" />
-                  Click on any region to explore its treasures
+                <p
+                  className="text-center text-sm text-[#2B1D14]/70 mt-4 font-[El_Messiri]"
+                  data-testid="text-map-instruction"
+                >
+                  <MapPin className="inline h-4 w-4 ml-1" />
+                  اضغطوا على أي منطقة لاكتشاف كنوزها
                 </p>
               </div>
             </motion.div>
           </div>
+
+          <MotifDivider
+            count={16}
+            size={18}
+            className="mt-14 text-[#C79A3E]/40"
+          />
         </section>
 
-        <section className="py-12 lg:py-16 bg-muted/30">
+        {/* ---------- FEATURED DESTINATIONS — full-width image gallery ---------- */}
+        <section className="bg-[#F1E7D5] py-16 lg:py-20">
           <div className="container mx-auto px-4">
-            <div className="flex items-center justify-between mb-8">
+            <div className="mb-8 flex items-end justify-between gap-4">
               <div>
-                <h3 className="text-2xl font-serif font-semibold text-foreground">
-                  Featured Destinations
+                <span className="text-xs tracking-[0.25em] text-[#C79A3E] font-semibold uppercase font-[El_Messiri]">
+                  لا تفوّتوها
+                </span>
+                <h3 className="text-2xl lg:text-3xl font-bold text-[#2B1D14] mt-1 font-[Reem_Kufi]">
+                  وجهات مميزة
                 </h3>
-                <p className="text-muted-foreground text-sm mt-1">
-                  Must-visit regions in Syria
-                </p>
               </div>
-              <Button variant="ghost" size="sm" className="hidden sm:flex gap-1" data-testid="button-view-all">
-                View All
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {regionsLoading ? (
-                Array.from({ length: 4 }).map((_, i) => (
-                  <Skeleton key={i} className="h-48 rounded-xl" />
-                ))
-              ) : (
-                featuredRegions.map((region, index) => (
-                  <motion.div
-                    key={region.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, delay: index * 0.1 }}
-                    onClick={() => handleRegionClick(region.id)}
-                    className="group relative bg-card rounded-xl border border-card-border overflow-hidden cursor-pointer hover-elevate"
-                    data-testid={`featured-region-${region.id}`}
-                  >
-                    <div className="aspect-[4/3] bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center">
-                      <MapPin className="h-12 w-12 text-primary/40 group-hover:text-primary/60 transition-colors" />
-                    </div>
-                    <div className="p-4">
-                      <h4 className="font-semibold text-foreground group-hover:text-primary transition-colors" data-testid={`text-region-name-${region.id}`}>
-                        {region.name}
-                      </h4>
-                      <p className="text-xs text-muted-foreground mt-1 line-clamp-2" data-testid={`text-region-desc-${region.id}`}>
-                        {region.description}
-                      </p>
-                      {region.highlights && region.highlights.length > 0 && (
-                        <div className="flex gap-1 mt-2 overflow-hidden">
-                          <Badge variant="outline" className="text-xs truncate" data-testid={`badge-highlight-${region.id}`}>
-                            {region.highlights[0]}
-                          </Badge>
-                        </div>
-                      )}
-                    </div>
-                  </motion.div>
-                ))
-              )}
             </div>
           </div>
+
+          {regionsLoading ? (
+            <Skeleton className="h-[100svh] min-h-[560px] w-full rounded-none" />
+          ) : featuredRegion ? (
+            <motion.div
+              key={featuredRegion.id}
+              initial={{ opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.45 }}
+              className="group relative isolate min-h-[100svh] w-full overflow-hidden bg-[#2B1D14]"
+              data-testid={`featured-region-${featuredRegion.id}`}
+            >
+              {featuredImage ? (
+                <img
+                  src={featuredImage}
+                  alt={featuredRegion.nameArabic}
+                  className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                />
+              ) : (
+                <div className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(circle_at_30%_20%,#A6432E99,#2B1D14_72%)]">
+                  <OrnamentalMotif
+                    size={420}
+                    color="#C79A3E"
+                    className="opacity-20"
+                  />
+                </div>
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1C2430] via-[#1C2430]/35 to-transparent" />
+
+              <Link
+                href={`/regions/${featuredRegion.id}`}
+                className="absolute inset-0 z-10 focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#C79A3E]"
+                aria-label={`استكشف ${featuredRegion.nameArabic}`}
+              >
+                <span className="absolute bottom-8 right-6 max-w-2xl text-right text-[#F1E7D5] sm:bottom-12 sm:right-10">
+                  <span className="mb-3 block font-[El_Messiri] text-sm font-semibold text-[#C79A3E]">
+                    0{featuredIndex + 1} / 0{featuredRegions.length}
+                  </span>
+                  <span className="mb-3 block font-[Reem_Kufi] text-3xl font-bold leading-tight sm:text-5xl">
+                    {featuredRegion.nameArabic}
+                  </span>
+                  <span className="block max-w-xl text-sm leading-7 text-[#F1E7D5]/80 sm:text-base">
+                    {featuredRegion.description}
+                  </span>
+                  <span className="mt-5 inline-flex items-center gap-2 font-[El_Messiri] text-sm font-semibold text-[#C79A3E]">
+                    اكتشف المنطقة <ArrowRight className="h-4 w-4 rotate-180" />
+                  </span>
+                </span>
+              </Link>
+
+              <div className="absolute inset-x-3 top-1/2 z-20 flex -translate-y-1/2 items-center justify-between sm:inset-x-6">
+                <button
+                  type="button"
+                  onClick={showPreviousFeatured}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#F1E7D5]/40 bg-[#1C2430]/45 text-[#F1E7D5] shadow-lg backdrop-blur-sm transition hover:border-[#C79A3E] hover:bg-[#C79A3E] hover:text-[#2B1D14] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C79A3E]"
+                  aria-label="الوجهة السابقة"
+                  data-testid="featured-previous"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={showNextFeatured}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#F1E7D5]/40 bg-[#1C2430]/45 text-[#F1E7D5] shadow-lg backdrop-blur-sm transition hover:border-[#C79A3E] hover:bg-[#C79A3E] hover:text-[#2B1D14] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C79A3E]"
+                  aria-label="الوجهة التالية"
+                  data-testid="featured-next"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+              </div>
+
+              <div className="absolute left-1/2 top-6 z-20 flex -translate-x-1/2 gap-2 sm:top-10">
+                {featuredRegions.map((region, index) => (
+                  <button
+                    key={region.id}
+                    type="button"
+                    onClick={() => setFeaturedIndex(index)}
+                    className={`h-1.5 rounded-full transition-all ${index === featuredIndex ? "w-9 bg-[#C79A3E]" : "w-3 bg-[#F1E7D5]/55 hover:bg-[#F1E7D5]"}`}
+                    aria-label={`عرض ${region.nameArabic}`}
+                    aria-current={index === featuredIndex ? "true" : undefined}
+                  />
+                ))}
+              </div>
+            </motion.div>
+          ) : null}
         </section>
 
-        <section className="py-12 lg:py-16">
+        {/* ---------- NEW: summer recommendations ---------- */}
+        <SeasonalRecommendations
+          season="summer"
+          title="وين تروح بالصيف"
+          subtitle="وجهات ساحلية وجبلية تهرب من الحر، من الشاطئ لهواء الجبل البارد."
+          items={summerRecommendations}
+        />
+
+        {/* ---------- NEW: winter recommendations ---------- */}
+        <SeasonalRecommendations
+          season="winter"
+          title="وين تروح بالشتاء"
+          subtitle="ثلوج وأجواء دافئة تقليدية، لمن يحب سحر سوريا بموسم البرد."
+          items={winterRecommendations}
+        />
+
+        {/* ---------- NEW: historical timeline ---------- */}
+        <EraTimeline />
+
+        {/* ---------- NEW: crafts ---------- */}
+        <CraftShowcase />
+
+        {/* ---------- NEW: traveler voices ---------- */}
+        <TravelerVoices />
+
+        {/* ---------- CTA — lantern glow ---------- */}
+        <section className="py-16 lg:py-20 bg-[#F1E7D5]">
           <div className="container mx-auto px-4">
-            <div className="bg-gradient-to-r from-primary to-primary/80 rounded-2xl p-8 lg:p-12 text-center">
-              <h3 className="text-2xl lg:text-3xl font-serif font-bold text-primary-foreground mb-4">
-                Ready to Explore Syria?
-              </h3>
-              <p className="text-primary-foreground/80 mb-6 max-w-xl mx-auto">
-                Start your journey through centuries of history, breathtaking 
-                landscapes, and warm hospitality.
-              </p>
-              <Button 
-                size="lg" 
-                variant="secondary"
-                className="font-semibold"
-                data-testid="button-start-journey"
-              >
-                Start Your Journey
-                <ArrowRight className="h-4 w-4 ml-2" />
-              </Button>
+            <div className="relative rounded-2xl p-10 lg:p-14 text-center overflow-hidden bg-[#1C2430]">
+              <div className="absolute inset-0 flex items-center justify-center opacity-[0.08] text-[#C79A3E]">
+                <OrnamentalMotif size={500} />
+              </div>
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(199,154,62,0.25),transparent_60%)]" />
+              <div className="relative">
+                <Compass className="h-8 w-8 text-[#C79A3E] mx-auto mb-4" />
+                <h3 className="text-2xl lg:text-3xl font-bold text-[#F1E7D5] mb-4 font-[Reem_Kufi]">
+                  جاهزون لاكتشاف سوريا؟
+                </h3>
+                <p className="text-[#F1E7D5]/70 mb-8 max-w-xl mx-auto">
+                  ابدأوا رحلتكم عبر قرون من التاريخ والمناظر الخلابة وكرم
+                  الضيافة الشامية.
+                </p>
+                <Button
+                  size="lg"
+                  className="font-semibold bg-[#C79A3E] text-[#2B1D14] hover:bg-[#C79A3E]/90"
+                  data-testid="button-start-journey"
+                >
+                  ابدأوا الرحلة
+                  <ArrowRight className="h-4 w-4 mr-2 rotate-180" />
+                </Button>
+              </div>
             </div>
           </div>
         </section>
       </main>
-
-      <footer className="border-t border-border bg-card py-8">
-        <div className="container mx-auto px-4">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <span className="font-serif font-semibold text-foreground">
-                Discover Syria
-              </span>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              Explore the beauty and heritage of Syria
-            </p>
-          </div>
-        </div>
-      </footer>
 
       <RegionPanel
         region={selectedRegionData || null}
