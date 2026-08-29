@@ -35,6 +35,34 @@ export default function RegionDetail() {
     },
   });
 
+  const { data: cities = [], isLoading: citiesLoading } = useQuery<
+    Array<{
+      id: string;
+      name: string;
+      nameArabic: string;
+      description: string;
+      imageUrl?: string | null;
+      regionId: string;
+      places: Place[];
+    }>
+  >({
+    queryKey: ["/api/cities/region", id],
+    enabled: !!id,
+    queryFn: async () => {
+      const res = await fetch(`/api/cities/region/${id}`);
+      if (!res.ok) return [];
+      return (await res.json()) as Array<{
+        id: string;
+        name: string;
+        nameArabic: string;
+        description: string;
+        imageUrl?: string | null;
+        regionId: string;
+        places: Place[];
+      }>;
+    },
+  });
+
   const { data: places = [], isLoading: placesLoading } = useQuery<Place[]>({
     queryKey: ["/api/places/region", id],
     enabled: !!id,
@@ -193,53 +221,114 @@ export default function RegionDetail() {
 
       {region && (
         <>
-          {/* ---------- معرض الصور القابلة للقلب — أول شي بيشوفه الزائر بعد الهيرو ---------- */}
           <section className="py-14 lg:py-20">
-            <div className="container mx-auto px-4">
-              <div className="mb-8">
-                <span className="flex items-center gap-1.5 text-xs tracking-[0.25em] text-[#C79A3E] font-semibold uppercase font-[El_Messiri] mb-2">
-                  <MapPin size={13} />
-                  أماكن تستحق الزيارة
-                </span>
-                <h2 className="text-2xl lg:text-3xl font-bold text-[#2B1D14] font-[Reem_Kufi]">
-                  اضغط على أي صورة لتتعرف عليها أكتر
-                </h2>
+            <div className="container mx-auto px-4 space-y-12">
+              <div>
+                <div className="mb-8">
+                  <span className="flex items-center gap-1.5 text-xs tracking-[0.25em] text-[#C79A3E] font-semibold uppercase font-[El_Messiri] mb-2">
+                    <MapPin size={13} />
+                    المدن في المحافظة
+                  </span>
+                  <h2 className="text-2xl lg:text-3xl font-bold text-[#2B1D14] font-[Reem_Kufi]">
+                    المدن الرئيسية المرتبطة بهذه المحافظة
+                  </h2>
+                </div>
+
+                {citiesLoading ? (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+                    {Array.from({ length: 4 }).map((_, i) => (
+                      <Skeleton key={i} className="aspect-[3/4] rounded-2xl" />
+                    ))}
+                  </div>
+                ) : cities.length > 0 ? (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+                    {cities.map((city, i) => (
+                      <motion.div
+                        key={city.id}
+                        initial={{ opacity: 0, y: 16 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.3 }}
+                        transition={{ duration: 0.4, delay: i * 0.06 }}
+                        className="group rounded-2xl overflow-hidden border border-[#2B1D14]/10 bg-white/40 shadow-sm"
+                      >
+                        <img
+                          src={
+                            city.imageUrl ||
+                            resolveImage(city.imageUrl, placeImages, city.id)
+                          }
+                          alt={city.nameArabic || city.name}
+                          className="h-44 w-full object-cover transition duration-500 group-hover:scale-105"
+                        />
+                        <div className="p-4">
+                          <p className="text-xs font-semibold text-[#C79A3E]">
+                            مدينة
+                          </p>
+                          <h3 className="mt-2 text-lg font-bold text-[#2B1D14] font-[Reem_Kufi]">
+                            {city.nameArabic || city.name}
+                          </h3>
+                          <p className="mt-2 text-sm text-[#2B1D14]/70 line-clamp-3">
+                            {city.description}
+                          </p>
+                          <div className="mt-3 text-xs text-[#2B1D14]/60">
+                            {city.places?.length ?? 0} مكان مرتبط
+                          </div>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-[#2B1D14]/50 text-sm">
+                    ما في مدن مضافة لهالمنطقة بعد.
+                  </p>
+                )}
               </div>
 
-              {placesLoading ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
-                  {Array.from({ length: 4 }).map((_, i) => (
-                    <Skeleton key={i} className="aspect-[3/4] rounded-2xl" />
-                  ))}
+              <div>
+                <div className="mb-8">
+                  <span className="flex items-center gap-1.5 text-xs tracking-[0.25em] text-[#C79A3E] font-semibold uppercase font-[El_Messiri] mb-2">
+                    <MapPin size={13} />
+                    أماكن تستحق الزيارة
+                  </span>
+                  <h2 className="text-2xl lg:text-3xl font-bold text-[#2B1D14] font-[Reem_Kufi]">
+                    اضغط على أي صورة لتتعرف عليها أكتر
+                  </h2>
                 </div>
-              ) : places.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
-                  {places.map((place, i) => (
-                    <motion.div
-                      key={place.id}
-                      initial={{ opacity: 0, y: 16 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.3 }}
-                      transition={{ duration: 0.4, delay: i * 0.06 }}
-                    >
-                      <FlipCard
-                        imageUrl={resolveImage(
-                          place.imageUrl,
-                          placeImages,
-                          place.id,
-                        )}
-                        title={place.nameArabic || place.name}
-                        description={place.description}
-                        tag={place.category}
-                      />
-                    </motion.div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-[#2B1D14]/50 text-sm">
-                  ما في أماكن مضافة لهالمنطقة بعد.
-                </p>
-              )}
+
+                {placesLoading ? (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+                    {Array.from({ length: 4 }).map((_, i) => (
+                      <Skeleton key={i} className="aspect-[3/4] rounded-2xl" />
+                    ))}
+                  </div>
+                ) : places.length > 0 ? (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+                    {places.map((place, i) => (
+                      <motion.div
+                        key={place.id}
+                        initial={{ opacity: 0, y: 16 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.3 }}
+                        transition={{ duration: 0.4, delay: i * 0.06 }}
+                      >
+                        <FlipCard
+                          imageUrl={resolveImage(
+                            place.imageUrl,
+                            placeImages,
+                            place.id,
+                          )}
+                          title={place.nameArabic || place.name}
+                          description={place.description}
+                          tag={place.category}
+                        />
+                      </motion.div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-[#2B1D14]/50 text-sm">
+                    ما في أماكن مضافة لهالمنطقة بعد.
+                  </p>
+                )}
+              </div>
             </div>
           </section>
 

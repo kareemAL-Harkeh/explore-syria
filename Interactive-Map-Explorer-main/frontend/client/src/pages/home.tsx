@@ -11,7 +11,6 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { SyriaMap } from "@/components/SyriaMap";
-import { RegionPanel } from "@/components/RegionPanel";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -23,35 +22,25 @@ import { ScrollytellingSection } from "@/components/scrollytelling/Scrollytellin
 import { SeasonalRecommendations } from "@/components/SeasonalRecommendations";
 import { heroStories } from "@/data/heroStories";
 import { resolveImages, regionImages } from "@/data/localImages";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import {
   summerRecommendations,
   winterRecommendations,
 } from "@/data/seasonalRecommendations";
-import type { Region, Place } from "@shared/schema";
+import type { Region } from "@shared/schema";
 
 export default function Home() {
-  const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
+  const [, setLocation] = useLocation();
+  const [selectedRegion] = useState<string | null>(null);
   const [featuredIndex, setFeaturedIndex] = useState(0);
 
   const { data: regions = [], isLoading: regionsLoading } = useQuery<Region[]>({
     queryKey: ["/api/regions"],
   });
 
-  const { data: places = [], isLoading: placesLoading } = useQuery<Place[]>({
-    queryKey: ["/api/regions", selectedRegion, "places"],
-    enabled: !!selectedRegion,
-    queryFn: async () => {
-      if (!selectedRegion) return [] as Place[];
-      const res = await fetch(`/api/places/region/${selectedRegion}`);
-      if (!res.ok) throw new Error("Failed to fetch places for region");
-      return (await res.json()) as Place[];
-    },
-  });
-
-  const selectedRegionData = regions.find((r) => r.id === selectedRegion);
-  const handleRegionClick = (regionId: string) => setSelectedRegion(regionId);
-  const handleClosePanel = () => setSelectedRegion(null);
+  const handleRegionClick = (regionId: string) => {
+    setLocation(`/regions/${regionId}`);
+  };
   const featuredRegions = regions.slice(0, 4);
   const featuredRegion = featuredRegions[featuredIndex];
   const featuredImages = [
@@ -310,14 +299,6 @@ export default function Home() {
           </div>
         </section>
       </main>
-
-      <RegionPanel
-        region={selectedRegionData || null}
-        places={places}
-        isOpen={!!selectedRegion}
-        onClose={handleClosePanel}
-        isLoading={placesLoading}
-      />
     </div>
   );
 }
