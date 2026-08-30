@@ -251,28 +251,36 @@ export default function RegionDetail() {
                         transition={{ duration: 0.4, delay: i * 0.06 }}
                         className="group rounded-2xl overflow-hidden border border-[#2B1D14]/10 bg-white/40 shadow-sm"
                       >
-                        <img
-                          src={
-                            city.imageUrl ||
-                            resolveImage(city.imageUrl, placeImages, city.id)
-                          }
-                          alt={city.nameArabic || city.name}
-                          className="h-44 w-full object-cover transition duration-500 group-hover:scale-105"
-                        />
-                        <div className="p-4">
-                          <p className="text-xs font-semibold text-[#C79A3E]">
-                            مدينة
-                          </p>
-                          <h3 className="mt-2 text-lg font-bold text-[#2B1D14] font-[Reem_Kufi]">
-                            {city.nameArabic || city.name}
-                          </h3>
-                          <p className="mt-2 text-sm text-[#2B1D14]/70 line-clamp-3">
-                            {city.description}
-                          </p>
-                          <div className="mt-3 text-xs text-[#2B1D14]/60">
-                            {city.places?.length ?? 0} مكان مرتبط
+                        <Link href={`/cities/${city.id}`}>
+                          <div className="cursor-pointer">
+                            <img
+                              src={
+                                city.imageUrl ||
+                                resolveImage(
+                                  city.imageUrl,
+                                  placeImages,
+                                  city.id,
+                                )
+                              }
+                              alt={city.nameArabic || city.name}
+                              className="h-44 w-full object-cover transition duration-500 group-hover:scale-105"
+                            />
+                            <div className="p-4">
+                              <p className="text-xs font-semibold text-[#C79A3E]">
+                                مدينة
+                              </p>
+                              <h3 className="mt-2 text-lg font-bold text-[#2B1D14] font-[Reem_Kufi]">
+                                {city.nameArabic || city.name}
+                              </h3>
+                              <p className="mt-2 text-sm text-[#2B1D14]/70 line-clamp-3">
+                                {city.description}
+                              </p>
+                              <div className="mt-3 text-xs text-[#2B1D14]/60">
+                                {city.places?.length ?? 0} مكان مرتبط
+                              </div>
+                            </div>
                           </div>
-                        </div>
+                        </Link>
                       </motion.div>
                     ))}
                   </div>

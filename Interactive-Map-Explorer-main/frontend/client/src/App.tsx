@@ -9,6 +9,7 @@ import Home from "@/pages/home";
 import Posts from "@/pages/Posts";
 import Admin from "@/pages/admin";
 import RegionDetail from "@/pages/region-detail";
+import CityDetail from "@/pages/city-detail";
 import AboutUs from "./pages/about";
 import Login from "./pages/login";
 import Register from "./pages/Register";
@@ -24,6 +25,7 @@ function Router() {
       <Route path="/admin" component={Admin} />
       <Route path="/profile/:id" component={InfluencerProfile} />
       <Route path="/regions/:id" component={RegionDetail} />
+      <Route path="/cities/:id" component={CityDetail} />
       <Route path="/login" component={Login} />
       <Route path="/Register" component={Register} />
       <Route component={NotFound} />

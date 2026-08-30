@@ -1,0 +1,314 @@
+import { useEffect, useMemo, useState } from "react";
+import { Link, useParams } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import { motion } from "framer-motion";
+import { ArrowRight, Compass, MapPin, Navigation } from "lucide-react";
+
+import { CityImageCarousel } from "@/components/CityImageCarousel";
+import { CityMap } from "@/components/CityMap";
+import { FlipCard } from "@/components/FlipCard";
+import { MotifDivider, OrnamentalMotif } from "@/components/OrnamentalMotif";
+import { resolveImage } from "@/data/localImages";
+import type { Place } from "@shared/schema";
+
+interface CityDetailData {
+  id: string;
+  name: string;
+  nameArabic: string;
+  description: string;
+  imageUrl?: string | null;
+  regionId: string;
+  regionName?: string | null;
+  regionNameArabic?: string | null;
+  places: Place[];
+}
+
+const fallbackCityImages: Record<string, string[]> = {
+  damascus: [
+    "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1400&q=80",
+  ],
+  aleppo: [
+    "https://images.unsplash.com/photo-1521295121783-8a321d551ad2?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1539650116574-75c0c6d73f6e?auto=format&fit=crop&w=1400&q=80",
+  ],
+  hama: [
+    "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1467269204594-9661b134dd2b?auto=format&fit=crop&w=1400&q=80",
+  ],
+  default: [
+    "https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1400&q=80",
+  ],
+};
+
+const cityDocumentation: Record<
+  string,
+  { heading: string; paragraphs: string[] }
+> = {
+  damascus: {
+    heading: "دمشق: عاصمة التاريخ والهوية السورية",
+    paragraphs: [
+      "دمشق واحدة من أقدم المدن المأهولة في العالم، وتجمع بين عمقها التاريخي وثراء ثقافتها وموقعها الاستراتيجي في قلب سوريا.",
+      "تشتهر المدينة بمعالمها القديمة، من الجامع الأموي إلى الأسواق والمباني العثمانية والقرائية، وتُعد من أبرز مراكز الحضارة في الشرق الأوسط.",
+      "تستمر دمشق في إبراز هويتها من خلال تناغم الموروث التاريخي مع الحياة اليومية في حيائها، وأزقتها، وساحاتها، والمقاهي الشعبية التي تشكل جزءًا أساسيًا من الثقافة المحلية.",
+    ],
+  },
+  aleppo: {
+    heading: "حلب: مدينة القلاع والأسواق المتصلة بالحياة اليومية",
+    paragraphs: [
+      "حلب من المدن التاريخية الكبرى في الشرق الأوسط، وتُعرف بقلعتها العريقة وأسواقها القديمة الممتدة في قلب المدينة.",
+      "تمتاز المدينة بمزيج متين من العمارة التقليدية والتجارية، حيث يلتقي التاريخ مع الحركة الحضرية الحالية في شوارعها وأحياءها المتنوعة.",
+      "تُظهر حلب تنوعًا ثقافيًا مميزًا عبر بناءاتها القديمة، وجوانب المعيشة اليومية، والطابع التجاري والفني الذي ميز المدينة عبر العصور.",
+    ],
+  },
+  default: {
+    heading: "مدينة سورية غنية بالتاريخ والهوية المحلية",
+    paragraphs: [
+      "هذه المدينة تمثل جزءًا من النسيج الثقافي السوري، وتجمع بين الخصائص العمرانية والتاريخية المحلية التي تميّز كل منطقة من سوريا.",
+      "تُعد المدن السورية ذات قيمة فكرية وجغرافية عالية، إذ تؤدي دورًا مهمًا في ربط الموروث الثقافي بالتجربة الحضرية الحديثة.",
+      "تجسّد هذه المدينة روح المكان، وتُبرز التأثيرات الاجتماعية والاقتصادية والثقافية التي شكلت هويتها عبر الزمن.",
+    ],
+  },
+};
+
+const cityCoordinates: Record<string, { lat: number; lng: number }> = {
+  damascus: { lat: 33.5138, lng: 36.2765 },
+  aleppo: { lat: 36.2021, lng: 37.1343 },
+  hama: { lat: 35.1318, lng: 36.7525 },
+  latakia: { lat: 35.5317, lng: 35.7908 },
+  tartus: { lat: 34.8895, lng: 35.886 },
+  idlib: { lat: 35.9306, lng: 36.6339 },
+  daraa: { lat: 32.6192, lng: 36.1021 },
+  "as-suwayda": { lat: 32.708, lng: 36.5696 },
+  quneitra: { lat: 33.1258, lng: 35.8238 },
+  "rif-dimashq": { lat: 33.614, lng: 36.2636 },
+  homs: { lat: 34.7266, lng: 36.7234 },
+  "ar-raqqah": { lat: 35.9474, lng: 39.012 },
+  "deir-ez-zor": { lat: 35.332, lng: 40.1407 },
+  "al-hasakah": { lat: 36.5019, lng: 40.7484 },
+};
+
+export default function CityDetail() {
+  const params = useParams<{ id: string }>();
+  const cityId = params.id;
+
+  const { data: city, isLoading } = useQuery<CityDetailData | null>({
+    queryKey: ["/api/cities", cityId],
+    enabled: !!cityId,
+    queryFn: async () => {
+      const res = await fetch(`/api/cities/${cityId}`);
+      if (!res.ok) return null;
+      const payload = (await res.json()) as CityDetailData;
+      return payload;
+    },
+  });
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [cityId]);
+
+  const documentation = useMemo(() => {
+    if (!city) return cityDocumentation.default;
+    return cityDocumentation[city.id] ?? cityDocumentation.default;
+  }, [city]);
+
+  const cityImages = useMemo(() => {
+    if (!city) return fallbackCityImages.default;
+    const primary = city.imageUrl ? [city.imageUrl] : [];
+    const localSet =
+      fallbackCityImages[city.regionId] ?? fallbackCityImages.default;
+    return Array.from(new Set([...primary, ...localSet]));
+  }, [city]);
+
+  const coordinates = useMemo(() => {
+    if (!city) return { lat: 33.5138, lng: 36.2765 };
+    return cityCoordinates[city.regionId] ?? cityCoordinates.damascus;
+  }, [city]);
+
+  const featuredCards = useMemo(() => {
+    if (!city || !city.places || city.places.length === 0) {
+      return [
+        {
+          id: "sample-1",
+          title: "المدينة القديمة",
+          description: "مسارات تاريخية وحدائق وبيئات ثقافية ترسم هوية المدينة.",
+          imageUrl: undefined,
+          tag: "تجربة",
+        },
+        {
+          id: "sample-2",
+          title: "المقاهي والممرات",
+          description: "أماكن تجمع تعكس الحياة اليومية والهوية المحلية.",
+          imageUrl: undefined,
+          tag: "ثقافة",
+        },
+        {
+          id: "sample-3",
+          title: "طبيعة المدينة",
+          description: "مناظر طبيعية وشوارع ذات حضور جغرافي خاص.",
+          imageUrl: undefined,
+          tag: "طبيعة",
+        },
+      ];
+    }
+
+    return city.places.slice(0, 6).map((place) => ({
+      id: place.id,
+      title: place.nameArabic || place.name,
+      description: place.description,
+      imageUrl: resolveImage(place.imageUrl, {}, place.id),
+      tag: place.category,
+    }));
+  }, [city]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#F1E7D5] px-4 py-10" dir="rtl">
+        <div className="mx-auto max-w-6xl animate-pulse space-y-6">
+          <div className="h-[70vh] w-full rounded-3xl bg-[#2B1D14]/10" />
+          <div className="h-8 w-56 rounded bg-[#2B1D14]/10" />
+          <div className="h-5 w-full rounded bg-[#2B1D14]/10" />
+          <div className="h-5 w-5/6 rounded bg-[#2B1D14]/10" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!city) {
+    return (
+      <div className="min-h-screen bg-[#F1E7D5] px-4 py-20" dir="rtl">
+        <div className="mx-auto max-w-xl rounded-[1.5rem] border border-[#2B1D14]/10 bg-white/40 p-8 text-center shadow-sm">
+          <OrnamentalMotif size={56} color="#A6432E" className="mx-auto mb-4" />
+          <h1 className="font-[Reem_Kufi] text-3xl text-[#2B1D14]">
+            المدينة غير موجودة
+          </h1>
+          <p className="mt-3 text-sm text-[#2B1D14]/70">
+            الرجاء العودة إلى صفحة المحافظة أو استكشاف المدن المتاحة.
+          </p>
+          <Link
+            href="/"
+            className="mt-6 inline-flex items-center gap-2 text-[#A6432E]"
+          >
+            العودة للرئيسية <ArrowRight size={16} className="rotate-180" />
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#F1E7D5] text-[#2B1D14]" dir="rtl">
+      <CityImageCarousel
+        images={cityImages}
+        cityName={city.name}
+        cityNameArabic={city.nameArabic}
+      />
+
+      <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+        <section className="mb-16">
+          <div className="mb-10 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-[#C79A3E]">
+            <Compass size={13} />
+            documentation
+          </div>
+
+          <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr]">
+            <div>
+              <h2 className="font-[Reem_Kufi] text-3xl text-[#2B1D14] md:text-4xl">
+                {documentation.heading}
+              </h2>
+              <div className="mt-6 space-y-5 text-base leading-8 text-[#2B1D14]/80 font-[El_Messiri]">
+                {documentation.paragraphs.map((paragraph, index) => (
+                  <p key={`${paragraph}-${index}`}>{paragraph}</p>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-[1.75rem] border border-[#2B1D14]/10 bg-white/40 p-6 shadow-[0_12px_40px_rgba(43,29,20,0.05)]">
+              <div className="mb-4 flex items-center gap-2 text-[#C79A3E]">
+                <Navigation size={18} />
+                <span className="text-xs font-semibold uppercase tracking-[0.2em]">
+                  City Profile
+                </span>
+              </div>
+
+              <div className="space-y-4 text-sm text-[#2B1D14]/80">
+                <div className="flex items-center justify-between gap-3 border-b border-[#2B1D14]/10 pb-3">
+                  <span className="text-[#2B1D14]/60">الاسم</span>
+                  <span className="font-[Reem_Kufi] text-lg text-[#2B1D14]">
+                    {city.nameArabic}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3 border-b border-[#2B1D14]/10 pb-3">
+                  <span className="text-[#2B1D14]/60">المحافظة</span>
+                  <span className="font-[El_Messiri] text-sm text-[#2B1D14]">
+                    {city.regionNameArabic || city.regionId}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3 border-b border-[#2B1D14]/10 pb-3">
+                  <span className="text-[#2B1D14]/60">نوع الموقع</span>
+                  <span className="font-[El_Messiri] text-sm text-[#2B1D14]">
+                    مدينة تاريخية
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <MotifDivider
+          count={12}
+          size={18}
+          className="mb-16 text-[#2B1D14]/20"
+          color="#2B1D14"
+        />
+
+        <section className="mb-16">
+          <div className="mb-6 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-[#C79A3E]">
+            <MapPin size={13} />
+            location
+          </div>
+          <CityMap
+            lat={coordinates.lat}
+            lng={coordinates.lng}
+            cityName={city.name}
+            cityNameArabic={city.nameArabic}
+          />
+        </section>
+
+        <section>
+          <div className="mb-8 flex items-center justify-between gap-3">
+            <div>
+              <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-[#C79A3E]">
+                <Compass size={13} />
+                highlights
+              </div>
+              <h2 className="font-[Reem_Kufi] text-3xl text-[#2B1D14]">
+                أبرز الأماكن والتجارب
+              </h2>
+            </div>
+          </div>
+
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {featuredCards.map((card, index) => (
+              <motion.div
+                key={card.id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.35, delay: index * 0.06 }}
+              >
+                <FlipCard
+                  imageUrl={card.imageUrl}
+                  title={card.title}
+                  description={card.description}
+                  tag={card.tag}
+                  accent="#A6432E"
+                />
+              </motion.div>
+            ))}
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}
