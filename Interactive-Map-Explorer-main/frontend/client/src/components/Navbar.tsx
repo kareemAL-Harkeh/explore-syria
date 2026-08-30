@@ -62,7 +62,7 @@ export function Navbar() {
 
   return (
     <header
-      className="sticky top-0 z-30 border-b-2 border-[#C79A3E]/25 bg-[#2B1D14]/95 backdrop-blur-md"
+      className="sticky top-0 z-[2000] border-b-2 border-[#C79A3E]/25 bg-[#2B1D14]/95 backdrop-blur-md"
       dir="rtl"
     >
       <div className="container mx-auto flex h-16 items-center justify-between gap-4 px-4">

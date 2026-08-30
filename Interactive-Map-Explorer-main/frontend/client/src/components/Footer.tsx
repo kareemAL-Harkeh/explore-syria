@@ -1,6 +1,14 @@
 // src/components/Footer.tsx
 import { Link } from "wouter";
-import { Compass, Mail, MapPin, Facebook, Instagram, Twitter, Youtube } from "lucide-react";
+import {
+  Compass,
+  Mail,
+  MapPin,
+  Facebook,
+  Instagram,
+  Twitter,
+  Youtube,
+} from "lucide-react";
 import { OrnamentalMotif, MotifDivider } from "@/components/OrnamentalMotif";
 
 const quickLinks = [
@@ -22,7 +30,10 @@ const socialLinks = [
 
 export function Footer() {
   return (
-    <footer className="border-t-2 border-[#C79A3E]/20 bg-[#2B1D14] pt-14 pb-8" dir="rtl">
+    <footer
+      className="border-t-2 border-[#C79A3E]/20 bg-[#2B1D14] pt-14 pb-8"
+      dir="rtl"
+    >
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-8 pb-12">
           {/* العمود ١: الهوية والوصف */}
@@ -32,7 +43,7 @@ export function Footer() {
                 <Compass className="h-5 w-5 text-[#F1E7D5]" />
               </div>
               <span className="font-bold text-[#F1E7D5] font-[Reem_Kufi] text-lg">
-                اكتشف سوريا
+                SURA
               </span>
             </div>
             <p className="text-sm text-[#F1E7D5]/60 leading-relaxed max-w-sm font-[El_Messiri]">

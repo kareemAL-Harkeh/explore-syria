@@ -5,34 +5,52 @@
 // section never looks broken while images are being sourced.
 
 import { motion } from "framer-motion";
+import { Link } from "wouter";
 import { OrnamentalMotif } from "./OrnamentalMotif";
 
 interface Craft {
+  slug: string;
   name: string;
   description: string;
-  accent: string; // tailwind-safe hex used for the tile wash
+  accent: string;
+  image: string;
 }
 
 const crafts: Craft[] = [
   {
+    slug: "mosaic",
     name: "الفسيفساء والموزاييك",
-    description: "قطع زجاجية وحجرية صغيرة تُركّب يدويًا لتشكّل لوحات هندسية ونباتية.",
+    description:
+      "قطع زجاجية وحجرية صغيرة تُركّب يدويًا لتشكّل لوحات هندسية ونباتية.",
     accent: "#0F6E68",
+    image:
+      "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=1200&q=80",
   },
   {
+    slug: "damascus-inlay",
     name: "التطعيم الدمشقي",
-    description: "خشب الجوز المطعّم بالصدف والنحاس، حرفة اشتهرت بها ورش دمشق القديمة.",
+    description:
+      "خشب الجوز المطعّم بالصدف والنحاس، حرفة اشتهرت بها ورش دمشق القديمة.",
     accent: "#A6432E",
+    image:
+      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1200&q=80",
   },
   {
+    slug: "arabic-calligraphy",
     name: "الخط العربي",
     description: "زخرفة الجدران والمخطوطات بخطوط الثلث والكوفي، فن قائم بذاته.",
     accent: "#C79A3E",
+    image:
+      "https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=1200&q=80",
   },
   {
+    slug: "halab-soap",
     name: "الصابون الحلبي",
-    description: "زيت الزيتون وغار حلب، يُعصر ويُجفف على الطريقة التقليدية منذ قرون.",
+    description:
+      "زيت الزيتون وغار حلب، يُعصر ويُجفف على الطريقة التقليدية منذ قرون.",
     accent: "#1C2430",
+    image:
+      "https://images.unsplash.com/photo-1528740561666-dc2479dc08ab?auto=format&fit=crop&w=1200&q=80",
   },
 ];
 
@@ -48,41 +66,50 @@ export function CraftShowcase() {
             حرفيّون على مرّ العصور
           </h3>
           <p className="text-[#F1E7D5]/60 mt-3 text-sm leading-relaxed">
-            حرف يدوية ما زالت تُمارَس في أزقة الأسواق القديمة كما كانت قبل مئات السنين
+            حرف يدوية ما زالت تُمارَس في أزقة الأسواق القديمة كما كانت قبل مئات
+            السنين
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {crafts.map((craft, i) => (
             <motion.div
-              key={craft.name}
+              key={craft.slug}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.4 }}
               transition={{ duration: 0.45, delay: i * 0.08 }}
-              className="group relative rounded-lg overflow-hidden border border-[#F1E7D5]/10 hover-elevate"
+              className="group relative overflow-hidden rounded-lg border border-[#F1E7D5]/10 hover-elevate"
             >
-              {/* Placeholder wash — swap for real photography of the craft in progress */}
-              <div
-                className="aspect-[4/5] flex items-center justify-center relative"
-                style={{
-                  background: `linear-gradient(155deg, ${craft.accent}33, ${craft.accent}0d)`,
-                }}
-              >
-                <OrnamentalMotif
-                  size={64}
-                  color={craft.accent}
-                  className="opacity-70 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500"
-                />
-                <div className="absolute bottom-0 inset-x-0 p-4 bg-gradient-to-t from-[#1C2430]/90 to-transparent">
-                  <h4 className="font-[Reem_Kufi] font-bold text-[#F1E7D5] text-base mb-1">
-                    {craft.name}
-                  </h4>
-                  <p className="text-xs text-[#F1E7D5]/70 leading-relaxed">
-                    {craft.description}
-                  </p>
+              <Link href={`/crafts/${craft.slug}`} className="block">
+                <div
+                  className="relative aspect-[4/5] overflow-hidden"
+                  style={{
+                    backgroundImage: `linear-gradient(155deg, ${craft.accent}33, ${craft.accent}0d), url(${craft.image})`,
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
+                  }}
+                >
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#1C2430]/90 via-[#1C2430]/20 to-transparent" />
+
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <OrnamentalMotif
+                      size={64}
+                      color={craft.accent}
+                      className="opacity-70 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500"
+                    />
+                  </div>
+
+                  <div className="absolute bottom-0 inset-x-0 p-4">
+                    <h4 className="font-[Reem_Kufi] font-bold text-[#F1E7D5] text-base mb-1">
+                      {craft.name}
+                    </h4>
+                    <p className="text-xs text-[#F1E7D5]/70 leading-relaxed">
+                      {craft.description}
+                    </p>
+                  </div>
                 </div>
-              </div>
+              </Link>
             </motion.div>
           ))}
         </div>

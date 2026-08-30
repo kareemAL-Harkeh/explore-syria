@@ -26,7 +26,12 @@ const seasonTheme = {
   },
 } as const;
 
-export function SeasonalRecommendations({ season, title, subtitle, items }: SeasonalRecommendationsProps) {
+export function SeasonalRecommendations({
+  season,
+  title,
+  subtitle,
+  items,
+}: SeasonalRecommendationsProps) {
   const theme = seasonTheme[season];
   const Icon = theme.icon;
 
@@ -42,7 +47,9 @@ export function SeasonalRecommendations({ season, title, subtitle, items }: Seas
             {theme.label}
           </span>
         </div>
-        <h3 className="text-3xl lg:text-4xl font-bold text-[#2B1D14] mb-2 font-[Reem_Kufi]">{title}</h3>
+        <h3 className="text-3xl lg:text-4xl font-bold text-[#2B1D14] mb-4 font-[Reem_Kufi]">
+          {title}
+        </h3>
         <p className="text-[#2B1D14]/60 text-sm mb-10 max-w-xl">{subtitle}</p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -58,7 +65,9 @@ export function SeasonalRecommendations({ season, title, subtitle, items }: Seas
               {/* بديل بصري مؤقت — بدّلوه بصورة حقيقية للمكان لما تجهز */}
               <div
                 className="aspect-[4/3] flex items-center justify-center relative"
-                style={{ background: `linear-gradient(155deg, ${theme.accent}33, ${theme.accent}0d)` }}
+                style={{
+                  background: `linear-gradient(155deg, ${theme.accent}33, ${theme.accent}0d)`,
+                }}
               >
                 <OrnamentalMotif
                   size={44}
@@ -69,12 +78,19 @@ export function SeasonalRecommendations({ season, title, subtitle, items }: Seas
               <div className="p-4">
                 <span
                   className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full inline-block mb-2"
-                  style={{ backgroundColor: `${theme.accent}15`, color: theme.accent }}
+                  style={{
+                    backgroundColor: `${theme.accent}15`,
+                    color: theme.accent,
+                  }}
                 >
                   {item.tag}
                 </span>
-                <h4 className="font-bold text-[#2B1D14] font-[Reem_Kufi] mb-1">{item.name}</h4>
-                <p className="text-xs text-[#2B1D14]/60 leading-relaxed">{item.description}</p>
+                <h4 className="font-bold text-[#2B1D14] font-[Reem_Kufi] mb-1">
+                  {item.name}
+                </h4>
+                <p className="text-xs text-[#2B1D14]/60 leading-relaxed">
+                  {item.description}
+                </p>
               </div>
             </motion.div>
           ))}

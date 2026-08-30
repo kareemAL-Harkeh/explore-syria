@@ -1,5 +1,5 @@
 // src/pages/Home.tsx
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
@@ -33,6 +33,30 @@ export default function Home() {
   const [, setLocation] = useLocation();
   const [selectedRegion] = useState<string | null>(null);
   const [featuredIndex, setFeaturedIndex] = useState(0);
+
+  useEffect(() => {
+    const saveKey = "sura-home-scroll";
+
+    const handleScroll = () => {
+      sessionStorage.setItem(saveKey, String(window.scrollY));
+    };
+
+    const restoreScroll = () => {
+      const savedScroll = Number(sessionStorage.getItem(saveKey) ?? "0");
+      if (savedScroll > 0) {
+        requestAnimationFrame(() => {
+          window.scrollTo({ top: savedScroll, behavior: "auto" });
+        });
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    restoreScroll();
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
 
   const { data: regions = [], isLoading: regionsLoading } = useQuery<Region[]>({
     queryKey: ["/api/regions"],
@@ -148,10 +172,7 @@ export default function Home() {
           <div className="container mx-auto px-4">
             <div className="mb-8 flex items-end justify-between gap-4">
               <div>
-                <span className="text-xs tracking-[0.25em] text-[#C79A3E] font-semibold uppercase font-[El_Messiri]">
-                  لا تفوّتوها
-                </span>
-                <h3 className="text-2xl lg:text-3xl font-bold text-[#2B1D14] mt-1 font-[Reem_Kufi]">
+                <h3 className="text-2xl lg:text-3xl font-bold text-[#2B1D14] mt-1 mb-10 font-[Reem_Kufi]">
                   وجهات مميزة
                 </h3>
               </div>
@@ -193,16 +214,13 @@ export default function Home() {
               >
                 <span className="absolute bottom-8 right-6 max-w-2xl text-right text-[#F1E7D5] sm:bottom-12 sm:right-10">
                   <span className="mb-3 block font-[El_Messiri] text-sm font-semibold text-[#C79A3E]">
-                    0{featuredIndex + 1} / 0{featuredRegions.length}
+                    {featuredRegions.length} / {featuredIndex + 1}
                   </span>
                   <span className="mb-3 block font-[Reem_Kufi] text-3xl font-bold leading-tight sm:text-5xl">
                     {featuredRegion.nameArabic}
                   </span>
                   <span className="block max-w-xl text-sm leading-7 text-[#F1E7D5]/80 sm:text-base">
                     {featuredRegion.description}
-                  </span>
-                  <span className="mt-5 inline-flex items-center gap-2 font-[El_Messiri] text-sm font-semibold text-[#C79A3E]">
-                    اكتشف المنطقة <ArrowRight className="h-4 w-4 rotate-180" />
                   </span>
                 </span>
               </Link>

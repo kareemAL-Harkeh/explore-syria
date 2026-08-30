@@ -1,4 +1,5 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
+import { useEffect } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -14,6 +15,7 @@ import AboutUs from "./pages/about";
 import Login from "./pages/login";
 import Register from "./pages/Register";
 import InfluencerProfile from "./pages/influencer-profile";
+import CraftDetailPage from "./pages/craft-detail";
 import { Footer } from "./components/Footer";
 
 function Router() {
@@ -24,6 +26,7 @@ function Router() {
       <Route path="/posts" component={Posts} />
       <Route path="/admin" component={Admin} />
       <Route path="/profile/:id" component={InfluencerProfile} />
+      <Route path="/crafts/:slug" component={CraftDetailPage} />
       <Route path="/regions/:id" component={RegionDetail} />
       <Route path="/cities/:id" component={CityDetail} />
       <Route path="/login" component={Login} />
@@ -31,6 +34,16 @@ function Router() {
       <Route component={NotFound} />
     </Switch>
   );
+}
+
+function ScrollToTop() {
+  const [location] = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [location]);
+
+  return null;
 }
 
 function App() {
@@ -41,6 +54,7 @@ function App() {
 
         {/* 2. تضمين النافبار هنا ليكون ثابتًا فوق كل الصفحات */}
         <Navbar />
+        <ScrollToTop />
 
         {/* محتوى الصفحات المتغيرة سيعرض هنا بالأسفل بناءً على الرابط */}
         <Router />

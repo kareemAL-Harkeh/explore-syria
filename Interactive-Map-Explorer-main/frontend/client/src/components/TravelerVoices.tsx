@@ -14,7 +14,8 @@ interface Voice {
 
 const voices: Voice[] = [
   {
-    quote: "دخلت الجامع الأموي وما حسيت حالي سائح، حسيت حالي جزء من قصة مستمرة من ١٣٠٠ سنة.",
+    quote:
+      "دخلت الجامع الأموي وما حسيت حالي سائح، حسيت حالي جزء من قصة مستمرة من ١٣٠٠ سنة.",
     name: "لينا",
     origin: "زارت دمشق",
   },
@@ -43,11 +44,10 @@ export function TravelerVoices() {
           </h3>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 ">
           {voices.map((v, i) => (
             <motion.div
               key={v.name}
-              initial={{ opacity: 0, y: 20, rotate: i % 2 === 0 ? -1.5 : 1.5 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.4 }}
               transition={{ duration: 0.45, delay: i * 0.1 }}
