@@ -31,7 +31,14 @@ interface CommentDto {
 }
 
 // فئات المحتوى — نفس الفئات المستخدمة بفلتر البحث تحت
-const POST_CATEGORIES = ["تاريخية", "أثرية", "طبيعية", "دينية", "قلاع", "تراثية"] as const;
+const POST_CATEGORIES = [
+  "تاريخية",
+  "أثرية",
+  "طبيعية",
+  "دينية",
+  "قلاع",
+  "تراثية",
+] as const;
 type PostCategory = (typeof POST_CATEGORIES)[number];
 
 // شكل المنطقة كما يرجعه api/regions (نفس RegionDto تبع الباك)
@@ -71,15 +78,28 @@ export default function Posts() {
 
   // استخراج معلومات المستخدم الحالي من التوكن بأمان
   const decoded: any = token ? jwtDecode(token) : null;
-  const currentUserId = decoded?.["http://schemas.microsoft.com/ws/2008/06/identity/claims/nameidentifier"] || decoded?.sub;
-  const userRole = decoded?.["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] || decoded?.role;
+  const currentUserId =
+    decoded?.[
+      "http://schemas.microsoft.com/ws/2008/06/identity/claims/nameidentifier"
+    ] || decoded?.sub;
+  const userRole =
+    decoded?.["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] ||
+    decoded?.role;
 
   // States الخاصة بالـ UI فقط
   const [showModal, setShowModal] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [formData, setFormData] = useState<PostFormData>({ title: "", content: "", imageUrl: "", regionId: "", category: "" });
-  const [commentInputs, setCommentInputs] = useState<{ [key: string]: string }>({});
+  const [formData, setFormData] = useState<PostFormData>({
+    title: "",
+    content: "",
+    imageUrl: "",
+    regionId: "",
+    category: "",
+  });
+  const [commentInputs, setCommentInputs] = useState<{ [key: string]: string }>(
+    {},
+  );
 
   // States الفلترة
   const [showFilters, setShowFilters] = useState(false);
@@ -101,7 +121,7 @@ export default function Posts() {
   const cityOptions = regions;
   const authorOptions = useMemo(
     () => Array.from(new Set(posts.map((p) => p.authorName).filter(Boolean))),
-    [posts]
+    [posts],
   );
 
   const filteredPosts = useMemo(() => {
@@ -113,7 +133,9 @@ export default function Posts() {
     });
   }, [posts, cityFilter, authorFilter, categoryFilter]);
 
-  const activeFilterCount = [cityFilter, authorFilter, categoryFilter].filter(Boolean).length;
+  const activeFilterCount = [cityFilter, authorFilter, categoryFilter].filter(
+    Boolean,
+  ).length;
 
   const resetFilters = () => {
     setCityFilter("");
@@ -130,14 +152,21 @@ export default function Posts() {
     },
     onMutate: async (postId) => {
       await queryClient.cancelQueries({ queryKey: ["api", "posts"] });
-      const previousPosts = queryClient.getQueryData<PostDto[]>(["api", "posts"]);
+      const previousPosts = queryClient.getQueryData<PostDto[]>([
+        "api",
+        "posts",
+      ]);
 
       queryClient.setQueryData<PostDto[]>(["api", "posts"], (old) =>
         old?.map((p) =>
           p.id === postId
-            ? { ...p, hasLiked: !p.hasLiked, likesCount: p.hasLiked ? p.likesCount - 1 : p.likesCount + 1 }
-            : p
-        )
+            ? {
+                ...p,
+                hasLiked: !p.hasLiked,
+                likesCount: p.hasLiked ? p.likesCount - 1 : p.likesCount + 1,
+              }
+            : p,
+        ),
       );
       return { previousPosts };
     },
@@ -187,7 +216,13 @@ export default function Posts() {
 
   // هـ) حذف تعليق
   const deleteCommentMutation = useMutation({
-    mutationFn: async ({ postId, commentId }: { postId: string; commentId: string }) => {
+    mutationFn: async ({
+      postId,
+      commentId,
+    }: {
+      postId: string;
+      commentId: string;
+    }) => {
       await apiRequest("DELETE", `api/posts/${postId}/comments/${commentId}`);
     },
     onSuccess: () => {
@@ -209,7 +244,13 @@ export default function Posts() {
       });
     } else {
       setIsEditing(false);
-      setFormData({ title: "", content: "", imageUrl: "", regionId: "", category: "" });
+      setFormData({
+        title: "",
+        content: "",
+        imageUrl: "",
+        regionId: "",
+        category: "",
+      });
     }
     setShowModal(true);
   };
@@ -226,10 +267,10 @@ export default function Posts() {
         <div className="flex justify-between items-end mb-8">
           <div>
             <h1 className="text-4xl font-bold text-[#2B1D14] mb-2 font-[Reem_Kufi]">
-              اكتشف سوريا 🇸🇾
+              متع ناظريك
             </h1>
             <p className="text-[#2B1D14]/60 font-medium font-[El_Messiri]">
-              عدسة المجتمع لنقل سحر المناطق السياحية.
+              مأخوذ بعدسة الزوار
             </p>
           </div>
 
@@ -395,7 +436,8 @@ export default function Posts() {
                         </span>
                       </div>
                     </div>
-                    {(post.authorId === currentUserId || userRole === "Admin") && (
+                    {(post.authorId === currentUserId ||
+                      userRole === "Admin") && (
                       <div className="flex gap-1">
                         <button
                           onClick={() => openModal(post)}
@@ -405,7 +447,8 @@ export default function Posts() {
                         </button>
                         <button
                           onClick={() => {
-                            if (window.confirm("حذف المنشور؟")) deletePostMutation.mutate(post.id);
+                            if (window.confirm("حذف المنشور؟"))
+                              deletePostMutation.mutate(post.id);
                           }}
                           className="p-2 text-[#2B1D14]/30 hover:text-[#A6432E] transition-colors"
                         >
@@ -420,7 +463,9 @@ export default function Posts() {
                     <h2 className="text-2xl font-bold text-[#2B1D14] mb-3 font-[Reem_Kufi]">
                       {post.title}
                     </h2>
-                    <p className="text-[#2B1D14]/70 leading-relaxed text-sm">{post.content}</p>
+                    <p className="text-[#2B1D14]/70 leading-relaxed text-sm">
+                      {post.content}
+                    </p>
                     <div className="flex flex-wrap items-center gap-2 mt-4">
                       {post.regionName && (
                         <div className="flex items-center gap-1.5 text-[#0F6E68] text-xs font-bold bg-[#0F6E68]/8 w-fit px-3 py-1 rounded-full">
@@ -451,10 +496,15 @@ export default function Posts() {
                         if (isAuthenticated) likeMutation.mutate(post.id);
                       }}
                       className={`flex items-center gap-2 font-bold transition-all ${
-                        post.hasLiked ? "text-[#A6432E] scale-105" : "text-[#2B1D14]/30 hover:text-[#A6432E]"
+                        post.hasLiked
+                          ? "text-[#A6432E] scale-105"
+                          : "text-[#2B1D14]/30 hover:text-[#A6432E]"
                       }`}
                     >
-                      <Heart size={22} fill={post.hasLiked ? "currentColor" : "none"} />
+                      <Heart
+                        size={22}
+                        fill={post.hasLiked ? "currentColor" : "none"}
+                      />
                       <span>{post.likesCount}</span>
                     </button>
                     <div className="flex items-center gap-2 text-[#2B1D14]/30 font-bold">
@@ -471,11 +521,22 @@ export default function Posts() {
                           {c.userName[0]}
                         </div>
                         <div className="bg-white rounded-2xl rounded-tr-none p-3 shadow-sm flex-1 relative">
-                          <h4 className="text-[10px] font-bold text-[#A6432E] mb-1">{c.userName}</h4>
-                          <p className="text-xs text-[#2B1D14]/70 leading-snug">{c.text}</p>
-                          {(c.userId === currentUserId || post.authorId === currentUserId || userRole === "Admin") && (
+                          <h4 className="text-[10px] font-bold text-[#A6432E] mb-1">
+                            {c.userName}
+                          </h4>
+                          <p className="text-xs text-[#2B1D14]/70 leading-snug">
+                            {c.text}
+                          </p>
+                          {(c.userId === currentUserId ||
+                            post.authorId === currentUserId ||
+                            userRole === "Admin") && (
                             <button
-                              onClick={() => deleteCommentMutation.mutate({ postId: post.id, commentId: c.id })}
+                              onClick={() =>
+                                deleteCommentMutation.mutate({
+                                  postId: post.id,
+                                  commentId: c.id,
+                                })
+                              }
                               className="absolute -left-6 top-2 opacity-0 group-hover:opacity-100 text-[#2B1D14]/20 hover:text-[#A6432E] transition-all"
                             >
                               <Trash2 size={12} />
@@ -491,12 +552,28 @@ export default function Posts() {
                           type="text"
                           placeholder="أضف بصمتك هنا..."
                           value={commentInputs[post.id] || ""}
-                          onChange={(e) => setCommentInputs((prev) => ({ ...prev, [post.id]: e.target.value }))}
-                          onKeyDown={(e) => e.key === "Enter" && commentMutation.mutate({ postId: post.id, text: commentInputs[post.id] })}
+                          onChange={(e) =>
+                            setCommentInputs((prev) => ({
+                              ...prev,
+                              [post.id]: e.target.value,
+                            }))
+                          }
+                          onKeyDown={(e) =>
+                            e.key === "Enter" &&
+                            commentMutation.mutate({
+                              postId: post.id,
+                              text: commentInputs[post.id],
+                            })
+                          }
                           className="flex-1 bg-white border border-[#2B1D14]/10 rounded-xl px-4 py-2 text-xs focus:ring-2 focus:ring-[#0F6E68]/20 focus:outline-none text-[#2B1D14]"
                         />
                         <button
-                          onClick={() => commentMutation.mutate({ postId: post.id, text: commentInputs[post.id] })}
+                          onClick={() =>
+                            commentMutation.mutate({
+                              postId: post.id,
+                              text: commentInputs[post.id],
+                            })
+                          }
                           className="bg-[#0F6E68] text-white p-2 rounded-xl shadow-lg shadow-[#0F6E68]/20"
                         >
                           <Send size={18} className="rotate-180" />
@@ -520,7 +597,10 @@ export default function Posts() {
                 exit={{ opacity: 0, scale: 0.9, y: 20 }}
                 className="bg-[#F1E7D5] w-full max-w-lg rounded-[2rem] p-8 shadow-2xl relative border-2 border-[#C79A3E]/30"
               >
-                <button onClick={closeModal} className="absolute top-6 left-6 text-[#2B1D14]/40 hover:text-[#2B1D14]">
+                <button
+                  onClick={closeModal}
+                  className="absolute top-6 left-6 text-[#2B1D14]/40 hover:text-[#2B1D14]"
+                >
                   <X size={24} />
                 </button>
                 <h2 className="text-2xl font-bold text-[#2B1D14] mb-8 font-[Reem_Kufi]">
@@ -539,7 +619,9 @@ export default function Posts() {
                     placeholder="عنوان جذاب للمنشور..."
                     className="w-full bg-white border border-[#2B1D14]/10 rounded-2xl px-5 py-3 text-sm focus:ring-2 focus:ring-[#0F6E68]/20 focus:outline-none text-[#2B1D14]"
                     value={formData.title}
-                    onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, title: e.target.value })
+                    }
                   />
                   <div className="grid grid-cols-2 gap-4">
                     <input
@@ -547,12 +629,16 @@ export default function Posts() {
                       placeholder="رابط الصورة..."
                       className="w-full bg-white border border-[#2B1D14]/10 rounded-2xl px-5 py-3 text-sm focus:ring-2 focus:ring-[#0F6E68]/20 focus:outline-none text-[#2B1D14]"
                       value={formData.imageUrl}
-                      onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, imageUrl: e.target.value })
+                      }
                     />
                     <select
                       className="w-full bg-white border border-[#2B1D14]/10 rounded-2xl px-5 py-3 text-sm focus:ring-2 focus:ring-[#0F6E68]/20 focus:outline-none text-[#2B1D14]"
                       value={formData.regionId}
-                      onChange={(e) => setFormData({ ...formData, regionId: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, regionId: e.target.value })
+                      }
                     >
                       <option value="">اختر المحافظة (اختياري)</option>
                       {regions.map((region) => (
@@ -565,7 +651,9 @@ export default function Posts() {
                   <select
                     className="w-full bg-white border border-[#2B1D14]/10 rounded-2xl px-5 py-3 text-sm focus:ring-2 focus:ring-[#0F6E68]/20 focus:outline-none text-[#2B1D14]"
                     value={formData.category}
-                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, category: e.target.value })
+                    }
                   >
                     <option value="">اختر الفئة (اختياري)</option>
                     {POST_CATEGORIES.map((cat) => (
@@ -580,7 +668,9 @@ export default function Posts() {
                     placeholder="احكي لنا التفاصيل..."
                     className="w-full bg-white border border-[#2B1D14]/10 rounded-2xl px-5 py-3 text-sm focus:ring-2 focus:ring-[#0F6E68]/20 focus:outline-none resize-none text-[#2B1D14]"
                     value={formData.content}
-                    onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, content: e.target.value })
+                    }
                   />
 
                   <button

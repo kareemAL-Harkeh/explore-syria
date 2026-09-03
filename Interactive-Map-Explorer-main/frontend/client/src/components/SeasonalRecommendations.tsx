@@ -36,9 +36,9 @@ export function SeasonalRecommendations({
   const Icon = theme.icon;
 
   return (
-    <section className={`py-16 lg:py-20 ${theme.bg}`} dir="rtl">
-      <div className="container mx-auto px-4">
-        <div className="flex items-center gap-2 mb-2">
+    <section className={`py-13 lg:py-16  ${theme.bg}`} dir="rtl">
+      <div className="container mx-auto px-4  ">
+        <div className="flex items-center gap-2 mb-2 justify-center">
           <Icon size={16} style={{ color: theme.accent }} />
           <span
             className="text-xs tracking-[0.25em] font-semibold uppercase font-[El_Messiri]"
@@ -47,10 +47,12 @@ export function SeasonalRecommendations({
             {theme.label}
           </span>
         </div>
-        <h3 className="text-3xl lg:text-4xl font-bold text-[#2B1D14] mb-4 font-[Reem_Kufi]">
+        <h3 className="text-3xl lg:text-4xl font-bold text-[#2B1D14] mb-4 font-[Reem_Kufi] text-center">
           {title}
         </h3>
-        <p className="text-[#2B1D14]/60 text-sm mb-10 max-w-xl">{subtitle}</p>
+        <p className="text-[#2B1D14]/60 text-sm mb-10 max-w-xl text-center mx-auto leading-relaxed font-[El_Messiri]">
+          {subtitle}
+        </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {items.map((item, i) => (
