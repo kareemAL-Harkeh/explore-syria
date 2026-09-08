@@ -1,9 +1,9 @@
-// Explorer.Infrastructure.Data/Repositories/PostRepository.cs
 using Explorer.Domain.Posts.Entities;
 using Explorer.Domain.Posts.Repositories;
+using Explorer.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Explorer.Infrastructure.Data.Repositories;
+namespace Explorer.Infrastructure.Repositories;
 
 public class PostRepository : IPostRepository
 {
@@ -14,12 +14,13 @@ public class PostRepository : IPostRepository
         _context = context;
     }
 
-    public async Task<List<Post>> GetAllAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<Post>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         return await _context.Posts
+            .AsNoTracking()
             .Include(p => p.Comments)
             .Include(p => p.Likes)
-            .Include(p => p.Region) // 🌟 لتحميل بيانات المنطقة (الاسم العربي) مع كل بوست
+            .Include(p => p.Region)
             .OrderByDescending(p => p.CreatedAt)
             .ToListAsync(cancellationToken);
     }
@@ -29,13 +30,13 @@ public class PostRepository : IPostRepository
         return await _context.Posts
             .Include(p => p.Comments)
             .Include(p => p.Likes)
-            .Include(p => p.Region) // 🌟 نفس الشي هون
+            .Include(p => p.Region)
             .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
     }
 
-    public void Add(Post post)
+    public async Task AddAsync(Post post, CancellationToken cancellationToken = default)
     {
-        _context.Posts.Add(post);
+        await _context.Posts.AddAsync(post, cancellationToken);
     }
 
     public void Update(Post post)
@@ -46,10 +47,5 @@ public class PostRepository : IPostRepository
     public void Delete(Post post)
     {
         _context.Posts.Remove(post);
-    }
-
-    public async Task SaveChangesAsync(CancellationToken cancellationToken = default)
-    {
-        await _context.SaveChangesAsync(cancellationToken);
     }
 }

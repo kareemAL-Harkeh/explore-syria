@@ -1,5 +1,5 @@
 // src/pages/Posts.tsx
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Heart,
@@ -16,21 +16,17 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { apiRequest } from "@/lib/queryClient"; // استيراد دالة الطلبات المركزية تبعك
+import { apiClient } from "@/lib/apiClient";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { jwtDecode } from "jwt-decode";
 import { OrnamentalMotif } from "@/components/OrnamentalMotif";
+import type {
+  PostDto,
+  RegionDto,
+  CreatePostRequest,
+  UpdatePostRequest,
+  AddCommentRequest,
+} from "@/types/dtos";
 
-// --- 1. تعريف الـ Types ---
-interface CommentDto {
-  id: string;
-  userId: string;
-  userName: string;
-  text: string;
-  createdAt: string;
-}
-
-// فئات المحتوى — نفس الفئات المستخدمة بفلتر البحث تحت
 const POST_CATEGORIES = [
   "تاريخية",
   "أثرية",
@@ -39,54 +35,23 @@ const POST_CATEGORIES = [
   "قلاع",
   "تراثية",
 ] as const;
-type PostCategory = (typeof POST_CATEGORIES)[number];
-
-// شكل المنطقة كما يرجعه api/regions (نفس RegionDto تبع الباك)
-interface RegionDto {
-  id: string;
-  name: string;
-  nameArabic: string;
-}
-
-interface PostDto {
-  id: string;
-  title: string;
-  content: string;
-  imageUrl: string;
-  authorId: string;
-  authorName: string;
-  regionId?: string;
-  regionName?: string; // اسم محلول من الباك (Region.NameArabic) — عرض فقط
-  category?: PostCategory | string;
-  createdAt: string;
-  likesCount: number;
-  hasLiked: boolean;
-  comments: CommentDto[];
-}
 
 interface PostFormData {
   title: string;
   content: string;
   imageUrl: string;
-  regionId: string; // 🌟 لازم يطابق Id حقيقي من جدول Regions
+  regionId: string;
   category: string;
 }
 
 export default function Posts() {
-  const { token, isAuthenticated } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
 
-  // استخراج معلومات المستخدم الحالي من التوكن بأمان
-  const decoded: any = token ? jwtDecode(token) : null;
-  const currentUserId =
-    decoded?.[
-      "http://schemas.microsoft.com/ws/2008/06/identity/claims/nameidentifier"
-    ] || decoded?.sub;
-  const userRole =
-    decoded?.["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] ||
-    decoded?.role;
+  const currentUserId = user?.id;
+  const userRole = user?.role;
 
-  // States الخاصة بالـ UI فقط
+  // UI States
   const [showModal, setShowModal] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -97,28 +62,32 @@ export default function Posts() {
     regionId: "",
     category: "",
   });
-  const [commentInputs, setCommentInputs] = useState<{ [key: string]: string }>(
-    {},
-  );
+  const [commentInputs, setCommentInputs] = useState<{ [key: string]: string }>({});
 
-  // States الفلترة
+  // Filter States
   const [showFilters, setShowFilters] = useState(false);
   const [cityFilter, setCityFilter] = useState("");
   const [authorFilter, setAuthorFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
 
-  // 🌟 2. جلب البيانات بالاعتماد الكلي على الـ queryFn الافتراضي لملفك
+  // 1. Fetch Posts via apiClient
   const { data: posts = [], isLoading: postsLoading } = useQuery<PostDto[]>({
     queryKey: ["api", "posts"],
+    queryFn: async () => {
+      const res = await apiClient.get<PostDto[]>("/posts");
+      return res.data;
+    },
   });
 
-  // 🌟 قائمة المناطق الحقيقية من الباك — تُستخدم بالسيلكت (المودال) وبفلتر المدينة معًا
+  // 2. Fetch Regions via apiClient
   const { data: regions = [] } = useQuery<RegionDto[]>({
     queryKey: ["api", "regions"],
+    queryFn: async () => {
+      const res = await apiClient.get<RegionDto[]>("/regions");
+      return res.data;
+    },
   });
 
-  // فلتر المدينة يشتغل على regionId (القيمة)، وبيعرض nameArabic (التسمية)
-  const cityOptions = regions;
   const authorOptions = useMemo(
     () => Array.from(new Set(posts.map((p) => p.authorName).filter(Boolean))),
     [posts],
@@ -143,12 +112,12 @@ export default function Posts() {
     setCategoryFilter("");
   };
 
-  // --- 3. العمليات (Mutations) باستخدام الـ apiRequest المركزي تبعك ---
+  // --- Mutations using apiClient ---
 
-  // أ) تفاعل الإعجاب (Toggle Like)
+  // Like / Unlike Toggle
   const likeMutation = useMutation({
     mutationFn: async (postId: string) => {
-      await apiRequest("POST", `api/posts/${postId}/like`);
+      await apiClient.post(`/posts/${postId}/like`);
     },
     onMutate: async (postId) => {
       await queryClient.cancelQueries({ queryKey: ["api", "posts"] });
@@ -165,12 +134,12 @@ export default function Posts() {
                 hasLiked: !p.hasLiked,
                 likesCount: p.hasLiked ? p.likesCount - 1 : p.likesCount + 1,
               }
-            : p,
-        ),
+            : p
+        )
       );
       return { previousPosts };
     },
-    onError: (err, postId, context) => {
+    onError: (_err, _postId, context) => {
       if (context?.previousPosts) {
         queryClient.setQueryData(["api", "posts"], context.previousPosts);
       }
@@ -180,12 +149,22 @@ export default function Posts() {
     },
   });
 
-  // ب) إنشاء أو تعديل منشور
+  // Create / Edit Post
   const submitPostMutation = useMutation({
     mutationFn: async () => {
-      const method = isEditing ? "PUT" : "POST";
-      const url = isEditing ? `api/posts/${editingId}` : "api/posts";
-      await apiRequest(method, url, formData);
+      const payload: CreatePostRequest | UpdatePostRequest = {
+        title: formData.title,
+        content: formData.content,
+        imageUrl: formData.imageUrl,
+        regionId: formData.regionId || null,
+        category: formData.category || null,
+      };
+
+      if (isEditing && editingId) {
+        await apiClient.put(`/posts/${editingId}`, payload);
+      } else {
+        await apiClient.post("/posts", payload);
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["api", "posts"] });
@@ -193,20 +172,21 @@ export default function Posts() {
     },
   });
 
-  // ج) حذف منشور
+  // Delete Post
   const deletePostMutation = useMutation({
     mutationFn: async (id: string) => {
-      await apiRequest("DELETE", `api/posts/${id}`);
+      await apiClient.delete(`/posts/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["api", "posts"] });
     },
   });
 
-  // د) إضافة تعليق
+  // Add Comment
   const commentMutation = useMutation({
     mutationFn: async ({ postId, text }: { postId: string; text: string }) => {
-      await apiRequest("POST", `api/posts/${postId}/comments`, { text });
+      const payload: AddCommentRequest = { text };
+      await apiClient.post(`/posts/${postId}/comments`, payload);
     },
     onSuccess: (_, variables) => {
       setCommentInputs((prev) => ({ ...prev, [variables.postId]: "" }));
@@ -214,23 +194,16 @@ export default function Posts() {
     },
   });
 
-  // هـ) حذف تعليق
+  // Delete Comment
   const deleteCommentMutation = useMutation({
-    mutationFn: async ({
-      postId,
-      commentId,
-    }: {
-      postId: string;
-      commentId: string;
-    }) => {
-      await apiRequest("DELETE", `api/posts/${postId}/comments/${commentId}`);
+    mutationFn: async ({ postId, commentId }: { postId: string; commentId: string }) => {
+      await apiClient.delete(`/posts/${postId}/comments/${commentId}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["api", "posts"] });
     },
   });
 
-  // --- 4. اختصارات الـ UI والمودال ---
   const openModal = (post?: PostDto) => {
     if (post) {
       setIsEditing(true);
@@ -279,7 +252,7 @@ export default function Posts() {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => openModal()}
-              className="bg-[#A6432E] text-[#F1E7D5] px-6 py-3 rounded-2xl font-bold shadow-lg shadow-[#A6432E]/20 flex items-center gap-2 shrink-0"
+              className="bg-[#A6432E] text-[#F1E7D5] px-6 py-3 rounded-2xl font-bold shadow-lg shadow-[#A6432E]/20 flex items-center gap-2 shrink-0 font-[El_Messiri]"
             >
               <PlusCircle size={20} />
               <span>نشر قصة</span>
@@ -287,7 +260,7 @@ export default function Posts() {
           )}
         </div>
 
-        {/* ---------- شريط الفلترة ---------- */}
+        {/* Filters */}
         <div className="mb-10 bg-white rounded-2xl border-2 border-[#2B1D14]/10 shadow-sm overflow-hidden">
           <button
             onClick={() => setShowFilters((v) => !v)}
@@ -319,34 +292,32 @@ export default function Posts() {
                 className="overflow-hidden"
               >
                 <div className="px-5 pb-5 pt-1 border-t border-[#2B1D14]/10 grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {/* المدينة / المنطقة */}
                   <div>
-                    <label className="text-xs font-semibold text-[#2B1D14]/60 mb-1 block">
-                      المدينة
+                    <label className="text-xs font-semibold text-[#2B1D14]/60 mb-1 block font-[El_Messiri]">
+                      المحافظة
                     </label>
                     <select
                       value={cityFilter}
                       onChange={(e) => setCityFilter(e.target.value)}
-                      className="w-full bg-[#F1E7D5]/60 border border-[#2B1D14]/10 rounded-xl px-3 py-2 text-sm text-[#2B1D14] focus:ring-2 focus:ring-[#0F6E68]/30 focus:outline-none"
+                      className="w-full bg-[#F1E7D5]/60 border border-[#2B1D14]/10 rounded-xl px-3 py-2 text-sm text-[#2B1D14] focus:ring-2 focus:ring-[#0F6E68]/30 focus:outline-none font-[El_Messiri]"
                     >
-                      <option value="">كل المدن</option>
-                      {cityOptions.map((region) => (
+                      <option value="">كل المحافظات</option>
+                      {regions.map((region) => (
                         <option key={region.id} value={region.id}>
-                          {region.nameArabic}
+                          {region.nameArabic || region.name}
                         </option>
                       ))}
                     </select>
                   </div>
 
-                  {/* اسم المستخدم */}
                   <div>
-                    <label className="text-xs font-semibold text-[#2B1D14]/60 mb-1 block">
+                    <label className="text-xs font-semibold text-[#2B1D14]/60 mb-1 block font-[El_Messiri]">
                       الناشر
                     </label>
                     <select
                       value={authorFilter}
                       onChange={(e) => setAuthorFilter(e.target.value)}
-                      className="w-full bg-[#F1E7D5]/60 border border-[#2B1D14]/10 rounded-xl px-3 py-2 text-sm text-[#2B1D14] focus:ring-2 focus:ring-[#0F6E68]/30 focus:outline-none"
+                      className="w-full bg-[#F1E7D5]/60 border border-[#2B1D14]/10 rounded-xl px-3 py-2 text-sm text-[#2B1D14] focus:ring-2 focus:ring-[#0F6E68]/30 focus:outline-none font-[El_Messiri]"
                     >
                       <option value="">كل المستخدمين</option>
                       {authorOptions.map((author) => (
@@ -357,15 +328,14 @@ export default function Posts() {
                     </select>
                   </div>
 
-                  {/* الفئة */}
                   <div>
-                    <label className="text-xs font-semibold text-[#2B1D14]/60 mb-1 block">
+                    <label className="text-xs font-semibold text-[#2B1D14]/60 mb-1 block font-[El_Messiri]">
                       الفئة
                     </label>
                     <select
                       value={categoryFilter}
                       onChange={(e) => setCategoryFilter(e.target.value)}
-                      className="w-full bg-[#F1E7D5]/60 border border-[#2B1D14]/10 rounded-xl px-3 py-2 text-sm text-[#2B1D14] focus:ring-2 focus:ring-[#0F6E68]/30 focus:outline-none"
+                      className="w-full bg-[#F1E7D5]/60 border border-[#2B1D14]/10 rounded-xl px-3 py-2 text-sm text-[#2B1D14] focus:ring-2 focus:ring-[#0F6E68]/30 focus:outline-none font-[El_Messiri]"
                     >
                       <option value="">كل الفئات</option>
                       {POST_CATEGORIES.map((cat) => (
@@ -381,7 +351,7 @@ export default function Posts() {
                   <div className="px-5 pb-4 flex justify-end">
                     <button
                       onClick={resetFilters}
-                      className="flex items-center gap-1.5 text-xs font-semibold text-[#A6432E] hover:opacity-70 transition-opacity"
+                      className="flex items-center gap-1.5 text-xs font-semibold text-[#A6432E] hover:opacity-70 transition-opacity font-[El_Messiri]"
                     >
                       <RotateCcw size={13} />
                       إعادة تعيين الفلاتر
@@ -393,7 +363,7 @@ export default function Posts() {
           </AnimatePresence>
         </div>
 
-        {/* Posts Area */}
+        {/* Posts List */}
         {postsLoading ? (
           <div className="flex justify-center py-20">
             <Loader2 className="animate-spin text-[#A6432E] w-10 h-10" />
@@ -402,7 +372,7 @@ export default function Posts() {
           <div className="text-center py-20 bg-white rounded-2xl border-2 border-dashed border-[#2B1D14]/15">
             <Search className="mx-auto mb-3 text-[#2B1D14]/30" size={32} />
             <p className="text-[#2B1D14]/60 font-[El_Messiri]">
-              ما في قصص مطابقة للفلاتر المختارة.
+              لا توجد قصص مطابقة للفلاتر المختارة.
             </p>
           </div>
         ) : (
@@ -416,22 +386,21 @@ export default function Posts() {
                   exit={{ opacity: 0, scale: 0.95 }}
                   className="bg-white rounded-[2rem] border-2 border-[#2B1D14]/10 shadow-sm overflow-hidden relative"
                 >
-                  {/* زاوية زخرفية هادئة — نفس موتيف الهوية */}
                   <div className="absolute top-4 left-4 opacity-10 pointer-events-none">
                     <OrnamentalMotif size={26} color="#A6432E" />
                   </div>
 
-                  {/* Header البوست */}
+                  {/* Author Header */}
                   <div className="p-6 flex justify-between items-center">
                     <div className="flex items-center gap-4">
                       <div className="w-12 h-12 rounded-full bg-[#0F6E68]/10 flex items-center justify-center font-bold text-[#0F6E68] border-2 border-white shadow-sm font-[Reem_Kufi]">
-                        {post.authorName[0]}
+                        {post.authorName?.[0] || "?"}
                       </div>
                       <div>
                         <h3 className="font-bold text-[#2B1D14] leading-none font-[El_Messiri]">
                           {post.authorName}
                         </h3>
-                        <span className="text-[11px] text-[#2B1D14]/40 font-medium uppercase tracking-wider">
+                        <span className="text-[11px] text-[#2B1D14]/40 font-medium uppercase tracking-wider font-[El_Messiri]">
                           {new Date(post.createdAt).toLocaleDateString("ar-SY")}
                         </span>
                       </div>
@@ -458,15 +427,15 @@ export default function Posts() {
                     )}
                   </div>
 
-                  {/* تفاصيل النص */}
+                  {/* Content */}
                   <div className="px-6 pb-4">
                     <h2 className="text-2xl font-bold text-[#2B1D14] mb-3 font-[Reem_Kufi]">
                       {post.title}
                     </h2>
-                    <p className="text-[#2B1D14]/70 leading-relaxed text-sm">
+                    <p className="text-[#2B1D14]/70 leading-relaxed text-sm font-[El_Messiri]">
                       {post.content}
                     </p>
-                    <div className="flex flex-wrap items-center gap-2 mt-4">
+                    <div className="flex flex-wrap items-center gap-2 mt-4 font-[El_Messiri]">
                       {post.regionName && (
                         <div className="flex items-center gap-1.5 text-[#0F6E68] text-xs font-bold bg-[#0F6E68]/8 w-fit px-3 py-1 rounded-full">
                           <MapPin size={12} /> {post.regionName}
@@ -480,7 +449,7 @@ export default function Posts() {
                     </div>
                   </div>
 
-                  {/* الصورة المعروضة */}
+                  {/* Image */}
                   <div className="aspect-[16/10] overflow-hidden bg-[#F1E7D5]">
                     <img
                       src={post.imageUrl}
@@ -489,8 +458,8 @@ export default function Posts() {
                     />
                   </div>
 
-                  {/* التفاعلات */}
-                  <div className="p-6 border-t border-[#2B1D14]/5 flex items-center gap-8">
+                  {/* Action Bar */}
+                  <div className="p-6 border-t border-[#2B1D14]/5 flex items-center gap-8 font-[El_Messiri]">
                     <button
                       onClick={() => {
                         if (isAuthenticated) likeMutation.mutate(post.id);
@@ -509,16 +478,16 @@ export default function Posts() {
                     </button>
                     <div className="flex items-center gap-2 text-[#2B1D14]/30 font-bold">
                       <MessageCircle size={22} />
-                      <span>{post.comments.length}</span>
+                      <span>{post.comments?.length ?? 0}</span>
                     </div>
                   </div>
 
-                  {/* شجرة التعليقات */}
-                  <div className="bg-[#F1E7D5]/40 p-6 space-y-4">
-                    {post.comments.map((c) => (
+                  {/* Comments */}
+                  <div className="bg-[#F1E7D5]/40 p-6 space-y-4 font-[El_Messiri]">
+                    {post.comments?.map((c) => (
                       <div key={c.id} className="flex gap-3 items-start group">
-                        <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-[10px] font-bold shadow-sm shrink-0 mt-1 text-[#0F6E68]">
-                          {c.userName[0]}
+                        <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-[10px] font-bold shadow-sm shrink-0 mt-1 text-[#0F6E68] font-[Reem_Kufi]">
+                          {c.userName?.[0] || "?"}
                         </div>
                         <div className="bg-white rounded-2xl rounded-tr-none p-3 shadow-sm flex-1 relative">
                           <h4 className="text-[10px] font-bold text-[#A6432E] mb-1">
@@ -550,31 +519,15 @@ export default function Posts() {
                       <div className="flex gap-3 pt-4">
                         <input
                           type="text"
-                          placeholder="أضف بصمتك هنا..."
+                          placeholder="أضف تعليقك..."
                           value={commentInputs[post.id] || ""}
-                          onChange={(e) =>
-                            setCommentInputs((prev) => ({
-                              ...prev,
-                              [post.id]: e.target.value,
-                            }))
-                          }
-                          onKeyDown={(e) =>
-                            e.key === "Enter" &&
-                            commentMutation.mutate({
-                              postId: post.id,
-                              text: commentInputs[post.id],
-                            })
-                          }
+                          onChange={(e) => setCommentInputs((prev) => ({ ...prev, [post.id]: e.target.value }))}
+                          onKeyDown={(e) => e.key === "Enter" && commentInputs[post.id]?.trim() && commentMutation.mutate({ postId: post.id, text: commentInputs[post.id] })}
                           className="flex-1 bg-white border border-[#2B1D14]/10 rounded-xl px-4 py-2 text-xs focus:ring-2 focus:ring-[#0F6E68]/20 focus:outline-none text-[#2B1D14]"
                         />
                         <button
-                          onClick={() =>
-                            commentMutation.mutate({
-                              postId: post.id,
-                              text: commentInputs[post.id],
-                            })
-                          }
-                          className="bg-[#0F6E68] text-white p-2 rounded-xl shadow-lg shadow-[#0F6E68]/20"
+                          onClick={() => commentInputs[post.id]?.trim() && commentMutation.mutate({ postId: post.id, text: commentInputs[post.id] })}
+                          className="bg-[#0F6E68] text-white p-2 rounded-xl shadow-lg shadow-[#0F6E68]/20 hover:opacity-90 transition-opacity"
                         >
                           <Send size={18} className="rotate-180" />
                         </button>
@@ -587,10 +540,10 @@ export default function Posts() {
           </div>
         )}
 
-        {/* المودال */}
+        {/* Create/Edit Modal */}
         <AnimatePresence>
           {showModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-md bg-[#1C2430]/50">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-md bg-[#1C2430]/50 font-[El_Messiri]">
               <motion.div
                 initial={{ opacity: 0, scale: 0.9, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -643,7 +596,7 @@ export default function Posts() {
                       <option value="">اختر المحافظة (اختياري)</option>
                       {regions.map((region) => (
                         <option key={region.id} value={region.id}>
-                          {region.nameArabic}
+                          {region.nameArabic || region.name}
                         </option>
                       ))}
                     </select>

@@ -1,23 +1,23 @@
-using MediatR;
 using Explorer.Application.Mappings;
-using Explorer.Domain.Repositories;
+using Explorer.Domain.Cities.Repositories;
+using MediatR;
 
 namespace Explorer.Application.Cities.Queries;
 
-public record GetCitiesByRegionIdQuery(string RegionId) : IRequest<IEnumerable<CityDto>>;
+public record GetCitiesByRegionIdQuery(string RegionId) : IRequest<IReadOnlyList<CityDto>>;
 
-public class GetCitiesByRegionIdQueryHandler : IRequestHandler<GetCitiesByRegionIdQuery, IEnumerable<CityDto>>
+public class GetCitiesByRegionIdQueryHandler : IRequestHandler<GetCitiesByRegionIdQuery, IReadOnlyList<CityDto>>
 {
-    private readonly ICityRepository _repository;
+    private readonly ICityRepository _cityRepository;
 
-    public GetCitiesByRegionIdQueryHandler(ICityRepository repository)
+    public GetCitiesByRegionIdQueryHandler(ICityRepository cityRepository)
     {
-        _repository = repository;
+        _cityRepository = cityRepository;
     }
 
-    public async Task<IEnumerable<CityDto>> Handle(GetCitiesByRegionIdQuery request, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<CityDto>> Handle(GetCitiesByRegionIdQuery request, CancellationToken cancellationToken)
     {
-        var cities = await _repository.GetByRegionIdAsync(request.RegionId);
-        return cities.Select(c => c.ToDto());
+        var cities = await _cityRepository.GetByRegionIdAsync(request.RegionId, cancellationToken);
+        return cities.Select(c => c.ToDto()).ToList();
     }
 }

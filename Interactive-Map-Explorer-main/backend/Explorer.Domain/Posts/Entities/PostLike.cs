@@ -1,4 +1,3 @@
-// Explorer.Domain/Posts/Entities/PostLike.cs
 namespace Explorer.Domain.Posts.Entities;
 
 public class PostLike
@@ -11,6 +10,9 @@ public class PostLike
 
     public PostLike(Guid postId, string userId)
     {
+        if (string.IsNullOrWhiteSpace(userId))
+            throw new ArgumentException("UserId is required for liking a post.", nameof(userId));
+
         PostId = postId;
         UserId = userId;
         LikedAt = DateTime.UtcNow;

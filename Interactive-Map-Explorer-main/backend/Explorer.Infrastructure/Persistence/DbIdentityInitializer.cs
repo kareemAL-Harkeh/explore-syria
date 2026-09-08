@@ -1,4 +1,3 @@
-// Explorer.Infrastructure.Persistence/DbIdentityInitializer.cs
 using Explorer.Domain.Users.Entities;
 using Microsoft.AspNetCore.Identity;
 
@@ -8,7 +7,7 @@ public static class DbIdentityInitializer
 {
     public static async Task EnsureAdminUserAsync(UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager)
     {
-        // 1. إنشاء الـ Roles إذا لم تكن موجودة
+        // 1. إنشاء الـ Roles الأساسية للنظام
         foreach (var roleName in ApplicationRoles.AllRoles)
         {
             if (!await roleManager.RoleExistsAsync(roleName))
@@ -17,7 +16,7 @@ public static class DbIdentityInitializer
             }
         }
 
-        // 2. إنشاء حساب الآدمن الافتراضي
+        // 2. إنشاء حساب الآدمن الافتراضي بأسلوب آمن
         const string adminUsername = "admin@interactive-map.local";
         const string adminPassword = "Admin123!";
 
@@ -31,14 +30,14 @@ public static class DbIdentityInitializer
             EmailConfirmed = true,
             FullName = "System Administrator",
             Address = "Damascus, Syria",
-            DateOfBirth = new DateTime(1990, 1, 1),
-            UserRole = ApplicationRoles.Admin
+            DateOfBirth = new DateTime(1990, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            UserRole = ApplicationRoles.Admin,
+            CreatedAt = DateTime.UtcNow
         };
 
         var createResult = await userManager.CreateAsync(adminUser, adminPassword);
         if (createResult.Succeeded)
         {
-            // ربط اليوزر برول الآدمن في جداول الـ Identity المتقاطعة
             await userManager.AddToRoleAsync(adminUser, ApplicationRoles.Admin);
         }
         else

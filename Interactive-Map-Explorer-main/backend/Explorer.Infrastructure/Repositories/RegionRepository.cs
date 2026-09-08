@@ -1,5 +1,5 @@
 using Explorer.Domain.Regions.Entities;
-using Explorer.Domain.Repositories;
+using Explorer.Domain.Regions.Repositories;
 using Explorer.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,39 +14,35 @@ public class RegionRepository : IRegionRepository
         _context = context;
     }
 
-    public async Task<IEnumerable<Region>> GetAllAsync()
+    public async Task<IReadOnlyList<Region>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         return await _context.Regions
-            .Include(r => r.Places)
-            .ToListAsync();
+            .AsNoTracking()
+            .Include(r => r.Cities)
+            .ThenInclude(c => c.Places)
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task<Region?> GetByIdAsync(string id)
+    public async Task<Region?> GetByIdAsync(string id, CancellationToken cancellationToken = default)
     {
         return await _context.Regions
-            .Include(r => r.Places)
-            .FirstOrDefaultAsync(r => r.Id == id);
+            .Include(r => r.Cities)
+            .ThenInclude(c => c.Places)
+            .FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
     }
 
-    public async Task AddAsync(Region region)
+    public async Task AddAsync(Region region, CancellationToken cancellationToken = default)
     {
-        _context.Regions.Add(region);
-        await _context.SaveChangesAsync();
+        await _context.Regions.AddAsync(region, cancellationToken);
     }
 
-    public async Task UpdateAsync(Region region)
+    public void Update(Region region)
     {
         _context.Regions.Update(region);
-        await _context.SaveChangesAsync();
     }
 
-    public async Task DeleteAsync(string id)
+    public void Delete(Region region)
     {
-        var region = await _context.Regions.FindAsync(id);
-        if (region is not null)
-        {
-            _context.Regions.Remove(region);
-            await _context.SaveChangesAsync();
-        }
+        _context.Regions.Remove(region);
     }
 }

@@ -1,5 +1,5 @@
-using Explorer.Domain.Repositories;
 using Explorer.Domain.Users.Entities;
+using Explorer.Domain.Users.Repositories;
 using Explorer.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,29 +14,24 @@ public class UserRepository : IUserRepository
         _context = context;
     }
 
-    public async Task<IEnumerable<ApplicationUser>> GetAllAsync()
+    public async Task<IReadOnlyList<ApplicationUser>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         return await _context.Users
+            .AsNoTracking()
             .OrderBy(u => u.UserName)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task<ApplicationUser?> GetByIdAsync(string id)
+    public async Task<ApplicationUser?> GetByIdAsync(string id, CancellationToken cancellationToken = default)
     {
         return await _context.Users
-            .FirstOrDefaultAsync(u => u.Id == id);
+            .FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
     }
 
-    public async Task<ApplicationUser?> GetByEmailAsync(string email)
+    public async Task<ApplicationUser?> GetByEmailAsync(string email, CancellationToken cancellationToken = default)
     {
         var normalizedEmail = email.ToUpperInvariant();
         return await _context.Users
-            .FirstOrDefaultAsync(u => u.NormalizedEmail == normalizedEmail);
-    }
-
-    public async Task UpdateAsync(ApplicationUser user)
-    {
-        _context.Users.Update(user);
-        await _context.SaveChangesAsync();
+            .FirstOrDefaultAsync(u => u.NormalizedEmail == normalizedEmail, cancellationToken);
     }
 }

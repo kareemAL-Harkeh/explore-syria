@@ -1,6 +1,6 @@
-using MediatR;
 using Explorer.Application.Mappings;
-using Explorer.Domain.Repositories;
+using Explorer.Domain.Regions.Repositories;
+using MediatR;
 
 namespace Explorer.Application.Regions.Queries;
 
@@ -17,7 +17,7 @@ public class GetRegionByIdQueryHandler : IRequestHandler<GetRegionByIdQuery, Reg
 
     public async Task<RegionDto?> Handle(GetRegionByIdQuery request, CancellationToken cancellationToken)
     {
-        var region = await _repository.GetByIdAsync(request.Id);
+        var region = await _repository.GetByIdAsync(request.Id, cancellationToken);
         return region?.ToDto();
     }
 }

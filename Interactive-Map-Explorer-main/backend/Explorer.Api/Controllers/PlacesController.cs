@@ -1,10 +1,10 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MediatR;
 using Explorer.Application.Places.Queries;
+using Explorer.Application.Places.Commands;
 using Explorer.Application.Mappings;
-using Explorer.Domain.Repositories;
-using Explorer.Domain.Places.Entities;
 
 namespace Explorer.Api.Controllers;
 
@@ -14,70 +14,59 @@ namespace Explorer.Api.Controllers;
 public class PlacesController : ControllerBase
 {
     private readonly IMediator _mediator;
-    private readonly IPlaceRepository _repository;
 
-    public PlacesController(IMediator mediator, IPlaceRepository repository)
+    public PlacesController(IMediator mediator)
     {
         _mediator = mediator;
-        _repository = repository;
     }
 
     [HttpGet]
     [AllowAnonymous]
-    public async Task<ActionResult<IEnumerable<PlaceDto>>> GetAll()
+    public async Task<ActionResult<IEnumerable<PlaceDto>>> GetAll(CancellationToken cancellationToken)
     {
-        var places = await _mediator.Send(new GetAllPlacesQuery());
+        var places = await _mediator.Send(new GetAllPlacesQuery(), cancellationToken);
         return Ok(places);
     }
 
     [HttpGet("{id}")]
     [AllowAnonymous]
-    public async Task<ActionResult<PlaceDto>> GetById(string id)
+    public async Task<ActionResult<PlaceDto>> GetById(string id, CancellationToken cancellationToken)
     {
-        var place = await _mediator.Send(new GetPlaceByIdQuery(id));
-        if (place is null)
-            return NotFound();
-
-        return Ok(place);
+        var place = await _mediator.Send(new GetPlaceByIdQuery(id), cancellationToken);
+        return place is null ? NotFound() : Ok(place);
     }
 
     [HttpGet("region/{regionId}")]
     [AllowAnonymous]
-    public async Task<ActionResult<IEnumerable<PlaceDto>>> GetByRegion(string regionId)
+    public async Task<ActionResult<IEnumerable<PlaceDto>>> GetByRegion(string regionId, CancellationToken cancellationToken)
     {
-        var places = await _mediator.Send(new GetPlacesByRegionIdQuery(regionId));
+        var places = await _mediator.Send(new GetPlacesByRegionIdQuery(regionId), cancellationToken);
         return Ok(places);
     }
 
     [Authorize(Roles = "Admin")]
     [HttpPost]
-    public async Task<IActionResult> Create([FromBody] PlaceDto input)
+    public async Task<IActionResult> Create([FromBody] CreatePlaceCommand command, CancellationToken cancellationToken)
     {
-        var id = string.IsNullOrWhiteSpace(input.Id) ? Guid.NewGuid().ToString() : input.Id;
-        var place = Place.Create(id, input.RegionId, input.CityId, input.Name, input.NameArabic, input.Description, input.Category ?? "general", input.ImageUrl);
-        await _repository.AddAsync(place);
-        return CreatedAtAction(nameof(GetById), new { id = place.Id }, input);
+        var placeId = await _mediator.Send(command, cancellationToken);
+        return CreatedAtAction(nameof(GetById), new { id = placeId }, new { id = placeId });
     }
 
     [Authorize(Roles = "Admin")]
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(string id, [FromBody] PlaceDto input)
+    public async Task<IActionResult> Update(string id, [FromBody] UpdatePlaceCommand command, CancellationToken cancellationToken)
     {
-        var existing = await _repository.GetByIdAsync(id);
-        if (existing is null) return NotFound();
+        if (id != command.Id) return BadRequest("Mismatched Place ID.");
 
-        var place = Place.Create(id, input.RegionId, input.CityId, input.Name, input.NameArabic, input.Description, input.Category ?? "general", input.ImageUrl);
-        await _repository.UpdateAsync(place);
+        await _mediator.Send(command, cancellationToken);
         return NoContent();
     }
 
     [Authorize(Roles = "Admin")]
     [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(string id)
+    public async Task<IActionResult> Delete(string id, CancellationToken cancellationToken)
     {
-        var existing = await _repository.GetByIdAsync(id);
-        if (existing is null) return NotFound();
-        await _repository.DeleteAsync(id);
+        await _mediator.Send(new DeletePlaceCommand(id), cancellationToken);
         return NoContent();
     }
 }

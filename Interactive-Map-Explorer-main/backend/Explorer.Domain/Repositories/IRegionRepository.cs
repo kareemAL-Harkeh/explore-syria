@@ -1,12 +1,12 @@
 using Explorer.Domain.Regions.Entities;
 
-namespace Explorer.Domain.Repositories;
+namespace Explorer.Domain.Regions.Repositories;
 
 public interface IRegionRepository
 {
-    Task<IEnumerable<Region>> GetAllAsync();
-    Task<Region?> GetByIdAsync(string id);
-    Task AddAsync(Region region);
-    Task UpdateAsync(Region region);
-    Task DeleteAsync(string id);
+    Task<IReadOnlyList<Region>> GetAllAsync(CancellationToken cancellationToken = default);
+    Task<Region?> GetByIdAsync(string id, CancellationToken cancellationToken = default);
+    Task AddAsync(Region region, CancellationToken cancellationToken = default);
+    void Update(Region region);
+    void Delete(Region region);
 }

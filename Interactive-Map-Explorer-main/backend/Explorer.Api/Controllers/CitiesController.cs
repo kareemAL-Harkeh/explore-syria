@@ -21,56 +21,51 @@ public class CitiesController : ControllerBase
 
     [HttpGet]
     [AllowAnonymous]
-    public async Task<ActionResult<IEnumerable<CityDto>>> GetAll()
+    public async Task<ActionResult<IEnumerable<CityDto>>> GetAll(CancellationToken cancellationToken)
     {
-        var cities = await _mediator.Send(new GetAllCitiesQuery());
+        var cities = await _mediator.Send(new GetAllCitiesQuery(), cancellationToken);
         return Ok(cities);
     }
 
     [HttpGet("{id}")]
     [AllowAnonymous]
-    public async Task<ActionResult<CityDto>> GetById(string id)
+    public async Task<ActionResult<CityDto>> GetById(string id, CancellationToken cancellationToken)
     {
-        var city = await _mediator.Send(new GetCityByIdQuery(id));
-        if (city is null)
-            return NotFound();
-
-        return Ok(city);
+        var city = await _mediator.Send(new GetCityByIdQuery(id), cancellationToken);
+        return city is null ? NotFound() : Ok(city);
     }
 
     [HttpGet("region/{regionId}")]
     [AllowAnonymous]
-    public async Task<ActionResult<IEnumerable<CityDto>>> GetByRegion(string regionId)
+    public async Task<ActionResult<IEnumerable<CityDto>>> GetByRegion(string regionId, CancellationToken cancellationToken)
     {
-        var cities = await _mediator.Send(new GetCitiesByRegionIdQuery(regionId));
+        var cities = await _mediator.Send(new GetCitiesByRegionIdQuery(regionId), cancellationToken);
         return Ok(cities);
     }
 
     [Authorize(Roles = "Admin")]
     [HttpPost]
-    public async Task<IActionResult> Create([FromBody] CityDto input)
+    public async Task<IActionResult> Create([FromBody] CreateCityCommand command, CancellationToken cancellationToken)
     {
-        var created = await _mediator.Send(new CreateCityCommand(input));
-        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+        var cityId = await _mediator.Send(command, cancellationToken);
+        return CreatedAtAction(nameof(GetById), new { id = cityId }, new { id = cityId });
     }
 
     [Authorize(Roles = "Admin")]
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(string id, [FromBody] CityDto input)
+    public async Task<IActionResult> Update(string id, [FromBody] UpdateCityCommand command, CancellationToken cancellationToken)
     {
-        var updated = await _mediator.Send(new UpdateCityCommand(id, input));
-        if (updated is null) return NotFound();
+        if (id != command.Id) return BadRequest("Mismatched City ID.");
 
+        await _mediator.Send(command, cancellationToken);
         return NoContent();
     }
 
     [Authorize(Roles = "Admin")]
     [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(string id)
+    public async Task<IActionResult> Delete(string id, CancellationToken cancellationToken)
     {
-        var deleted = await _mediator.Send(new DeleteCityCommand(id));
-        if (!deleted) return NotFound();
-
+        await _mediator.Send(new DeleteCityCommand(id), cancellationToken);
         return NoContent();
     }
 }

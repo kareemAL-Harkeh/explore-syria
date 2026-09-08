@@ -1,9 +1,9 @@
-using MediatR;
+using Explorer.Domain.Common.Interfaces;
 using Explorer.Domain.Posts.Repositories;
+using MediatR;
 
 namespace Explorer.Application.Posts.Commands.UpdatePost;
 
-// 🌟 RegionName صار RegionId، وأضفنا Category
 public record UpdatePostCommand(
     Guid Id,
     string Title,
@@ -18,26 +18,27 @@ public record UpdatePostCommand(
 public class UpdatePostCommandHandler : IRequestHandler<UpdatePostCommand, bool>
 {
     private readonly IPostRepository _postRepository;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public UpdatePostCommandHandler(IPostRepository postRepository)
+    public UpdatePostCommandHandler(IPostRepository postRepository, IUnitOfWork unitOfWork)
     {
         _postRepository = postRepository;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<bool> Handle(UpdatePostCommand request, CancellationToken cancellationToken)
     {
         var post = await _postRepository.GetByIdAsync(request.Id, cancellationToken);
-        if (post == null) throw new KeyNotFoundException("المنشور غير موجود.");
+        if (post is null) throw new KeyNotFoundException("المنشور غير موجود.");
 
         if (post.AuthorId != request.CurrentUserId && request.CurrentUserRole != "Admin")
             throw new UnauthorizedAccessException("ليس لديك صلاحية لتعديل هذا المنشور.");
 
-        // 🌟 صار التعديل عبر ميثود دومين حقيقية (UpdateDetails) بدل الـ reflection القديمة —
-        // نفس التحقق من صحة العنوان/المحتوى صار داخل الـ Entity نفسه
         post.UpdateDetails(request.Title, request.Content, request.ImageUrl, request.RegionId, request.Category);
 
         _postRepository.Update(post);
-        await _postRepository.SaveChangesAsync(cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
         return true;
     }
 }

@@ -2,9 +2,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MediatR;
 using Explorer.Application.Regions.Queries;
+using Explorer.Application.Regions.Commands;
 using Explorer.Application.Mappings;
-using Explorer.Domain.Repositories;
-using Explorer.Domain.Regions.Entities;
 
 namespace Explorer.Api.Controllers;
 
@@ -14,62 +13,51 @@ namespace Explorer.Api.Controllers;
 public class RegionsController : ControllerBase
 {
     private readonly IMediator _mediator;
-    private readonly IRegionRepository _repository;
 
-    public RegionsController(IMediator mediator, IRegionRepository repository)
+    public RegionsController(IMediator mediator)
     {
         _mediator = mediator;
-        _repository = repository;
     }
 
     [HttpGet]
     [AllowAnonymous]
-    public async Task<ActionResult<IEnumerable<RegionDto>>> GetAll()
+    public async Task<ActionResult<IEnumerable<RegionDto>>> GetAll(CancellationToken cancellationToken)
     {
-        var regions = await _mediator.Send(new GetAllRegionsQuery());
+        var regions = await _mediator.Send(new GetAllRegionsQuery(), cancellationToken);
         return Ok(regions);
     }
 
     [HttpGet("{id}")]
     [AllowAnonymous]
-    public async Task<ActionResult<RegionDto>> GetById(string id)
+    public async Task<ActionResult<RegionDto>> GetById(string id, CancellationToken cancellationToken)
     {
-        var region = await _mediator.Send(new GetRegionByIdQuery(id));
-        if (region is null)
-            return NotFound();
-
-        return Ok(region);
+        var region = await _mediator.Send(new GetRegionByIdQuery(id), cancellationToken);
+        return region is null ? NotFound() : Ok(region);
     }
 
     [Authorize(Roles = "Admin")]
     [HttpPost]
-    public async Task<IActionResult> Create([FromBody] RegionDto input)
+    public async Task<IActionResult> Create([FromBody] CreateRegionCommand command, CancellationToken cancellationToken)
     {
-        var id = string.IsNullOrWhiteSpace(input.Id) ? Guid.NewGuid().ToString() : input.Id;
-        var region = Region.Create(id, input.Name, input.NameArabic, input.Description, input.Highlights ?? Array.Empty<string>(), input.ImageUrl);
-        await _repository.AddAsync(region);
-        return CreatedAtAction(nameof(GetById), new { id = region.Id }, input);
+        var regionId = await _mediator.Send(command, cancellationToken);
+        return CreatedAtAction(nameof(GetById), new { id = regionId }, new { id = regionId });
     }
 
     [Authorize(Roles = "Admin")]
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(string id, [FromBody] RegionDto input)
+    public async Task<IActionResult> Update(string id, [FromBody] UpdateRegionCommand command, CancellationToken cancellationToken)
     {
-        var existing = await _repository.GetByIdAsync(id);
-        if (existing is null) return NotFound();
+        if (id != command.Id) return BadRequest("Mismatched Region ID.");
 
-        var region = Region.Create(id, input.Name, input.NameArabic, input.Description, input.Highlights ?? Array.Empty<string>(), input.ImageUrl);
-        await _repository.UpdateAsync(region);
+        await _mediator.Send(command, cancellationToken);
         return NoContent();
     }
 
-    [Authorize(Roles = "Admin")]    
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(string id)
+    public async Task<IActionResult> Delete(string id, CancellationToken cancellationToken)
     {
-        var existing = await _repository.GetByIdAsync(id);
-        if (existing is null) return NotFound();
-        await _repository.DeleteAsync(id);
+        await _mediator.Send(new DeleteRegionCommand(id), cancellationToken);
         return NoContent();
     }
 }

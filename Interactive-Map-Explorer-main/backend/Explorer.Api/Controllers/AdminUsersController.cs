@@ -20,24 +20,23 @@ public class AdminUsersController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetUsers()
+    public async Task<IActionResult> GetUsers(CancellationToken cancellationToken)
     {
         var users = await _userManager.Users
+            .AsNoTracking()
             .OrderBy(u => u.UserName)
-            .ToListAsync();
+            .Select(user => new UserManagementDto(
+                user.Id,
+                user.UserName ?? string.Empty,
+                user.FullName,
+                user.Email ?? string.Empty,
+                user.Address,
+                string.IsNullOrWhiteSpace(user.UserRole) ? ApplicationRoles.User : user.UserRole,
+                user.CreatedAt
+            ))
+            .ToListAsync(cancellationToken);
 
-        var result = users.Select(user => new UserManagementDto
-        {
-            Id = user.Id,
-            Username = user.UserName ?? string.Empty,
-            FullName = user.FullName,
-            Email = user.Email ?? string.Empty,
-            Address = user.Address,
-            Role = string.IsNullOrWhiteSpace(user.UserRole) ? ApplicationRoles.User : user.UserRole,
-            CreatedAt = user.CreatedAt
-        }).ToList();
-
-        return Ok(result);
+        return Ok(users);
     }
 
     [HttpGet("{id}")]
@@ -49,45 +48,28 @@ public class AdminUsersController : ControllerBase
             return NotFound(new { message = "User not found." });
         }
 
-        return Ok(new UserManagementDto
-        {
-            Id = user.Id,
-            Username = user.UserName ?? string.Empty,
-            FullName = user.FullName,
-            Email = user.Email ?? string.Empty,
-            Address = user.Address,
-            Role = string.IsNullOrWhiteSpace(user.UserRole) ? ApplicationRoles.User : user.UserRole,
-            CreatedAt = user.CreatedAt
-        });
+        return Ok(new UserManagementDto(
+            user.Id,
+            user.UserName ?? string.Empty,
+            user.FullName,
+            user.Email ?? string.Empty,
+            user.Address,
+            string.IsNullOrWhiteSpace(user.UserRole) ? ApplicationRoles.User : user.UserRole,
+            user.CreatedAt
+        ));
     }
 
     [HttpPatch("{id}")]
     public async Task<IActionResult> UpdateProfile(string id, [FromBody] UpdateProfileRequest request)
     {
-        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        var currentUserRole = User.FindFirstValue(ClaimTypes.Role);
-        var isAdmin = string.Equals(currentUserRole, ApplicationRoles.Admin, StringComparison.OrdinalIgnoreCase);
-
-        if (!isAdmin && !string.Equals(currentUserId, id, StringComparison.Ordinal))
-        {
-            return Forbid();
-        }
-
         var user = await _userManager.FindByIdAsync(id);
         if (user is null)
         {
             return NotFound(new { message = "User not found." });
         }
 
-        if (!string.IsNullOrWhiteSpace(request.FullName))
-        {
-            user.FullName = request.FullName;
-        }
-
-        if (!string.IsNullOrWhiteSpace(request.Address))
-        {
-            user.Address = request.Address;
-        }
+        if (!string.IsNullOrWhiteSpace(request.FullName)) user.FullName = request.FullName;
+        if (!string.IsNullOrWhiteSpace(request.Address)) user.Address = request.Address;
 
         if (!string.IsNullOrWhiteSpace(request.Email))
         {
@@ -99,16 +81,15 @@ public class AdminUsersController : ControllerBase
 
         await _userManager.UpdateAsync(user);
 
-        return Ok(new UserManagementDto
-        {
-            Id = user.Id,
-            Username = user.UserName ?? string.Empty,
-            FullName = user.FullName,
-            Email = user.Email ?? string.Empty,
-            Address = user.Address,
-            Role = string.IsNullOrWhiteSpace(user.UserRole) ? ApplicationRoles.User : user.UserRole,
-            CreatedAt = user.CreatedAt
-        });
+        return Ok(new UserManagementDto(
+            user.Id,
+            user.UserName ?? string.Empty,
+            user.FullName,
+            user.Email ?? string.Empty,
+            user.Address,
+            string.IsNullOrWhiteSpace(user.UserRole) ? ApplicationRoles.User : user.UserRole,
+            user.CreatedAt
+        ));
     }
 
     [HttpPatch("{id}/role")]
@@ -138,11 +119,7 @@ public class AdminUsersController : ControllerBase
         user.UserRole = normalizedRole;
         await _userManager.UpdateAsync(user);
 
-        return Ok(new
-        {
-            id = user.Id,
-            role = normalizedRole
-        });
+        return Ok(new { id = user.Id, role = normalizedRole });
     }
 
     [HttpDelete("{id}")]
@@ -170,25 +147,13 @@ public class AdminUsersController : ControllerBase
     }
 }
 
-public class UpdateUserRoleRequest
-{
-    public string Role { get; set; } = string.Empty;
-}
-
-public class UpdateProfileRequest
-{
-    public string? FullName { get; set; }
-    public string? Address { get; set; }
-    public string? Email { get; set; }
-}
-
-public class UserManagementDto
-{
-    public string Id { get; set; } = string.Empty;
-    public string Username { get; set; } = string.Empty;
-    public string FullName { get; set; } = string.Empty;
-    public string Email { get; set; } = string.Empty;
-    public string Address { get; set; } = string.Empty;
-    public string Role { get; set; } = ApplicationRoles.User;
-    public DateTime CreatedAt { get; set; }
-}
+public record UpdateUserRoleRequest(string Role);
+public record UserManagementDto(
+    string Id,
+    string Username,
+    string FullName,
+    string Email,
+    string Address,
+    string Role,
+    DateTime CreatedAt
+);

@@ -1,5 +1,5 @@
 using Explorer.Domain.Cities.Entities;
-using Explorer.Domain.Repositories;
+using Explorer.Domain.Cities.Repositories;
 using Explorer.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,50 +14,45 @@ public class CityRepository : ICityRepository
         _context = context;
     }
 
-    public async Task<IEnumerable<City>> GetAllAsync()
+    public async Task<IReadOnlyList<City>> GetAllAsync(CancellationToken cancellationToken = default)
+    {
+        return await _context.Cities
+            .AsNoTracking()
+            .Include(c => c.Region)
+            .Include(c => c.Places)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<City?> GetByIdAsync(string id, CancellationToken cancellationToken = default)
     {
         return await _context.Cities
             .Include(c => c.Region)
             .Include(c => c.Places)
-            .ToListAsync();
+            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
     }
 
-    public async Task<City?> GetByIdAsync(string id)
+    public async Task<IReadOnlyList<City>> GetByRegionIdAsync(string regionId, CancellationToken cancellationToken = default)
     {
         return await _context.Cities
-            .Include(c => c.Region)
-            .Include(c => c.Places)
-            .FirstOrDefaultAsync(c => c.Id == id);
-    }
-
-    public async Task<IEnumerable<City>> GetByRegionIdAsync(string regionId)
-    {
-        return await _context.Cities
+            .AsNoTracking()
             .Where(c => c.RegionId == regionId)
             .Include(c => c.Region)
             .Include(c => c.Places)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task AddAsync(City city)
+    public async Task AddAsync(City city, CancellationToken cancellationToken = default)
     {
-        _context.Cities.Add(city);
-        await _context.SaveChangesAsync();
+        await _context.Cities.AddAsync(city, cancellationToken);
     }
 
-    public async Task UpdateAsync(City city)
+    public void Update(City city)
     {
         _context.Cities.Update(city);
-        await _context.SaveChangesAsync();
     }
 
-    public async Task DeleteAsync(string id)
+    public void Delete(City city)
     {
-        var city = await _context.Cities.FindAsync(id);
-        if (city is not null)
-        {
-            _context.Cities.Remove(city);
-            await _context.SaveChangesAsync();
-        }
+        _context.Cities.Remove(city);
     }
 }

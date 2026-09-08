@@ -1,26 +1,47 @@
-using MediatR;
 using Explorer.Application.Mappings;
 using Explorer.Domain.Cities.Entities;
-using Explorer.Domain.Repositories;
+using Explorer.Domain.Cities.Repositories;
+using Explorer.Domain.Common.Interfaces;
+using MediatR;
 
 namespace Explorer.Application.Cities.Commands;
 
-public record CreateCityCommand(CityDto City) : IRequest<CityDto>;
+public record CreateCityCommand(
+    string Id,
+    string RegionId,
+    string Name,
+    string NameArabic,
+    string Description,
+    string? ImageUrl
+) : IRequest<CityDto>;
 
 public class CreateCityCommandHandler : IRequestHandler<CreateCityCommand, CityDto>
 {
-    private readonly ICityRepository _repository;
+    private readonly ICityRepository _cityRepository;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public CreateCityCommandHandler(ICityRepository repository)
+    public CreateCityCommandHandler(ICityRepository cityRepository, IUnitOfWork unitOfWork)
     {
-        _repository = repository;
+        _cityRepository = cityRepository;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<CityDto> Handle(CreateCityCommand request, CancellationToken cancellationToken)
     {
-        var cityId = string.IsNullOrWhiteSpace(request.City.Id) ? Guid.NewGuid().ToString() : request.City.Id;
-        var city = City.Create(cityId, request.City.RegionId, request.City.Name, request.City.NameArabic, request.City.Description, request.City.ImageUrl);
-        await _repository.AddAsync(city);
+        var cityId = string.IsNullOrWhiteSpace(request.Id) ? Guid.NewGuid().ToString() : request.Id;
+        
+        var city = City.Create(
+            cityId, 
+            request.RegionId, 
+            request.Name, 
+            request.NameArabic, 
+            request.Description, 
+            request.ImageUrl
+        );
+
+        await _cityRepository.AddAsync(city, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
         return city.ToDto();
     }
 }

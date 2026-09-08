@@ -1,18 +1,23 @@
-// Explorer.Infrastructure.Persistence/ServiceCollectionExtensions.cs
 using System.Text;
+using Explorer.Domain.Cities.Repositories;
+using Explorer.Domain.Common.Interfaces;
+using Explorer.Domain.Places.Repositories;
+using Explorer.Domain.Posts.Repositories;
+using Explorer.Domain.Regions.Repositories;
+using Explorer.Domain.Users.Repositories;
+using Explorer.Domain.Users.Entities;
+using Explorer.Infrastructure.Data;
+using Explorer.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
-using Explorer.Infrastructure.Data;
-using Explorer.Domain.Repositories;
-using Explorer.Infrastructure.Repositories;
-using Explorer.Domain.Users.Entities;
-using Explorer.Domain.Posts.Repositories;
-using Explorer.Infrastructure.Data.Repositories;
-using Microsoft.Extensions.Logging; // 🌟 السطر المطلوب لحل المشكلة
+using Explorer.Application.Common.Interfaces;
+using Explorer.Infrastructure.Services;
+
 namespace Explorer.Infrastructure.Persistence;
 
 public static class ServiceCollectionExtensions
@@ -21,12 +26,10 @@ public static class ServiceCollectionExtensions
     {
         services.AddDbContext<ExplorerDbContext>(options =>
             options.UseNpgsql(connectionString, b => b.MigrationsAssembly("Explorer.Infrastructure"))
-            .LogTo(Console.WriteLine, LogLevel.Information) // 🌟 يطبع كل استعلام SQL بالـ Console
-           .EnableSensitiveDataLogging() // 🌟 يطبع القيم الحقيقية للمتغيرات (مثل الـ IDs والنصوص)
-           .EnableDetailedErrors());
-        
+                   .LogTo(Console.WriteLine, LogLevel.Information)
+                   .EnableSensitiveDataLogging()
+                   .EnableDetailedErrors());
 
-        // تم استبدال IdentityUser بـ ApplicationUser لربط الحقول الموسعة والرولز المخصصة بـ EF Core
         services.AddIdentity<ApplicationUser, IdentityRole>(options =>
         {
             options.Password.RequireDigit = true;
@@ -63,11 +66,18 @@ public static class ServiceCollectionExtensions
         });
 
         services.AddAuthorization();
+
+        // 🌟 Unit of Work Registration
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+        // 🌟 Repositories Registration
         services.AddScoped<IRegionRepository, RegionRepository>();
         services.AddScoped<ICityRepository, CityRepository>();
         services.AddScoped<IPlaceRepository, PlaceRepository>();
         services.AddScoped<IPostRepository, PostRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
+        // داخل ميثود AddInfrastructure
+        services.AddScoped<ITokenService, TokenService>();
 
         return services;
     }

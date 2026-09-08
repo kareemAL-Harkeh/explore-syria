@@ -7,7 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Navbar } from "@/components/Navbar";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
-import Posts from "@/pages/Posts";
+import Posts from "@/pages/posts";
 import Admin from "@/pages/admin";
 import RegionDetail from "@/pages/region-detail";
 import CityDetail from "@/pages/city-detail";

@@ -1,6 +1,6 @@
-using MediatR;
 using Explorer.Application.Mappings;
-using Explorer.Domain.Repositories;
+using Explorer.Domain.Places.Repositories;
+using MediatR;
 
 namespace Explorer.Application.Places.Queries;
 
@@ -8,16 +8,16 @@ public record GetPlaceByIdQuery(string Id) : IRequest<PlaceDto?>;
 
 public class GetPlaceByIdQueryHandler : IRequestHandler<GetPlaceByIdQuery, PlaceDto?>
 {
-    private readonly IPlaceRepository _repository;
+    private readonly IPlaceRepository _placeRepository;
 
-    public GetPlaceByIdQueryHandler(IPlaceRepository repository)
+    public GetPlaceByIdQueryHandler(IPlaceRepository placeRepository)
     {
-        _repository = repository;
+        _placeRepository = placeRepository;
     }
 
     public async Task<PlaceDto?> Handle(GetPlaceByIdQuery request, CancellationToken cancellationToken)
     {
-        var place = await _repository.GetByIdAsync(request.Id);
+        var place = await _placeRepository.GetByIdAsync(request.Id, cancellationToken);
         return place?.ToDto();
     }
 }

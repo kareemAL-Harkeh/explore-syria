@@ -1,49 +1,40 @@
+// src/pages/InfluencerProfile.tsx
 import React, { useMemo, useState } from "react";
-import { useRoute } from "wouter";
+import { useRoute, Link } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { jwtDecode } from "jwt-decode";
-import { ArrowLeft, Edit3, Loader2, MapPin, MessageCircle, PlusCircle, Trash2, UserCircle2, X } from "lucide-react";
+import {
+  ArrowLeft,
+  Edit3,
+  Loader2,
+  MapPin,
+  MessageCircle,
+  PlusCircle,
+  Trash2,
+  UserCircle2,
+  X,
+  Heart,
+  Calendar,
+  Mail,
+  Compass,
+} from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { apiRequest } from "@/lib/queryClient";
-import { Link } from "wouter";
-
-interface CommentDto {
-  id: string;
-  userId: string;
-  userName: string;
-  text: string;
-  createdAt: string;
-}
-
-interface PostDto {
-  id: string;
-  title: string;
-  content: string;
-  imageUrl: string;
-  authorId: string;
-  authorName: string;
-  regionName?: string;
-  createdAt: string;
-  likesCount: number;
-  hasLiked: boolean;
-  comments: CommentDto[];
-}
-
-interface ProfileUser {
-  id: string;
-  username: string;
-  fullName: string;
-  email: string;
-  address: string;
-  role: string;
-  createdAt: string;
-}
+import { apiClient } from "@/lib/apiClient";
+import { OrnamentalMotif, MotifDivider } from "@/components/OrnamentalMotif";
+import { Button } from "@/components/ui/button";
+import type {
+  UserManagementDto,
+  PostDto,
+  UpdateProfileRequest,
+  CreatePostRequest,
+  UpdatePostRequest,
+} from "@/types/dtos";
 
 interface PostFormData {
   title: string;
   content: string;
   imageUrl: string;
-  regionName: string;
+  regionId: string;
+  category: string;
 }
 
 interface ProfileFormData {
@@ -55,40 +46,59 @@ interface ProfileFormData {
 export default function InfluencerProfile() {
   const [match, params] = useRoute("/profile/:id");
   const profileId = params?.id;
-  const { token, isAuthenticated } = useAuth();
+  
+  // Custom Hook المحدث والآمن
+  const { user } = useAuth();
   const queryClient = useQueryClient();
 
-  const decoded: any = token ? jwtDecode(token) : null;
-  const currentUserId = decoded?.["http://schemas.microsoft.com/ws/2008/06/identity/claims/nameidentifier"] || decoded?.sub;
-  const userRole = decoded?.["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] || decoded?.role;
+  const currentUserId = user?.id;
+  const userRole = user?.role;
 
   const [showModal, setShowModal] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [formData, setFormData] = useState<PostFormData>({ title: "", content: "", imageUrl: "", regionName: "" });
-  const [profileForm, setProfileForm] = useState<ProfileFormData>({ fullName: "", address: "", email: "" });
 
-  const { data: profileUser, isLoading: profileLoading } = useQuery<ProfileUser>({
-    queryKey: ["api", "users", profileId],
-    queryFn: async () => {
-      const res = await apiRequest("GET", `/api/users/${profileId}`);
-      return res.json();
-    },
-    enabled: Boolean(profileId),
+  const [formData, setFormData] = useState<PostFormData>({
+    title: "",
+    content: "",
+    imageUrl: "",
+    regionId: "",
+    category: "",
   });
 
+  const [profileForm, setProfileForm] = useState<ProfileFormData>({
+    fullName: "",
+    address: "",
+    email: "",
+  });
+
+  // Fetching target profile info
+  const { data: profileUser, isLoading: profileLoading } =
+    useQuery<UserManagementDto>({
+      queryKey: ["api", "users", profileId],
+      queryFn: async () => {
+        const res = await apiClient.get<UserManagementDto>(
+          `/users/${profileId}`
+        );
+        return res.data;
+      },
+      enabled: Boolean(profileId),
+    });
+
+  // Fetching all posts
   const { data: posts = [], isLoading: postsLoading } = useQuery<PostDto[]>({
     queryKey: ["api", "posts"],
     queryFn: async () => {
-      const res = await apiRequest("GET", "/api/posts");
-      return res.json();
+      const res = await apiClient.get<PostDto[]>("/posts");
+      return res.data;
     },
   });
 
+  // Mutation: Update User Profile
   const updateProfileMutation = useMutation({
-    mutationFn: async () => {
-      await apiRequest("PATCH", `api/users/${profileId}`, profileForm);
+    mutationFn: async (payload: UpdateProfileRequest) => {
+      await apiClient.patch(`/users/${profileId}`, payload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["api", "users", profileId] });
@@ -97,25 +107,48 @@ export default function InfluencerProfile() {
   });
 
   const resolvedProfileId = profileUser?.id ?? profileId;
-  const profilePosts = useMemo(() => posts.filter((post) => post.authorId === resolvedProfileId), [posts, resolvedProfileId]);
+  const profilePosts = useMemo(
+    () => posts.filter((post) => post.authorId === resolvedProfileId),
+    [posts, resolvedProfileId]
+  );
+
+  // Dynamic Authorization Policy Matrix
   const isOwner = currentUserId === resolvedProfileId || userRole === "Admin";
   const canManage = isOwner || userRole === "Influencer";
 
+  // Mutation: Create / Update Post
   const submitPostMutation = useMutation({
     mutationFn: async () => {
-      const method = isEditing ? "PUT" : "POST";
-      const url = isEditing ? `api/posts/${editingId}` : "api/posts";
-      await apiRequest(method, url, formData);
+      if (isEditing && editingId) {
+        const payload: UpdatePostRequest = {
+          title: formData.title,
+          content: formData.content,
+          imageUrl: formData.imageUrl,
+          regionId: formData.regionId || null,
+          category: formData.category || null,
+        };
+        await apiClient.put(`/posts/${editingId}`, payload);
+      } else {
+        const payload: CreatePostRequest = {
+          title: formData.title,
+          content: formData.content,
+          imageUrl: formData.imageUrl,
+          regionId: formData.regionId || null,
+          category: formData.category || null,
+        };
+        await apiClient.post("/posts", payload);
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["api", "posts"] });
       closeModal();
-    }
+    },
   });
 
+  // Mutation: Delete Post
   const deletePostMutation = useMutation({
     mutationFn: async (id: string) => {
-      await apiRequest("DELETE", `api/posts/${id}`);
+      await apiClient.delete(`/posts/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["api", "posts"] });
@@ -126,10 +159,23 @@ export default function InfluencerProfile() {
     if (post) {
       setIsEditing(true);
       setEditingId(post.id);
-      setFormData({ title: post.title, content: post.content, imageUrl: post.imageUrl, regionName: post.regionName || "" });
+      setFormData({
+        title: post.title,
+        content: post.content,
+        imageUrl: post.imageUrl,
+        regionId: post.regionId || "",
+        category: post.category || "",
+      });
     } else {
       setIsEditing(false);
-      setFormData({ title: "", content: "", imageUrl: "", regionName: "" });
+      setEditingId(null);
+      setFormData({
+        title: "",
+        content: "",
+        imageUrl: "",
+        regionId: "",
+        category: "",
+      });
     }
     setShowModal(true);
   };
@@ -151,123 +197,342 @@ export default function InfluencerProfile() {
   if (!match) return null;
 
   if (profileLoading || postsLoading) {
-    return <div className="min-h-screen flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+    return (
+      <div className="min-h-screen bg-[#F1E7D5] flex items-center justify-center" dir="rtl">
+        <Loader2 className="h-10 w-10 animate-spin text-[#A6432E]" />
+      </div>
+    );
   }
 
-  const isInfluencerProfile = profileUser?.role === "Influencer" || userRole === "Influencer";
+  const isInfluencerProfile =
+    profileUser?.role === "Influencer" || userRole === "Influencer";
 
   return (
-    <div className="min-h-screen bg-slate-50/60 dark:bg-zinc-950/50 py-10 px-4" dir="rtl">
-      <div className="mx-auto max-w-6xl space-y-8">
-        <div className="rounded-[2rem] border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-            <div className="flex items-center gap-4">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <UserCircle2 className="h-10 w-10" />
+    <div className="min-h-screen bg-[#F1E7D5] text-[#2B1D14] py-12 px-4 sm:px-6 lg:px-8" dir="rtl">
+      <div className="mx-auto max-w-5xl space-y-8">
+        
+        {/* Navigation */}
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[#A6432E] hover:underline"
+        >
+          <ArrowLeft className="h-4 w-4 rotate-180" /> العودة للرئيسية
+        </Link>
+
+        {/* Profile Card Header */}
+        <div className="relative overflow-hidden rounded-[2rem] border border-[#2B1D14]/10 bg-white/70 backdrop-blur-md p-8 shadow-[0_12px_40px_rgba(43,29,20,0.05)]">
+          <div className="absolute -top-12 -left-12 opacity-10 text-[#C79A3E] pointer-events-none">
+            <OrnamentalMotif size={240} />
+          </div>
+
+          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between relative z-10">
+            <div className="flex items-center gap-5">
+              <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#A6432E]/10 text-[#A6432E] border-2 border-[#A6432E]/20 shadow-inner">
+                <UserCircle2 className="h-12 w-12" />
               </div>
               <div>
-                <h1 className="text-2xl font-black text-slate-900 dark:text-white">{profileUser?.fullName || profileUser?.username || "Influencer Profile"}</h1>
-                <p className="text-sm text-muted-foreground">{profileUser?.email || "This profile belongs to an influencer"}</p>
-                <div className="mt-2 inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary">{profileUser?.role || "Influencer"}</div>
+                <h1 className="font-[Reem_Kufi] text-2xl sm:text-3xl font-bold text-[#2B1D14]">
+                  {profileUser?.fullName || profileUser?.username || "صانع محتوى"}
+                </h1>
+                <p className="text-sm text-[#2B1D14]/70 font-[El_Messiri] flex items-center gap-1.5 mt-1">
+                  <Mail className="h-3.5 w-3.5 text-[#C79A3E]" />
+                  {profileUser?.email || "صانع محتوى في منصة استكشف سوريا"}
+                </p>
+                <div className="mt-2 inline-flex items-center rounded-full bg-[#C79A3E]/15 border border-[#C79A3E]/30 px-3 py-0.5 text-xs font-semibold text-[#8C6212]">
+                  {profileUser?.role || "Influencer"}
+                </div>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-300">
-              <p><strong>الموقع:</strong> {profileUser?.address || "غير محدد"}</p>
-              <p><strong>تاريخ الانضمام:</strong> {profileUser ? new Date(profileUser.createdAt).toLocaleDateString("ar-SY") : "-"}</p>
+            <div className="rounded-2xl border border-[#2B1D14]/10 bg-[#F1E7D5]/50 p-4 text-sm text-[#2B1D14]/80 space-y-1.5 font-[El_Messiri]">
+              <p className="flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-[#A6432E]" />
+                <strong>الموقع:</strong> {profileUser?.address || "غير محدد"}
+              </p>
+              <p className="flex items-center gap-2">
+                <Calendar className="h-4 w-4 text-[#A6432E]" />
+                <strong>تاريخ الانضمام:</strong>{" "}
+                {profileUser ? new Date(profileUser.createdAt).toLocaleDateString("ar-SY") : "-"}
+              </p>
               {isOwner && (
-                <button onClick={openProfileModal} className="mt-3 inline-flex items-center gap-2 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-white">
-                  <Edit3 className="h-3 w-3" /> تعديل المعلومات
-                </button>
+                <Button
+                  onClick={openProfileModal}
+                  size="sm"
+                  className="mt-3 w-full bg-[#A6432E] text-white hover:bg-[#A6432E]/90 text-xs font-semibold"
+                >
+                  <Edit3 className="h-3.5 w-3.5 ml-1.5" /> تعديل الملف الشخصي
+                </Button>
               )}
             </div>
           </div>
 
-          <div className="mt-6 flex items-center justify-between border-t border-slate-200 pt-6 dark:border-slate-800">
+          <div className="mt-8 flex items-center justify-between border-t border-[#2B1D14]/10 pt-6">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">القصص المنشورة</h2>
-              <p className="text-sm text-muted-foreground">عرض جميع المنشورات الخاصة بهذا المستخدم</p>
+              <h2 className="font-[Reem_Kufi] text-xl font-bold text-[#2B1D14]">
+                القصص والمنشورات
+              </h2>
+              <p className="text-xs text-[#2B1D14]/60 font-[El_Messiri]">
+                مستكشفات وقصص من حكايا المكان
+              </p>
             </div>
             {(canManage || isInfluencerProfile) && (
-              <button onClick={() => openModal()} className="inline-flex items-center gap-2 rounded-2xl bg-primary px-4 py-2 font-semibold text-white shadow-lg shadow-primary/20">
-                <PlusCircle className="h-4 w-4" /> نشر منشور
-              </button>
+              <Button
+                onClick={() => openModal()}
+                className="bg-[#C79A3E] text-[#2B1D14] hover:bg-[#C79A3E]/90 font-bold shadow-md"
+              >
+                <PlusCircle className="h-4 w-4 ml-1.5" /> نشر قصة جديدة
+              </Button>
             )}
           </div>
         </div>
 
-        <div className="space-y-6">
+        <MotifDivider count={10} size={16} className="text-[#2B1D14]/15" />
+
+        {/* Posts List */}
+        <div className="space-y-8">
           {profilePosts.length === 0 ? (
-            <div className="rounded-[2rem] border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500 dark:border-slate-800 dark:bg-slate-900">
-              لا يوجد منشورات حالياً لهذا البروفايل.
+            <div className="rounded-[2rem] border border-dashed border-[#2B1D14]/20 bg-white/40 p-12 text-center text-[#2B1D14]/60 font-[El_Messiri]">
+              لا توجد قصص أو منشورات حالياً في هذا الملف.
             </div>
-          ) : profilePosts.map((post) => (
-            <article key={post.id} className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex items-center justify-between p-6">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">{post.authorName[0]}</div>
-                  <div>
-                    <h3 className="font-bold text-slate-900 dark:text-white">{post.authorName}</h3>
-                    <p className="text-xs text-slate-400">{new Date(post.createdAt).toLocaleDateString("ar-SY")}</p>
+          ) : (
+            profilePosts.map((post) => (
+              <article
+                key={post.id}
+                className="overflow-hidden rounded-[2rem] border border-[#2B1D14]/10 bg-white/80 shadow-[0_10px_30px_rgba(43,29,20,0.03)] backdrop-blur-sm"
+              >
+                <div className="flex items-center justify-between p-6 pb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#A6432E]/10 text-[#A6432E] font-bold">
+                      {post.authorName ? post.authorName[0] : "S"}
+                    </div>
+                    <div>
+                      <h3 className="font-[Reem_Kufi] font-bold text-[#2B1D14]">
+                        {post.authorName}
+                      </h3>
+                      <p className="text-xs text-[#2B1D14]/50">
+                        {new Date(post.createdAt).toLocaleDateString("ar-SY")}
+                      </p>
+                    </div>
                   </div>
+                  {isOwner && (
+                    <div className="flex gap-1">
+                      <button
+                        onClick={() => openModal(post)}
+                        className="rounded-full p-2 text-[#2B1D14]/60 hover:bg-[#2B1D14]/5 hover:text-[#2B1D14]"
+                      >
+                        <Edit3 className="h-4 w-4" />
+                      </button>
+                      <button
+                        onClick={() => {
+                          if (window.confirm("هل أنت تأكد من حذف المنشور؟")) {
+                            deletePostMutation.mutate(post.id);
+                          }
+                        }}
+                        className="rounded-full p-2 text-[#2B1D14]/60 hover:bg-rose-50 hover:text-rose-600"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  )}
                 </div>
-                {isOwner && (
-                  <div className="flex gap-2">
-                    <button onClick={() => openModal(post)} className="rounded-full p-2 text-slate-400 hover:text-primary"><Edit3 className="h-4 w-4" /></button>
-                    <button onClick={() => { if (window.confirm("حذف المنشور؟")) deletePostMutation.mutate(post.id); }} className="rounded-full p-2 text-slate-400 hover:text-rose-500"><Trash2 className="h-4 w-4" /></button>
+
+                <div className="px-6 pb-4">
+                  <h2 className="font-[Reem_Kufi] text-xl font-bold text-[#2B1D14]">
+                    {post.title}
+                  </h2>
+                  <p className="mt-2 text-sm leading-7 text-[#2B1D14]/80 font-[El_Messiri]">
+                    {post.content}
+                  </p>
+                  {(post.regionName || post.category) && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {post.regionName && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#C79A3E]/15 px-3 py-1 text-xs font-semibold text-[#8C6212]">
+                          <MapPin className="h-3 w-3" /> {post.regionName}
+                        </span>
+                      )}
+                      {post.category && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#A6432E]/10 px-3 py-1 text-xs font-semibold text-[#A6432E]">
+                          <Compass className="h-3 w-3" /> {post.category}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {post.imageUrl && (
+                  <div className="aspect-[16/9] w-full overflow-hidden bg-[#2B1D14]/5">
+                    <img
+                      src={post.imageUrl}
+                      alt={post.title}
+                      className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+                    />
                   </div>
                 )}
-              </div>
-              <div className="px-6 pb-4">
-                <h2 className="text-xl font-black text-slate-900 dark:text-white">{post.title}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{post.content}</p>
-                {post.regionName && <div className="mt-3 inline-flex items-center gap-1 rounded-full bg-primary/5 px-3 py-1 text-xs font-semibold text-primary"><MapPin className="h-3 w-3" /> {post.regionName}</div>}
-              </div>
-              <div className="aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-slate-800">
-                <img src={post.imageUrl} alt={post.title} className="h-full w-full object-cover" />
-              </div>
-              <div className="flex items-center gap-6 border-t border-slate-100 p-6 text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                <div className="flex items-center gap-2"><MessageCircle className="h-4 w-4" /> {post.comments.length}</div>
-              </div>
-            </article>
-          ))}
+
+                <div className="flex items-center justify-between border-t border-[#2B1D14]/10 p-5 text-sm text-[#2B1D14]/70 font-[El_Messiri]">
+                  <div className="flex items-center gap-6">
+                    <div className="flex items-center gap-1.5 text-rose-600">
+                      <Heart className="h-4 w-4 fill-rose-600/20" />
+                      <span>{post.likesCount || 0}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <MessageCircle className="h-4 w-4 text-[#C79A3E]" />
+                      <span>{post.comments?.length || 0} تعليقات</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            ))
+          )}
         </div>
       </div>
 
+      {/* Modal: Edit User Profile */}
       {showProfileModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-[2rem] bg-white p-8 shadow-2xl dark:bg-slate-900">
-            <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-2xl font-black text-slate-900 dark:text-white">تعديل الملف الشخصي</h2>
-              <button onClick={() => setShowProfileModal(false)} className="rounded-full p-2 text-slate-400 hover:text-slate-900"><X className="h-5 w-5" /></button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2B1D14]/60 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-[2rem] border border-[#2B1D14]/10 bg-[#F1E7D5] p-6 sm:p-8 shadow-2xl">
+            <div className="mb-6 flex items-center justify-between border-b border-[#2B1D14]/10 pb-4">
+              <h2 className="font-[Reem_Kufi] text-xl font-bold text-[#2B1D14]">
+                تعديل الملف الشخصي
+              </h2>
+              <button
+                onClick={() => setShowProfileModal(false)}
+                className="rounded-full p-1 text-[#2B1D14]/60 hover:text-[#2B1D14]"
+              >
+                <X className="h-5 w-5" />
+              </button>
             </div>
             <div className="space-y-4">
-              <input placeholder="الاسم الكامل" className="w-full rounded-2xl bg-slate-50 px-4 py-3 text-sm" value={profileForm.fullName} onChange={(e) => setProfileForm({ ...profileForm, fullName: e.target.value })} />
-              <input placeholder="العنوان" className="w-full rounded-2xl bg-slate-50 px-4 py-3 text-sm" value={profileForm.address} onChange={(e) => setProfileForm({ ...profileForm, address: e.target.value })} />
-              <input placeholder="البريد الإلكتروني" className="w-full rounded-2xl bg-slate-50 px-4 py-3 text-sm" value={profileForm.email} onChange={(e) => setProfileForm({ ...profileForm, email: e.target.value })} />
-              <button onClick={() => updateProfileMutation.mutate()} disabled={updateProfileMutation.isPending} className="flex w-full items-center justify-center rounded-2xl bg-primary px-4 py-3 font-semibold text-white">
-                {updateProfileMutation.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : "حفظ التغييرات"}
-              </button>
+              <div>
+                <label className="block text-xs font-semibold text-[#2B1D14]/70 mb-1">الاسم الكامل</label>
+                <input
+                  placeholder="الاسم الكامل"
+                  className="w-full rounded-xl border border-[#2B1D14]/20 bg-white/80 px-4 py-2.5 text-sm text-[#2B1D14] focus:outline-none focus:ring-2 focus:ring-[#A6432E]"
+                  value={profileForm.fullName}
+                  onChange={(e) =>
+                    setProfileForm({ ...profileForm, fullName: e.target.value })
+                  }
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#2B1D14]/70 mb-1">العنوان</label>
+                <input
+                  placeholder="العنوان"
+                  className="w-full rounded-xl border border-[#2B1D14]/20 bg-white/80 px-4 py-2.5 text-sm text-[#2B1D14] focus:outline-none focus:ring-2 focus:ring-[#A6432E]"
+                  value={profileForm.address}
+                  onChange={(e) =>
+                    setProfileForm({ ...profileForm, address: e.target.value })
+                  }
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#2B1D14]/70 mb-1">البريد الإلكتروني</label>
+                <input
+                  placeholder="البريد الإلكتروني"
+                  className="w-full rounded-xl border border-[#2B1D14]/20 bg-white/80 px-4 py-2.5 text-sm text-[#2B1D14] focus:outline-none focus:ring-2 focus:ring-[#A6432E]"
+                  value={profileForm.email}
+                  onChange={(e) =>
+                    setProfileForm({ ...profileForm, email: e.target.value })
+                  }
+                />
+              </div>
+              <Button
+                onClick={() => updateProfileMutation.mutate(profileForm)}
+                disabled={updateProfileMutation.isPending}
+                className="w-full bg-[#A6432E] text-white hover:bg-[#A6432E]/90 mt-2"
+              >
+                {updateProfileMutation.isPending ? (
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                ) : (
+                  "حفظ التغييرات"
+                )}
+              </Button>
             </div>
           </div>
         </div>
       )}
 
+      {/* Modal: Create/Edit Post */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-[2rem] bg-white p-8 shadow-2xl dark:bg-slate-900">
-            <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-2xl font-black text-slate-900 dark:text-white">{isEditing ? "تعديل المنشور" : "نشر منشور جديد"}</h2>
-              <button onClick={closeModal} className="rounded-full p-2 text-slate-400 hover:text-slate-900"><X className="h-5 w-5" /></button>
-            </div>
-            <form onSubmit={(e) => { e.preventDefault(); submitPostMutation.mutate(); }} className="space-y-4">
-              <input required placeholder="عنوان المنشور" className="w-full rounded-2xl bg-slate-50 px-4 py-3 text-sm" value={formData.title} onChange={(e) => setFormData({ ...formData, title: e.target.value })} />
-              <input required placeholder="رابط الصورة" className="w-full rounded-2xl bg-slate-50 px-4 py-3 text-sm" value={formData.imageUrl} onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })} />
-              <input placeholder="اسم المنطقة" className="w-full rounded-2xl bg-slate-50 px-4 py-3 text-sm" value={formData.regionName} onChange={(e) => setFormData({ ...formData, regionName: e.target.value })} />
-              <textarea required rows={4} placeholder="محتوى المنشور" className="w-full resize-none rounded-2xl bg-slate-50 px-4 py-3 text-sm" value={formData.content} onChange={(e) => setFormData({ ...formData, content: e.target.value })} />
-              <button type="submit" disabled={submitPostMutation.isPending} className="flex w-full items-center justify-center rounded-2xl bg-primary px-4 py-3 font-semibold text-white">
-                {submitPostMutation.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : (isEditing ? "حفظ التعديلات" : "نشر الآن")}
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2B1D14]/60 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-lg rounded-[2rem] border border-[#2B1D14]/10 bg-[#F1E7D5] p-6 sm:p-8 shadow-2xl">
+            <div className="mb-6 flex items-center justify-between border-b border-[#2B1D14]/10 pb-4">
+              <h2 className="font-[Reem_Kufi] text-xl font-bold text-[#2B1D14]">
+                {isEditing ? "تعديل المنشور" : "نشر قصة جديدة"}
+              </h2>
+              <button
+                onClick={closeModal}
+                className="rounded-full p-1 text-[#2B1D14]/60 hover:text-[#2B1D14]"
+              >
+                <X className="h-5 w-5" />
               </button>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                submitPostMutation.mutate();
+              }}
+              className="space-y-4"
+            >
+              <input
+                required
+                placeholder="عنوان المنشور"
+                className="w-full rounded-xl border border-[#2B1D14]/20 bg-white/80 px-4 py-2.5 text-sm text-[#2B1D14] focus:outline-none focus:ring-2 focus:ring-[#A6432E]"
+                value={formData.title}
+                onChange={(e) =>
+                  setFormData({ ...formData, title: e.target.value })
+                }
+              />
+              <input
+                required
+                placeholder="رابط الصورة"
+                className="w-full rounded-xl border border-[#2B1D14]/20 bg-white/80 px-4 py-2.5 text-sm text-[#2B1D14] focus:outline-none focus:ring-2 focus:ring-[#A6432E]"
+                value={formData.imageUrl}
+                onChange={(e) =>
+                  setFormData({ ...formData, imageUrl: e.target.value })
+                }
+              />
+              <div className="grid grid-cols-2 gap-3">
+                <input
+                  placeholder="معرّف المنطقة (regionId)"
+                  className="w-full rounded-xl border border-[#2B1D14]/20 bg-white/80 px-4 py-2.5 text-sm text-[#2B1D14] focus:outline-none focus:ring-2 focus:ring-[#A6432E]"
+                  value={formData.regionId}
+                  onChange={(e) =>
+                    setFormData({ ...formData, regionId: e.target.value })
+                  }
+                />
+                <input
+                  placeholder="التصنيف (category)"
+                  className="w-full rounded-xl border border-[#2B1D14]/20 bg-white/80 px-4 py-2.5 text-sm text-[#2B1D14] focus:outline-none focus:ring-2 focus:ring-[#A6432E]"
+                  value={formData.category}
+                  onChange={(e) =>
+                    setFormData({ ...formData, category: e.target.value })
+                  }
+                />
+              </div>
+              <textarea
+                required
+                rows={4}
+                placeholder="محتوى القصة أو المنشور..."
+                className="w-full resize-none rounded-xl border border-[#2B1D14]/20 bg-white/80 px-4 py-2.5 text-sm text-[#2B1D14] focus:outline-none focus:ring-2 focus:ring-[#A6432E]"
+                value={formData.content}
+                onChange={(e) =>
+                  setFormData({ ...formData, content: e.target.value })
+                }
+              />
+              <Button
+                type="submit"
+                disabled={submitPostMutation.isPending}
+                className="w-full bg-[#C79A3E] text-[#2B1D14] hover:bg-[#C79A3E]/90 font-bold"
+              >
+                {submitPostMutation.isPending ? (
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                ) : isEditing ? (
+                  "حفظ التعديلات"
+                ) : (
+                  "نشر القصة الآن"
+                )}
+              </Button>
             </form>
           </div>
         </div>

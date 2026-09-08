@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import type { Region } from "@shared/schema";
+import type { RegionDto } from "@/types/dtos";
 
 interface SyriaMapProps {
-  regions: Region[];
+  regions: RegionDto[];
   selectedRegion: string | null;
   onRegionClick: (regionId: string) => void;
   onRegionHover: (regionId: string | null) => void;

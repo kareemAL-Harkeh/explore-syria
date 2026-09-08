@@ -1,13 +1,13 @@
 using Explorer.Domain.Places.Entities;
 
-namespace Explorer.Domain.Repositories;
+namespace Explorer.Domain.Places.Repositories;
 
 public interface IPlaceRepository
 {
-    Task<IEnumerable<Place>> GetAllAsync();
-    Task<Place?> GetByIdAsync(string id);
-    Task<IEnumerable<Place>> GetByRegionIdAsync(string regionId);
-    Task AddAsync(Place place);
-    Task UpdateAsync(Place place);
-    Task DeleteAsync(string id);
+    Task<IReadOnlyList<Place>> GetAllAsync(CancellationToken cancellationToken = default);
+    Task<Place?> GetByIdAsync(string id, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<Place>> GetByCityIdAsync(string cityId, CancellationToken cancellationToken = default);
+    Task AddAsync(Place place, CancellationToken cancellationToken = default);
+    void Update(Place place);
+    void Delete(Place place);
 }

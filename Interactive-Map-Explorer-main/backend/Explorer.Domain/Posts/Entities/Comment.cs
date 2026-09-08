@@ -1,4 +1,3 @@
-// Explorer.Domain/Posts/Entities/Comment.cs
 namespace Explorer.Domain.Posts.Entities;
 
 public class Comment
@@ -10,20 +9,21 @@ public class Comment
     public string Text { get; private set; } = null!;
     public DateTime CreatedAt { get; private set; }
 
-    // كونسركتور فارغ مطلوب حصراً للـ EF Core لإعادة بناء الكائن من قاعدة البيانات
     private Comment() { }
 
-    // الكونسركتور الرسمي لإنشاء تعليق جديد بأمان
     public Comment(Guid postId, string userId, string userName, string text)
     {
         if (string.IsNullOrWhiteSpace(text))
-            throw new ArgumentException("text_cannot_be_empty");
+            throw new ArgumentException("Comment text cannot be empty.", nameof(text));
+
+        if (string.IsNullOrWhiteSpace(userId))
+            throw new ArgumentException("UserId is required.", nameof(userId));
 
         Id = Guid.NewGuid();
         PostId = postId;
         UserId = userId;
         UserName = userName;
-        Text = text;
+        Text = text.Trim();
         CreatedAt = DateTime.UtcNow;
     }
 }

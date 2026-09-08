@@ -1,5 +1,5 @@
 // src/pages/Home.tsx
-import { useEffect, useState } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
@@ -27,64 +27,58 @@ import {
   summerRecommendations,
   winterRecommendations,
 } from "@/data/seasonalRecommendations";
-import type { Region } from "@shared/schema";
+import type { RegionDto } from "@/types/dtos";
+
 
 export default function Home() {
   const [, setLocation] = useLocation();
   const [selectedRegion] = useState<string | null>(null);
-  const [featuredIndex, setFeaturedIndex] = useState(0);
+  const [featuredIndex, setFeaturedIndex] = useState<number>(0);
 
-  useEffect(() => {
-    const saveKey = "sura-home-scroll";
-
-    const handleScroll = () => {
-      sessionStorage.setItem(saveKey, String(window.scrollY));
-    };
-
-    const restoreScroll = () => {
-      const savedScroll = Number(sessionStorage.getItem(saveKey) ?? "0");
-      if (savedScroll > 0) {
-        requestAnimationFrame(() => {
-          window.scrollTo({ top: savedScroll, behavior: "auto" });
-        });
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    restoreScroll();
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, []);
-
-  const { data: regions = [], isLoading: regionsLoading } = useQuery<Region[]>({
+  // Fetching regions from API with TanStack Query
+  const { data: regions = [], isLoading: regionsLoading } = useQuery<RegionDto[]>({
     queryKey: ["/api/regions"],
   });
 
-  const handleRegionClick = (regionId: string) => {
+  const handleRegionClick = useCallback((regionId: string) => {
     setLocation(`/regions/${regionId}`);
-  };
-  const featuredRegions = regions.slice(0, 4);
-  const featuredRegion = featuredRegions[featuredIndex];
-  const featuredImages = [
-    "/assets/111.jfif",
-    "/assets/22.jfif",
-    "/assets/33.jfif",
-  ];
-  const featuredImage = featuredRegion
-    ? featuredImages[featuredIndex] ||
-      resolveImages(featuredRegion.imageUrl, regionImages, featuredRegion.id)[0]
-    : undefined;
-  const showPreviousFeatured = () => {
-    setFeaturedIndex(
-      (current) =>
-        (current - 1 + featuredRegions.length) % featuredRegions.length,
+  }, [setLocation]);
+
+  // Derived memoized states for computational performance
+  const featuredRegions = useMemo(() => regions.slice(0, 4), [regions]);
+
+  const featuredRegion = useMemo(() => {
+    if (!featuredRegions.length) return undefined;
+    return featuredRegions[featuredIndex] || featuredRegions[0];
+  }, [featuredRegions, featuredIndex]);
+
+  const featuredImage = useMemo(() => {
+    if (!featuredRegion) return undefined;
+    
+    // Fallback static assets array mapped conditionally to preserve visual identity
+    const staticFallbackImages = [
+      "/assets/111.jfif",
+      "/assets/22.jfif",
+      "/assets/33.jfif",
+    ];
+
+    const resolved = resolveImages(featuredRegion.imageUrl, regionImages, featuredRegion.id);
+    return staticFallbackImages[featuredIndex] || (resolved && resolved.length > 0 ? resolved[0] : undefined);
+  }, [featuredRegion, featuredIndex]);
+
+  const showPreviousFeatured = useCallback((e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (!featuredRegions.length) return;
+    setFeaturedIndex((current) =>
+      (current - 1 + featuredRegions.length) % featuredRegions.length,
     );
-  };
-  const showNextFeatured = () => {
+  }, [featuredRegions.length]);
+
+  const showNextFeatured = useCallback((e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (!featuredRegions.length) return;
     setFeaturedIndex((current) => (current + 1) % featuredRegions.length);
-  };
+  }, [featuredRegions.length]);
 
   return (
     <div className="min-h-screen bg-[#F1E7D5]" dir="rtl">
@@ -205,14 +199,14 @@ export default function Home() {
                   />
                 </div>
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#1C2430] via-[#1C2430]/35 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1C2430] via-[#1C2430]/35 to-transparent pointer-events-none" />
 
               <Link
                 href={`/regions/${featuredRegion.id}`}
                 className="absolute inset-0 z-10 focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#C79A3E]"
                 aria-label={`استكشف ${featuredRegion.nameArabic}`}
               >
-                <span className="absolute bottom-8 right-6 max-w-2xl text-right text-[#F1E7D5] sm:bottom-12 sm:right-10">
+                <span className="absolute bottom-8 right-6 max-w-2xl text-right text-[#F1E7D5] sm:bottom-12 sm:right-10 pointer-events-auto">
                   <span className="mb-3 block font-[El_Messiri] text-sm font-semibold text-[#C79A3E]">
                     {featuredRegions.length} / {featuredIndex + 1}
                   </span>
@@ -225,11 +219,11 @@ export default function Home() {
                 </span>
               </Link>
 
-              <div className="absolute inset-x-3 top-1/2 z-20 flex -translate-y-1/2 items-center justify-between sm:inset-x-6">
+              <div className="absolute inset-x-3 top-1/2 z-20 flex -translate-y-1/2 items-center justify-between sm:inset-x-6 pointer-events-none">
                 <button
                   type="button"
                   onClick={showPreviousFeatured}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#F1E7D5]/40 bg-[#1C2430]/45 text-[#F1E7D5] shadow-lg backdrop-blur-sm transition hover:border-[#C79A3E] hover:bg-[#C79A3E] hover:text-[#2B1D14] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C79A3E]"
+                  className="pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#F1E7D5]/40 bg-[#1C2430]/45 text-[#F1E7D5] shadow-lg backdrop-blur-sm transition hover:border-[#C79A3E] hover:bg-[#C79A3E] hover:text-[#2B1D14] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C79A3E]"
                   aria-label="الوجهة السابقة"
                   data-testid="featured-previous"
                 >
@@ -238,7 +232,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={showNextFeatured}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#F1E7D5]/40 bg-[#1C2430]/45 text-[#F1E7D5] shadow-lg backdrop-blur-sm transition hover:border-[#C79A3E] hover:bg-[#C79A3E] hover:text-[#2B1D14] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C79A3E]"
+                  className="pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#F1E7D5]/40 bg-[#1C2430]/45 text-[#F1E7D5] shadow-lg backdrop-blur-sm transition hover:border-[#C79A3E] hover:bg-[#C79A3E] hover:text-[#2B1D14] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C79A3E]"
                   aria-label="الوجهة التالية"
                   data-testid="featured-next"
                 >
@@ -246,12 +240,15 @@ export default function Home() {
                 </button>
               </div>
 
-              <div className="absolute left-1/2 top-6 z-20 flex -translate-x-1/2 gap-2 sm:top-10">
+              <div className="absolute left-1/2 top-6 z-20 flex -translate-x-1/2 gap-2 sm:top-10 pointer-events-auto">
                 {featuredRegions.map((region, index) => (
                   <button
                     key={region.id}
                     type="button"
-                    onClick={() => setFeaturedIndex(index)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setFeaturedIndex(index);
+                    }}
                     className={`h-1.5 rounded-full transition-all ${index === featuredIndex ? "w-9 bg-[#C79A3E]" : "w-3 bg-[#F1E7D5]/55 hover:bg-[#F1E7D5]"}`}
                     aria-label={`عرض ${region.nameArabic}`}
                     aria-current={index === featuredIndex ? "true" : undefined}

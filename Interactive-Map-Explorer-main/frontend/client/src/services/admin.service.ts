@@ -1,0 +1,28 @@
+import { apiClient } from "@/lib/apiClient";
+import type { RegionDto, CityDto, PlaceDto, UserManagementDto } from "@/types/dtos";
+
+export const adminService = {
+  // Regions
+  getRegions: () => apiClient.get<RegionDto[]>("/regions"),
+  createRegion: (data: Partial<RegionDto>) => apiClient.post<RegionDto>("/regions", data),
+  updateRegion: (id: string, data: Partial<RegionDto>) => apiClient.put<RegionDto>(`/regions/${id}`, data),
+  deleteRegion: (id: string) => apiClient.delete(`/regions/${id}`),
+
+  // Cities
+  getCities: () => apiClient.get<CityDto[]>("/cities"),
+  createCity: (data: Partial<CityDto>) => apiClient.post<CityDto>("/cities", data),
+  updateCity: (id: string, data: Partial<CityDto>) => apiClient.put<CityDto>(`/cities/${id}`, data),
+  deleteCity: (id: string) => apiClient.delete(`/cities/${id}`),
+
+  // Places
+  getPlaces: () => apiClient.get<PlaceDto[]>("/places"),
+  createPlace: (data: Partial<PlaceDto>) => apiClient.post<PlaceDto>("/places", data),
+  updatePlace: (id: string, data: Partial<PlaceDto>) => apiClient.put<PlaceDto>(`/places/${id}`, data),
+  deletePlace: (id: string) => apiClient.delete(`/places/${id}`),
+
+  // Users
+  getUsers: () => apiClient.get<UserManagementDto[]>("/admin/users"),
+  updateUserRole: (userId: string, role: string) => 
+    apiClient.patch(`/admin/users/${userId}/role`, { role }),
+  deleteUser: (userId: string) => apiClient.delete(`/admin/users/${userId}`),
+};

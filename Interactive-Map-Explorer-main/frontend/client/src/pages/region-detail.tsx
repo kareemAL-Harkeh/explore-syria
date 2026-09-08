@@ -9,67 +9,55 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  AlertCircle,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { OrnamentalMotif, MotifDivider } from "@/components/OrnamentalMotif";
 import { FlipCard } from "@/components/FlipCard";
+import { apiClient } from "@/lib/apiClient";
 import {
   regionImages,
   placeImages,
   resolveImage,
   resolveImages,
 } from "@/data/localImages";
-import type { Region, Place } from "@shared/schema";
+import type { RegionDto, CityDto, PlaceDto } from "@/types/dtos";
 
 export default function RegionDetail() {
   const params = useParams<{ id: string }>();
-  const id = params.id;
+  const id = params?.id;
 
-  const { data: region, isLoading: regionLoading } = useQuery<Region | null>({
-    queryKey: ["/api/regions", id],
-    enabled: !!id,
+  // 1. Fetch Region Details
+  const {
+    data: region,
+    isLoading: regionLoading,
+    isError: regionError,
+  } = useQuery<RegionDto | null>({
+    queryKey: ["api", "regions", id],
+    enabled: Boolean(id),
     queryFn: async () => {
-      const res = await fetch(`/api/regions/${id}`);
-      if (!res.ok) return null;
-      return (await res.json()) as Region;
+      const res = await apiClient.get<RegionDto>(`/regions/${id}`);
+      return res.data;
     },
   });
 
-  const { data: cities = [], isLoading: citiesLoading } = useQuery<
-    Array<{
-      id: string;
-      name: string;
-      nameArabic: string;
-      description: string;
-      imageUrl?: string | null;
-      regionId: string;
-      places: Place[];
-    }>
-  >({
-    queryKey: ["/api/cities/region", id],
-    enabled: !!id,
+  // 2. Fetch Cities in Region
+  const { data: cities = [], isLoading: citiesLoading } = useQuery<CityDto[]>({
+    queryKey: ["api", "cities", "region", id],
+    enabled: Boolean(id),
     queryFn: async () => {
-      const res = await fetch(`/api/cities/region/${id}`);
-      if (!res.ok) return [];
-      return (await res.json()) as Array<{
-        id: string;
-        name: string;
-        nameArabic: string;
-        description: string;
-        imageUrl?: string | null;
-        regionId: string;
-        places: Place[];
-      }>;
+      const res = await apiClient.get<CityDto[]>(`/cities/region/${id}`);
+      return res.data;
     },
   });
 
-  const { data: places = [], isLoading: placesLoading } = useQuery<Place[]>({
-    queryKey: ["/api/places/region", id],
-    enabled: !!id,
+  // 3. Fetch Places in Region
+  const { data: places = [], isLoading: placesLoading } = useQuery<PlaceDto[]>({
+    queryKey: ["api", "places", "region", id],
+    enabled: Boolean(id),
     queryFn: async () => {
-      const res = await fetch(`/api/places/region/${id}`);
-      if (!res.ok) return [] as Place[];
-      return (await res.json()) as Place[];
+      const res = await apiClient.get<PlaceDto[]>(`/places/region/${id}`);
+      return res.data;
     },
   });
 
@@ -100,7 +88,7 @@ export default function RegionDetail() {
 
   const showPreviousHeroImage = () => {
     setHeroImageIndex(
-      (current) => (current - 1 + heroImages.length) % heroImages.length,
+      (current) => (current - 1 + heroImages.length) % heroImages.length
     );
   };
 
@@ -110,16 +98,16 @@ export default function RegionDetail() {
 
   return (
     <div className="min-h-screen bg-[#F1E7D5]" dir="rtl">
-      {/* ---------- الهيرو — عنوان المنطقة + خلفية من صورتها إذا موجودة ---------- */}
+      {/* Hero Section */}
       <section className="relative py-14 lg:py-20 overflow-hidden bg-[#2B1D14]">
         {heroImage ? (
           <motion.img
             key={heroImage}
             src={heroImage}
             alt=""
-            className="absolute inset-0 w-full h-full object-cover"
+            className="absolute inset-0 w-full h-full object-cover opacity-40"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+            animate={{ opacity: 0.4 }}
             transition={{ duration: 0.8 }}
           />
         ) : (
@@ -128,10 +116,10 @@ export default function RegionDetail() {
           </div>
         )}
 
-        <div className="container mx-auto px-4 relative">
+        <div className="container mx-auto px-4 relative z-10">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-sm text-[#F1E7D5]/60 hover:text-[#F1E7D5] transition-colors mb-8 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
+            className="inline-flex items-center gap-1.5 text-sm text-[#F1E7D5]/80 hover:text-[#F1E7D5] transition-colors mb-8 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] font-[El_Messiri]"
           >
             <ArrowRight size={14} className="rotate-180" />
             العودة للرئيسية
@@ -139,9 +127,14 @@ export default function RegionDetail() {
 
           {regionLoading ? (
             <div className="space-y-4 max-w-xl">
-              <Skeleton className="h-10 w-2/3" />
-              <Skeleton className="h-5 w-1/3" />
-              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-10 w-2/3 bg-white/10" />
+              <Skeleton className="h-5 w-1/3 bg-white/10" />
+              <Skeleton className="h-4 w-full bg-white/10" />
+            </div>
+          ) : regionError ? (
+            <div className="flex items-center gap-3 text-rose-400 font-[El_Messiri]">
+              <AlertCircle size={20} />
+              <span>تعذر تحميل معلومات هذه المنطقة حالياً.</span>
             </div>
           ) : region ? (
             <motion.div
@@ -154,12 +147,12 @@ export default function RegionDetail() {
                 استكشف
               </span>
               <h1 className="text-4xl lg:text-5xl font-bold text-[#F1E7D5] font-[Reem_Kufi] mb-2 drop-shadow-[0_3px_10px_rgba(0,0,0,0.95)]">
-                {region.nameArabic}
+                {region.nameArabic || region.name}
               </h1>
-              <p className="text-[#F1E7D5]/70 text-sm mb-6 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+              <p className="text-[#F1E7D5]/70 text-sm mb-6 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] font-[El_Messiri]">
                 {region.name}
               </p>
-              <p className="text-[#F1E7D5]/85 leading-relaxed max-w-2xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+              <p className="text-[#F1E7D5]/85 leading-relaxed max-w-2xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] font-[El_Messiri]">
                 {region.description}
               </p>
 
@@ -168,7 +161,7 @@ export default function RegionDetail() {
                   {region.highlights.map((h, idx) => (
                     <span
                       key={idx}
-                      className="text-xs font-semibold text-[#C79A3E] bg-[#C79A3E]/10 border border-[#C79A3E]/25 px-3 py-1 rounded-full"
+                      className="text-xs font-semibold text-[#C79A3E] bg-[#C79A3E]/10 border border-[#C79A3E]/25 px-3 py-1 rounded-full font-[El_Messiri]"
                     >
                       {h}
                     </span>
@@ -177,16 +170,16 @@ export default function RegionDetail() {
               )}
             </motion.div>
           ) : (
-            <p className="text-[#F1E7D5]/60">هالمنطقة مش موجودة.</p>
+            <p className="text-[#F1E7D5]/60 font-[El_Messiri]">المنطقة المطلوبة غير موجودة.</p>
           )}
         </div>
 
         {heroImages.length > 1 && (
-          <div className="container mx-auto mt-8 px-4 relative flex items-center justify-center gap-4">
+          <div className="container mx-auto mt-8 px-4 relative z-10 flex items-center justify-center gap-4">
             <button
               type="button"
               onClick={showPreviousHeroImage}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#F1E7D5]/30 bg-[#2B1D14]/30 text-[#F1E7D5]/80 transition hover:border-[#C79A3E]/70 hover:bg-[#2B1D14]/55 hover:text-[#F1E7D5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C79A3E]"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#F1E7D5]/30 bg-[#2B1D14]/30 text-[#F1E7D5]/80 transition hover:border-[#C79A3E]/70 hover:bg-[#2B1D14]/55 hover:text-[#F1E7D5] focus:outline-none"
               aria-label="الصورة السابقة"
             >
               <ChevronRight size={16} />
@@ -197,20 +190,19 @@ export default function RegionDetail() {
                   key={image}
                   type="button"
                   onClick={() => setHeroImageIndex(index)}
-                  className={`h-2 rounded-full transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C79A3E] ${
+                  className={`h-2 rounded-full transition-all focus:outline-none ${
                     index === heroImageIndex
                       ? "w-7 bg-[#C79A3E]"
                       : "w-2 bg-[#F1E7D5]/60 hover:bg-[#F1E7D5]"
                   }`}
                   aria-label={`عرض الصورة ${index + 1}`}
-                  aria-current={index === heroImageIndex ? "true" : undefined}
                 />
               ))}
             </div>
             <button
               type="button"
               onClick={showNextHeroImage}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#F1E7D5]/30 bg-[#2B1D14]/30 text-[#F1E7D5]/80 transition hover:border-[#C79A3E]/70 hover:bg-[#2B1D14]/55 hover:text-[#F1E7D5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C79A3E]"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#F1E7D5]/30 bg-[#2B1D14]/30 text-[#F1E7D5]/80 transition hover:border-[#C79A3E]/70 hover:bg-[#2B1D14]/55 hover:text-[#F1E7D5] focus:outline-none"
               aria-label="الصورة التالية"
             >
               <ChevronLeft size={16} />
@@ -223,6 +215,7 @@ export default function RegionDetail() {
         <>
           <section className="py-14 lg:py-20">
             <div className="container mx-auto px-4 space-y-12">
+              {/* Cities Section */}
               <div>
                 <div className="mb-8">
                   <span className="flex items-center gap-1.5 text-xs tracking-[0.25em] text-[#C79A3E] font-semibold uppercase font-[El_Messiri] mb-2">
@@ -237,7 +230,7 @@ export default function RegionDetail() {
                 {citiesLoading ? (
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
                     {Array.from({ length: 4 }).map((_, i) => (
-                      <Skeleton key={i} className="aspect-[3/4] rounded-2xl" />
+                      <Skeleton key={i} className="aspect-[3/4] rounded-2xl bg-[#2B1D14]/10" />
                     ))}
                   </div>
                 ) : cities.length > 0 ? (
@@ -249,7 +242,7 @@ export default function RegionDetail() {
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true, amount: 0.3 }}
                         transition={{ duration: 0.4, delay: i * 0.06 }}
-                        className="group rounded-2xl overflow-hidden border border-[#2B1D14]/10 bg-white/40 shadow-sm"
+                        className="group rounded-2xl overflow-hidden border border-[#2B1D14]/10 bg-white/40 shadow-sm hover:shadow-md transition-shadow"
                       >
                         <Link href={`/cities/${city.id}`}>
                           <div className="cursor-pointer">
@@ -259,23 +252,23 @@ export default function RegionDetail() {
                                 resolveImage(
                                   city.imageUrl,
                                   placeImages,
-                                  city.id,
+                                  city.id
                                 )
                               }
                               alt={city.nameArabic || city.name}
                               className="h-44 w-full object-cover transition duration-500 group-hover:scale-105"
                             />
                             <div className="p-4">
-                              <p className="text-xs font-semibold text-[#C79A3E]">
+                              <p className="text-xs font-semibold text-[#C79A3E] font-[El_Messiri]">
                                 مدينة
                               </p>
-                              <h3 className="mt-2 text-lg font-bold text-[#2B1D14] font-[Reem_Kufi]">
+                              <h3 className="mt-1 text-lg font-bold text-[#2B1D14] font-[Reem_Kufi]">
                                 {city.nameArabic || city.name}
                               </h3>
-                              <p className="mt-2 text-sm text-[#2B1D14]/70 line-clamp-3">
+                              <p className="mt-2 text-sm text-[#2B1D14]/70 line-clamp-3 font-[El_Messiri]">
                                 {city.description}
                               </p>
-                              <div className="mt-3 text-xs text-[#2B1D14]/60">
+                              <div className="mt-3 text-xs text-[#2B1D14]/60 font-[El_Messiri]">
                                 {city.places?.length ?? 0} مكان مرتبط
                               </div>
                             </div>
@@ -285,12 +278,13 @@ export default function RegionDetail() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-[#2B1D14]/50 text-sm">
-                    ما في مدن مضافة لهالمنطقة بعد.
+                  <p className="text-[#2B1D14]/50 text-sm font-[El_Messiri]">
+                    لا توجد مدن مضافة لهذه المنطقة بعد.
                   </p>
                 )}
               </div>
 
+              {/* Places Section */}
               <div>
                 <div className="mb-8">
                   <span className="flex items-center gap-1.5 text-xs tracking-[0.25em] text-[#C79A3E] font-semibold uppercase font-[El_Messiri] mb-2">
@@ -298,14 +292,14 @@ export default function RegionDetail() {
                     أماكن تستحق الزيارة
                   </span>
                   <h2 className="text-2xl lg:text-3xl font-bold text-[#2B1D14] font-[Reem_Kufi]">
-                    اضغط على أي صورة لتتعرف عليها أكتر
+                    اضغط على أي صورة لتتعرف عليها أكثر
                   </h2>
                 </div>
 
                 {placesLoading ? (
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
                     {Array.from({ length: 4 }).map((_, i) => (
-                      <Skeleton key={i} className="aspect-[3/4] rounded-2xl" />
+                      <Skeleton key={i} className="aspect-[3/4] rounded-2xl bg-[#2B1D14]/10" />
                     ))}
                   </div>
                 ) : places.length > 0 ? (
@@ -322,7 +316,7 @@ export default function RegionDetail() {
                           imageUrl={resolveImage(
                             place.imageUrl,
                             placeImages,
-                            place.id,
+                            place.id
                           )}
                           title={place.nameArabic || place.name}
                           description={place.description}
@@ -332,8 +326,8 @@ export default function RegionDetail() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-[#2B1D14]/50 text-sm">
-                    ما في أماكن مضافة لهالمنطقة بعد.
+                  <p className="text-[#2B1D14]/50 text-sm font-[El_Messiri]">
+                    لا توجد أماكن مضافة لهذه المنطقة بعد.
                   </p>
                 )}
               </div>
@@ -342,14 +336,14 @@ export default function RegionDetail() {
 
           <MotifDivider count={16} size={16} className="text-[#2B1D14]/15" />
 
-          {/* ---------- رجوع لاستكشاف مناطق تانية ---------- */}
+          {/* Navigation Footer */}
           <section className="py-14 text-center">
-            <p className="text-[#2B1D14]/60 text-sm mb-4">
-              بدك تستكشف منطقة تانية؟
+            <p className="text-[#2B1D14]/60 text-sm mb-4 font-[El_Messiri]">
+              هل ترغب باستكشاف منطقة أخرى؟
             </p>
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#A6432E] hover:opacity-70 transition-opacity"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#A6432E] hover:opacity-70 transition-opacity font-[El_Messiri]"
             >
               العودة لخريطة سوريا
               <ArrowRight size={14} className="rotate-180" />

@@ -1,6 +1,8 @@
 using System.Security.Claims;
-using Explorer.Domain.Repositories;
+using Explorer.Application.Users.Queries;
+using Explorer.Application.Users.Commands;
 using Explorer.Domain.Users.Entities;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,15 +13,15 @@ namespace Explorer.Api.Controllers;
 [Authorize]
 public class UsersController : ControllerBase
 {
-    private readonly IUserRepository _userRepository;
+    private readonly IMediator _mediator;
 
-    public UsersController(IUserRepository userRepository)
+    public UsersController(IMediator mediator)
     {
-        _userRepository = userRepository;
+        _mediator = mediator;
     }
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> GetUserById(string id)
+    public async Task<IActionResult> GetUserById(string id, CancellationToken cancellationToken)
     {
         if (string.Equals(id, "me", StringComparison.OrdinalIgnoreCase))
         {
@@ -31,26 +33,17 @@ public class UsersController : ControllerBase
             return BadRequest(new { message = "User id is required." });
         }
 
-        var user = await _userRepository.GetByIdAsync(id);
+        var user = await _mediator.Send(new GetUserByIdQuery(id), cancellationToken);
         if (user is null)
         {
             return NotFound(new { message = "User not found." });
         }
 
-        return Ok(new UserProfileDto
-        {
-            Id = user.Id,
-            Username = user.UserName ?? string.Empty,
-            FullName = user.FullName,
-            Email = user.Email ?? string.Empty,
-            Address = user.Address,
-            Role = string.IsNullOrWhiteSpace(user.UserRole) ? ApplicationRoles.User : user.UserRole,
-            CreatedAt = user.CreatedAt
-        });
+        return Ok(user);
     }
 
     [HttpPatch("{id}")]
-    public async Task<IActionResult> UpdateProfile(string id, [FromBody] UpdateProfileRequest request)
+    public async Task<IActionResult> UpdateProfile(string id, [FromBody] UpdateProfileRequest request, CancellationToken cancellationToken)
     {
         if (string.Equals(id, "me", StringComparison.OrdinalIgnoreCase))
         {
@@ -71,52 +64,16 @@ public class UsersController : ControllerBase
             return Forbid();
         }
 
-        var user = await _userRepository.GetByIdAsync(id);
-        if (user is null)
+        var command = new UpdateUserProfileCommand(id, request.FullName, request.Address, request.Email);
+        var updatedUser = await _mediator.Send(command, cancellationToken);
+
+        if (updatedUser is null)
         {
-            return NotFound(new { message = "User not found." });
+            return NotFound(new { message = "User not found or update failed." });
         }
 
-        if (!string.IsNullOrWhiteSpace(request.FullName))
-        {
-            user.FullName = request.FullName;
-        }
-
-        if (!string.IsNullOrWhiteSpace(request.Address))
-        {
-            user.Address = request.Address;
-        }
-
-        if (!string.IsNullOrWhiteSpace(request.Email))
-        {
-            user.Email = request.Email;
-            user.UserName = request.Email;
-            user.NormalizedUserName = request.Email.ToUpperInvariant();
-            user.NormalizedEmail = request.Email.ToUpperInvariant();
-        }
-
-        await _userRepository.UpdateAsync(user);
-
-        return Ok(new UserProfileDto
-        {
-            Id = user.Id,
-            Username = user.UserName ?? string.Empty,
-            FullName = user.FullName,
-            Email = user.Email ?? string.Empty,
-            Address = user.Address,
-            Role = string.IsNullOrWhiteSpace(user.UserRole) ? ApplicationRoles.User : user.UserRole,
-            CreatedAt = user.CreatedAt
-        });
+        return Ok(updatedUser);
     }
 }
 
-public class UserProfileDto
-{
-    public string Id { get; set; } = string.Empty;
-    public string Username { get; set; } = string.Empty;
-    public string FullName { get; set; } = string.Empty;
-    public string Email { get; set; } = string.Empty;
-    public string Address { get; set; } = string.Empty;
-    public string Role { get; set; } = ApplicationRoles.User;
-    public DateTime CreatedAt { get; set; }
-}
+public record UpdateProfileRequest(string? FullName, string? Address, string? Email);

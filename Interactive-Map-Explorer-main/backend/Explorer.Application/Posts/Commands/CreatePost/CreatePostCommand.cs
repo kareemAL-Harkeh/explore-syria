@@ -1,10 +1,11 @@
-using MediatR;
+using Explorer.Domain.Common.Interfaces;
 using Explorer.Domain.Posts.Entities;
 using Explorer.Domain.Posts.Repositories;
+using Explorer.Domain.Regions.Repositories;
+using MediatR;
 
 namespace Explorer.Application.Posts.Commands.CreatePost;
 
-// 🌟 RegionName صار RegionId (لازم يطابق Id حقيقي بجدول Regions)، وأضفنا Category
 public record CreatePostCommand(
     string Title,
     string Content,
@@ -18,32 +19,27 @@ public record CreatePostCommand(
 public class CreatePostCommandHandler : IRequestHandler<CreatePostCommand, Guid>
 {
     private readonly IPostRepository _postRepository;
+    private readonly IRegionRepository _regionRepository;
+    private readonly IUnitOfWork _unitOfWork;
 
-    // 💡 إذا عندكن IRegionRepository جاهز (بنفس نمط IPostRepository)، حقنوه هون
-    // وتحققوا إنو الـ RegionId موجود فعلاً قبل الإنشاء، متل:
-    //
-    // private readonly IRegionRepository _regionRepository;
-    //
-    // public CreatePostCommandHandler(IPostRepository postRepository, IRegionRepository regionRepository)
-    // {
-    //     _postRepository = postRepository;
-    //     _regionRepository = regionRepository;
-    // }
-    //
-    // وبالـ Handle، قبل الإنشاء:
-    // if (request.RegionId is not null && !await _regionRepository.ExistsAsync(request.RegionId, cancellationToken))
-    //     throw new KeyNotFoundException("region_not_found");
-    //
-    // بدون هالتحقق، أي RegionId غلط رح ينكشف بس وقت الـ SaveChanges (FK violation) —
-    // شغال، بس رسالة الخطأ أوضح إذا تحققنا مبكراً.
-
-    public CreatePostCommandHandler(IPostRepository postRepository)
+    public CreatePostCommandHandler(
+        IPostRepository postRepository, 
+        IRegionRepository regionRepository,
+        IUnitOfWork unitOfWork)
     {
         _postRepository = postRepository;
+        _regionRepository = regionRepository;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<Guid> Handle(CreatePostCommand request, CancellationToken cancellationToken)
     {
+        if (request.RegionId is not null)
+        {
+            var region = await _regionRepository.GetByIdAsync(request.RegionId, cancellationToken);
+            if (region is null) throw new KeyNotFoundException("Region not found.");
+        }
+
         var post = new Post(
             request.Title,
             request.Content,
@@ -54,8 +50,8 @@ public class CreatePostCommandHandler : IRequestHandler<CreatePostCommand, Guid>
             request.Category
         );
 
-        _postRepository.Add(post);
-        await _postRepository.SaveChangesAsync(cancellationToken);
+        await _postRepository.AddAsync(post, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return post.Id;
     }

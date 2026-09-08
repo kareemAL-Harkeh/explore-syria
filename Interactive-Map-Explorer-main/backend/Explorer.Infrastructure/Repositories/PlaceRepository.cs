@@ -1,5 +1,5 @@
 using Explorer.Domain.Places.Entities;
-using Explorer.Domain.Repositories;
+using Explorer.Domain.Places.Repositories;
 using Explorer.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,47 +14,45 @@ public class PlaceRepository : IPlaceRepository
         _context = context;
     }
 
-    public async Task<IEnumerable<Place>> GetAllAsync()
+    public async Task<IReadOnlyList<Place>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         return await _context.Places
-            .Include(p => p.Region)
-            .ToListAsync();
+            .AsNoTracking()
+            .Include(p => p.City)
+            .ThenInclude(c => c!.Region)
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task<Place?> GetByIdAsync(string id)
+    public async Task<Place?> GetByIdAsync(string id, CancellationToken cancellationToken = default)
     {
         return await _context.Places
-            .Include(p => p.Region)
-            .FirstOrDefaultAsync(p => p.Id == id);
+            .Include(p => p.City)
+            .ThenInclude(c => c!.Region)
+            .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
     }
 
-    public async Task<IEnumerable<Place>> GetByRegionIdAsync(string regionId)
+    public async Task<IReadOnlyList<Place>> GetByCityIdAsync(string cityId, CancellationToken cancellationToken = default)
     {
         return await _context.Places
-            .Where(p => p.RegionId == regionId)
-            .Include(p => p.Region)
-            .ToListAsync();
+            .AsNoTracking()
+            .Where(p => p.CityId == cityId)
+            .Include(p => p.City)
+            .ThenInclude(c => c!.Region)
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task AddAsync(Place place)
+    public async Task AddAsync(Place place, CancellationToken cancellationToken = default)
     {
-        _context.Places.Add(place);
-        await _context.SaveChangesAsync();
+        await _context.Places.AddAsync(place, cancellationToken);
     }
 
-    public async Task UpdateAsync(Place place)
+    public void Update(Place place)
     {
         _context.Places.Update(place);
-        await _context.SaveChangesAsync();
     }
 
-    public async Task DeleteAsync(string id)
+    public void Delete(Place place)
     {
-        var place = await _context.Places.FindAsync(id);
-        if (place is not null)
-        {
-            _context.Places.Remove(place);
-            await _context.SaveChangesAsync();
-        }
+        _context.Places.Remove(place);
     }
 }

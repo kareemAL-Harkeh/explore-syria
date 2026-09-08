@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+// src/pages/CityDetail.tsx
+import { useEffect, useMemo } from "react";
 import { Link, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
@@ -8,8 +9,8 @@ import { CityImageCarousel } from "@/components/CityImageCarousel";
 import { CityMap } from "@/components/CityMap";
 import { FlipCard } from "@/components/FlipCard";
 import { MotifDivider, OrnamentalMotif } from "@/components/OrnamentalMotif";
-import { resolveImage } from "@/data/localImages";
-import type { Place } from "@shared/schema";
+import { resolveImage, placeImages } from "@/data/localImages";
+import type { PlaceDto } from "@/types/dtos";
 
 interface CityDetailData {
   id: string;
@@ -20,7 +21,7 @@ interface CityDetailData {
   regionId: string;
   regionName?: string | null;
   regionNameArabic?: string | null;
-  places: Place[];
+  places?: PlaceDto[] | null;
 }
 
 const fallbackCityImages: Record<string, string[]> = {
@@ -116,50 +117,47 @@ export default function CityDetail() {
     if (!city) return fallbackCityImages.default;
     const primary = city.imageUrl ? [city.imageUrl] : [];
     const localSet =
-      fallbackCityImages[city.regionId] ?? fallbackCityImages.default;
+      fallbackCityImages[city.id] ??
+      fallbackCityImages[city.regionId] ??
+      fallbackCityImages.default;
     return Array.from(new Set([...primary, ...localSet]));
   }, [city]);
 
   const coordinates = useMemo(() => {
     if (!city) return { lat: 33.5138, lng: 36.2765 };
-    return cityCoordinates[city.regionId] ?? cityCoordinates.damascus;
+    return (
+      cityCoordinates[city.id] ??
+      cityCoordinates[city.regionId] ??
+      cityCoordinates.damascus
+    );
   }, [city]);
 
+  const cityPlaces = useMemo(() => city?.places ?? [], [city]);
+
   const featuredCards = useMemo(() => {
-    if (!city || !city.places || city.places.length === 0) {
+    const places = cityPlaces.filter(Boolean);
+
+    if (places.length === 0) {
       return [
         {
-          id: "sample-1",
-          title: "المدينة القديمة",
-          description: "مسارات تاريخية وحدائق وبيئات ثقافية ترسم هوية المدينة.",
+          id: "coming-soon",
+          title: "أماكن جديدة قريبًا",
+          description:
+            "حالياً لا توجد أماكن مضافة لهذه المدينة، وستظهر أماكن جديدة قريبًا في الجولة القادمة.",
           imageUrl: undefined,
-          tag: "تجربة",
-        },
-        {
-          id: "sample-2",
-          title: "المقاهي والممرات",
-          description: "أماكن تجمع تعكس الحياة اليومية والهوية المحلية.",
-          imageUrl: undefined,
-          tag: "ثقافة",
-        },
-        {
-          id: "sample-3",
-          title: "طبيعة المدينة",
-          description: "مناظر طبيعية وشوارع ذات حضور جغرافي خاص.",
-          imageUrl: undefined,
-          tag: "طبيعة",
+          tag: "قريبًا",
         },
       ];
     }
 
-    return city.places.slice(0, 6).map((place) => ({
+    return places.slice(0, 6).map((place) => ({
       id: place.id,
       title: place.nameArabic || place.name,
       description: place.description,
-      imageUrl: resolveImage(place.imageUrl, {}, place.id),
+      imageUrl: resolveImage(place.imageUrl, placeImages, place.id),
       tag: place.category,
     }));
-  }, [city]);
+  }, [cityPlaces]);
 
   if (isLoading) {
     return (
@@ -283,30 +281,43 @@ export default function CityDetail() {
                 highlights
               </div>
               <h2 className="font-[Reem_Kufi] text-3xl text-[#2B1D14]">
-                أبرز الأماكن والتجارب
+                {cityPlaces.length > 0 ? "أبرز الأماكن والتجارب" : "أماكن قادمة"}
               </h2>
             </div>
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {featuredCards.map((card, index) => (
-              <motion.div
-                key={card.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.35, delay: index * 0.06 }}
-              >
-                <FlipCard
-                  imageUrl={card.imageUrl}
-                  title={card.title}
-                  description={card.description}
-                  tag={card.tag}
-                  accent="#A6432E"
-                />
-              </motion.div>
-            ))}
-          </div>
+          {cityPlaces.length === 0 && (
+            <div className="rounded-[1.5rem] border border-dashed border-[#2B1D14]/20 bg-white/35 p-8 text-center shadow-sm">
+              <p className="font-[Reem_Kufi] text-2xl text-[#2B1D14]">
+                ستضاف أماكن جديدة قريبًا
+              </p>
+              <p className="mt-3 text-sm text-[#2B1D14]/70">
+                لا توجد أماكن مخصصة لهذه المدينة الآن، وسنضيف محتوى جديد في أقرب تحديث.
+              </p>
+            </div>
+          )}
+
+          {cityPlaces.length > 0 && (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {featuredCards.map((card, index) => (
+                <motion.div
+                  key={card.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{ duration: 0.35, delay: index * 0.06 }}
+                >
+                  <FlipCard
+                    imageUrl={card.imageUrl}
+                    title={card.title}
+                    description={card.description}
+                    tag={card.tag}
+                    accent="#A6432E"
+                  />
+                </motion.div>
+              ))}
+            </div>
+          )}
         </section>
       </main>
     </div>

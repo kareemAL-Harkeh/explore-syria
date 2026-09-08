@@ -1,14 +1,12 @@
-// Explorer.Domain/Posts/Repositories/IPostRepository.cs
 using Explorer.Domain.Posts.Entities;
 
 namespace Explorer.Domain.Posts.Repositories;
 
 public interface IPostRepository
 {
-    Task<List<Post>> GetAllAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<Post>> GetAllAsync(CancellationToken cancellationToken = default);
     Task<Post?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
-    void Add(Post post);
+    Task AddAsync(Post post, CancellationToken cancellationToken = default);
     void Update(Post post);
     void Delete(Post post);
-    Task SaveChangesAsync(CancellationToken cancellationToken = default);
 }

@@ -1,5 +1,6 @@
-using MediatR;
+using Explorer.Domain.Common.Interfaces;
 using Explorer.Domain.Posts.Repositories;
+using MediatR;
 
 namespace Explorer.Application.Posts.Commands.DeleteComment;
 
@@ -13,35 +14,35 @@ public record DeleteCommentCommand(
 public class DeleteCommentCommandHandler : IRequestHandler<DeleteCommentCommand, bool>
 {
     private readonly IPostRepository _postRepository;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public DeleteCommentCommandHandler(IPostRepository postRepository)
+    public DeleteCommentCommandHandler(IPostRepository postRepository, IUnitOfWork unitOfWork)
     {
         _postRepository = postRepository;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<bool> Handle(DeleteCommentCommand request, CancellationToken cancellationToken)
     {
-        // جلب البوست مع تعليقاته عبر الريبو المعزول
         var post = await _postRepository.GetByIdAsync(request.PostId, cancellationToken);
-        if (post == null) throw new KeyNotFoundException("المنشور غير موجود.");
+        if (post is null) throw new KeyNotFoundException("المنشور غير موجود.");
 
-        // البحث عن التعليق المستهدف للتحقق من الصلاحيات بأمان
         var comment = post.Comments.FirstOrDefault(c => c.Id == request.CommentId);
-        if (comment == null) throw new KeyNotFoundException("التعليق غير موجود.");
+        if (comment is null) throw new KeyNotFoundException("التعليق غير موجود.");
 
-        // 🛡️ حماية الصلاحيات: الحذف مسموح فقط لـ (صاحب التعليق، أو صاحب البوست، أو الآدمن)
-        if (comment.UserId != request.CurrentUserId && 
-            post.AuthorId != request.CurrentUserId && 
-            request.CurrentUserRole != "Admin")
+        // إذا كان المستخدم Admin يتم الحذف مباشرة، أما إذا كان مستخدماً عادي فيتم الحذف عبر ميثود الدومين التي تتحقق من ملكية التعليق أو البوست
+        if (request.CurrentUserRole == "Admin")
         {
-            throw new UnauthorizedAccessException("ليس لديك صلاحية لحذف هذا التعليق.");
+            // تمرير صاحب التعليق نفسه ليتخطى الدومين شرط التحقق لصالح الآدمن
+            post.RemoveComment(request.CommentId, comment.UserId);
+        }
+        else
+        {
+            // الدومين سيتأكد إن كان المستخدم هو صاحب التعليق أو صاحب البوست
+            post.RemoveComment(request.CommentId, request.CurrentUserId);
         }
 
-        // تنفيذ الحذف عبر جذر الدومين
-        post.RemoveComment(request.CommentId);
-
-        // حفظ التغييرات في قاعدة البيانات
-        await _postRepository.SaveChangesAsync(cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         return true;
     }
 }

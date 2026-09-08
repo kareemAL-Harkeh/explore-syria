@@ -57,7 +57,7 @@ namespace Explorer.Infrastructure.Migrations
                         {
                             Id = "damascus-city",
                             Description = "Damascus is the capital and one of the oldest continuously inhabited cities in the world.",
-                            ImageUrl = "/assets/111.jfif",
+                            ImageUrl = "/assets/damascus.jpg",
                             Name = "Damascus",
                             NameArabic = "دمشق",
                             RegionId = "damascus"
@@ -66,7 +66,7 @@ namespace Explorer.Infrastructure.Migrations
                         {
                             Id = "aleppo-city",
                             Description = "Aleppo is a major historic city known for its citadel and ancient souks.",
-                            ImageUrl = "/assets/22.jfif",
+                            ImageUrl = "/assets/aleppo.jpg",
                             Name = "Aleppo",
                             NameArabic = "حلب",
                             RegionId = "aleppo"
@@ -75,7 +75,7 @@ namespace Explorer.Infrastructure.Migrations
                         {
                             Id = "homs-city",
                             Description = "Homs is a central Syrian city with an important strategic and cultural heritage.",
-                            ImageUrl = "/assets/33.jfif",
+                            ImageUrl = "/assets/homs.jpg",
                             Name = "Homs",
                             NameArabic = "حمص",
                             RegionId = "homs"
@@ -84,7 +84,7 @@ namespace Explorer.Infrastructure.Migrations
                         {
                             Id = "latakia-city",
                             Description = "Latakia is the main Syrian coastal city and the province's commercial hub.",
-                            ImageUrl = "/assets/111.jfif",
+                            ImageUrl = "/assets/latakia.jpg",
                             Name = "Latakia",
                             NameArabic = "اللاذقية",
                             RegionId = "latakia"
@@ -93,7 +93,7 @@ namespace Explorer.Infrastructure.Migrations
                         {
                             Id = "tartus-city",
                             Description = "Tartus is a historic coastal city and an important harbor on the Mediterranean.",
-                            ImageUrl = "/assets/22.jfif",
+                            ImageUrl = "/assets/tartus.jpg",
                             Name = "Tartus",
                             NameArabic = "طرطوس",
                             RegionId = "tartus"
@@ -102,7 +102,7 @@ namespace Explorer.Infrastructure.Migrations
                         {
                             Id = "hama-city",
                             Description = "Hama is famous for its historic norias and riverfront monuments.",
-                            ImageUrl = "/assets/33.jfif",
+                            ImageUrl = "/assets/hama.jpg",
                             Name = "Hama",
                             NameArabic = "حماة",
                             RegionId = "hama"
@@ -111,7 +111,7 @@ namespace Explorer.Infrastructure.Migrations
                         {
                             Id = "idlib-city",
                             Description = "Idlib is a northwest Syrian city with strong historical and rural significance.",
-                            ImageUrl = "/assets/111.jfif",
+                            ImageUrl = "/assets/idlib.jpg",
                             Name = "Idlib",
                             NameArabic = "إدلب",
                             RegionId = "idlib"
@@ -120,7 +120,7 @@ namespace Explorer.Infrastructure.Migrations
                         {
                             Id = "raqqa-city",
                             Description = "Raqqa is an ancient Euphrates city with deep historical layers.",
-                            ImageUrl = "/assets/22.jfif",
+                            ImageUrl = "/assets/raqqa.jpg",
                             Name = "Raqqa",
                             NameArabic = "الرقة",
                             RegionId = "ar-raqqah"
@@ -129,7 +129,7 @@ namespace Explorer.Infrastructure.Migrations
                         {
                             Id = "deir-ez-zor-city",
                             Description = "Deir ez-Zor is a major Euphrates city with a long trading and cultural heritage.",
-                            ImageUrl = "/assets/33.jfif",
+                            ImageUrl = "/assets/deir-ez-zor.jpg",
                             Name = "Deir ez-Zor",
                             NameArabic = "دير الزور",
                             RegionId = "deir-ez-zor"
@@ -138,7 +138,7 @@ namespace Explorer.Infrastructure.Migrations
                         {
                             Id = "hasakah-city",
                             Description = "Hasakah is a northeastern city with strong Mesopotamian and local heritage.",
-                            ImageUrl = "/assets/111.jfif",
+                            ImageUrl = "/assets/hasakah.jpg",
                             Name = "Hasakah",
                             NameArabic = "الحسكة",
                             RegionId = "al-hasakah"
@@ -147,7 +147,7 @@ namespace Explorer.Infrastructure.Migrations
                         {
                             Id = "daraa-city",
                             Description = "Daraa is a southern Syrian city with a strategic and historical role.",
-                            ImageUrl = "/assets/22.jfif",
+                            ImageUrl = "/assets/daraa.jpg",
                             Name = "Daraa",
                             NameArabic = "درعا",
                             RegionId = "daraa"
@@ -156,7 +156,7 @@ namespace Explorer.Infrastructure.Migrations
                         {
                             Id = "suwayda-city",
                             Description = "As-Suwayda is a mountain city known for its heritage and local identity.",
-                            ImageUrl = "/assets/33.jfif",
+                            ImageUrl = "/assets/suwayda.jpg",
                             Name = "As-Suwayda",
                             NameArabic = "السويداء",
                             RegionId = "as-suwayda"
@@ -165,205 +165,25 @@ namespace Explorer.Infrastructure.Migrations
                         {
                             Id = "quneitra-city",
                             Description = "Quneitra is a frontier city in the Golan region with exceptional scenery.",
-                            ImageUrl = "/assets/111.jfif",
+                            ImageUrl = "/assets/quneitra.jpg",
                             Name = "Quneitra",
                             NameArabic = "القنيطرة",
                             RegionId = "quneitra"
                         },
                         new
                         {
-                            Id = "rif-dimashq-douma",
-                            Description = "A major city in the eastern Ghouta region near Damascus.",
-                            ImageUrl = "/assets/111.jfif",
-                            Name = "Douma",
-                            NameArabic = "دوما",
-                            RegionId = "rif-dimashq"
-                        },
-                        new
-                        {
-                            Id = "rif-dimashq-jaramana",
-                            Description = "A large urban area adjacent to Damascus and known for its dense population.",
-                            ImageUrl = "/assets/22.jfif",
-                            Name = "Jaramana",
-                            NameArabic = "جرمانا",
-                            RegionId = "rif-dimashq"
-                        },
-                        new
-                        {
-                            Id = "rif-dimashq-dariya",
-                            Description = "Dariya is a prominent city southwest of Damascus with historical depth.",
-                            ImageUrl = "/assets/33.jfif",
-                            Name = "Dariya",
-                            NameArabic = "داريا",
-                            RegionId = "rif-dimashq"
-                        },
-                        new
-                        {
-                            Id = "rif-dimashq-anbik",
-                            Description = "A city in the Qalamoun area north of Damascus.",
-                            ImageUrl = "/assets/111.jfif",
-                            Name = "Al-Nabk",
-                            NameArabic = "النبك",
-                            RegionId = "rif-dimashq"
-                        },
-                        new
-                        {
-                            Id = "rif-dimashq-yabrud",
-                            Description = "A key city in the Qalamoun mountains, known for its mountainous setting.",
-                            ImageUrl = "/assets/22.jfif",
-                            Name = "Yabrud",
-                            NameArabic = "يبرود",
-                            RegionId = "rif-dimashq"
-                        },
-                        new
-                        {
-                            Id = "rif-dimashq-zabadani",
-                            Description = "A mountainous city in the northwest of Damascus famed for its climate and nature.",
-                            ImageUrl = "/assets/33.jfif",
-                            Name = "Zabadani",
-                            NameArabic = "الزبداني",
-                            RegionId = "rif-dimashq"
-                        },
-                        new
-                        {
-                            Id = "rif-dimashq-qatana",
-                            Description = "Qatana lies southwest of Damascus and is close to the Lebanese border.",
-                            ImageUrl = "/assets/111.jfif",
-                            Name = "Qatana",
-                            NameArabic = "قطنا",
-                            RegionId = "rif-dimashq"
-                        },
-                        new
-                        {
-                            Id = "rif-dimashq-sahnaya",
-                            Description = "An important urban settlement in the Damascus countryside.",
-                            ImageUrl = "/assets/22.jfif",
-                            Name = "Sahnaya",
-                            NameArabic = "صحنايا",
-                            RegionId = "rif-dimashq"
-                        },
-                        new
-                        {
-                            Id = "aleppo-manbij",
-                            Description = "Manbij is a large northern Syrian city near the Euphrates region.",
-                            ImageUrl = "/assets/111.jfif",
-                            Name = "Manbij",
-                            NameArabic = "منبج",
-                            RegionId = "aleppo"
-                        },
-                        new
-                        {
-                            Id = "aleppo-al-bab",
-                            Description = "Al-Bab is an important city northeast of Aleppo.",
-                            ImageUrl = "/assets/22.jfif",
-                            Name = "Al-Bab",
-                            NameArabic = "الباب",
-                            RegionId = "aleppo"
-                        },
-                        new
-                        {
-                            Id = "aleppo-azaz",
-                            Description = "Azaz is a major northern city near the Turkish border.",
-                            ImageUrl = "/assets/33.jfif",
-                            Name = "Azaz",
-                            NameArabic = "أعزاز",
-                            RegionId = "aleppo"
-                        },
-                        new
-                        {
-                            Id = "aleppo-afrin",
-                            Description = "Afrin is a city in the northwestern countryside of Aleppo, celebrated for olive cultivation.",
-                            ImageUrl = "/assets/111.jfif",
-                            Name = "Afrin",
-                            NameArabic = "عفرين",
-                            RegionId = "aleppo"
-                        },
-                        new
-                        {
-                            Id = "aleppo-jarablus",
-                            Description = "Jarablus is located on the Euphrates near the Turkish border.",
-                            ImageUrl = "/assets/22.jfif",
-                            Name = "Jarablus",
-                            NameArabic = "جرابلس",
-                            RegionId = "aleppo"
-                        },
-                        new
-                        {
-                            Id = "aleppo-ain-al-arab",
-                            Description = "Ain al-Arab is a northern city near the Turkish frontier, often called Kobani.",
-                            ImageUrl = "/assets/33.jfif",
-                            Name = "Ain al-Arab",
-                            NameArabic = "عين العرب",
-                            RegionId = "aleppo"
-                        },
-                        new
-                        {
-                            Id = "aleppo-as-safira",
-                            Description = "As-Safira is a city southeast of Aleppo with industrial importance.",
-                            ImageUrl = "/assets/111.jfif",
-                            Name = "As-Safira",
-                            NameArabic = "السفيرة",
-                            RegionId = "aleppo"
-                        },
-                        new
-                        {
-                            Id = "homs-palmyra",
-                            Description = "Palmyra is a famous oasis and archaeological city in the Syrian desert.",
-                            ImageUrl = "/assets/111.jfif",
-                            Name = "Palmyra",
-                            NameArabic = "تدمر",
-                            RegionId = "homs"
-                        },
-                        new
-                        {
-                            Id = "homs-al-qusayr",
-                            Description = "Al-Qusayr is a city southwest of Homs near the Lebanese border.",
-                            ImageUrl = "/assets/22.jfif",
-                            Name = "Al-Qusayr",
-                            NameArabic = "القصير",
-                            RegionId = "homs"
-                        },
-                        new
-                        {
-                            Id = "homs-tall-kalakh",
-                            Description = "Tall Kalakh is a city west of Homs near the Lebanese frontier.",
-                            ImageUrl = "/assets/33.jfif",
-                            Name = "Tall Kalakh",
-                            NameArabic = "تل كلخ",
-                            RegionId = "homs"
-                        },
-                        new
-                        {
-                            Id = "homs-ar-rastan",
-                            Description = "Ar-Rastan is a city north of Homs on the Euphrates tributary area.",
-                            ImageUrl = "/assets/111.jfif",
-                            Name = "Ar-Rastan",
-                            NameArabic = "الرستن",
-                            RegionId = "homs"
-                        },
-                        new
-                        {
-                            Id = "homs-talkalakh",
-                            Description = "Talkalakh is a well-known settlement in the rural Homs area.",
-                            ImageUrl = "/assets/22.jfif",
-                            Name = "Talkalakh",
-                            NameArabic = "تلكلخ",
-                            RegionId = "homs"
-                        },
-                        new
-                        {
-                            Id = "homs-al-hawlah",
-                            Description = "Al-Hawlah is a known local settlement in the Homs countryside.",
-                            ImageUrl = "/assets/33.jfif",
-                            Name = "Al-Hawlah",
-                            NameArabic = "الحولة",
-                            RegionId = "homs"
+                            Id = "latakia-ras-shamra",
+                            Description = "Historic area hosting the ancient kingdom of Ugarit.",
+                            ImageUrl = "/assets/latakia.jpg",
+                            Name = "Ras Shamra",
+                            NameArabic = "رأس شمرا",
+                            RegionId = "latakia"
                         },
                         new
                         {
                             Id = "latakia-jableh",
-                            Description = "Jableh is a coastal city south of Latakia with a rich maritime history.",
-                            ImageUrl = "/assets/111.jfif",
+                            Description = "A coastal city south of Latakia with a rich maritime and Roman history.",
+                            ImageUrl = "/assets/jableh.jpg",
                             Name = "Jableh",
                             NameArabic = "جبلة",
                             RegionId = "latakia"
@@ -371,35 +191,62 @@ namespace Explorer.Infrastructure.Migrations
                         new
                         {
                             Id = "latakia-al-haffa",
-                            Description = "Al-Haffa is a mountain city east of Latakia near Saladin's castle.",
-                            ImageUrl = "/assets/22.jfif",
+                            Description = "A mountain town east of Latakia near Saladin's castle.",
+                            ImageUrl = "/assets/haffa.jpg",
                             Name = "Al-Haffa",
                             NameArabic = "الحفة",
                             RegionId = "latakia"
                         },
                         new
                         {
-                            Id = "latakia-al-qardaha",
-                            Description = "Al-Qardaha is a mountainous region city in the Latakia countryside.",
-                            ImageUrl = "/assets/33.jfif",
-                            Name = "Al-Qardaha",
-                            NameArabic = "القرداحة",
-                            RegionId = "latakia"
-                        },
-                        new
-                        {
                             Id = "latakia-salnfa",
-                            Description = "Salnfa is a scenic mountain town known for its climate and nature.",
-                            ImageUrl = "/assets/111.jfif",
+                            Description = "A scenic mountain town known for its cool climate and nature.",
+                            ImageUrl = "/assets/salnfa.jpg",
                             Name = "Salnfa",
                             NameArabic = "صلنفة",
                             RegionId = "latakia"
                         },
                         new
                         {
+                            Id = "latakia-kessab",
+                            Description = "A highland town famous for its pine forests and mountain views.",
+                            ImageUrl = "/assets/kessab.jpg",
+                            Name = "Kessab",
+                            NameArabic = "كسب",
+                            RegionId = "latakia"
+                        },
+                        new
+                        {
+                            Id = "latakia-mashqita",
+                            Description = "Famous for its seven lakes and beautiful forest scenery.",
+                            ImageUrl = "/assets/mashqita.jpg",
+                            Name = "Mashqita",
+                            NameArabic = "مشقيتا",
+                            RegionId = "latakia"
+                        },
+                        new
+                        {
+                            Id = "latakia-ras-al-basit",
+                            Description = "A coastal area with black sand beaches and scenic views.",
+                            ImageUrl = "/assets/basit.jpg",
+                            Name = "Ras al-Basit",
+                            NameArabic = "رأس البسيط",
+                            RegionId = "latakia"
+                        },
+                        new
+                        {
+                            Id = "tartus-arwad",
+                            Description = "The only inhabited island on the Syrian coast.",
+                            ImageUrl = "/assets/arwad.jpg",
+                            Name = "Arwad Island",
+                            NameArabic = "جزيرة أرواد",
+                            RegionId = "tartus"
+                        },
+                        new
+                        {
                             Id = "tartus-baniyas",
-                            Description = "Baniyas is a coastal city north of Tartus with important industrial facilities.",
-                            ImageUrl = "/assets/111.jfif",
+                            Description = "A coastal city north of Tartus overlooked by Marqab Castle.",
+                            ImageUrl = "/assets/baniyas.jpg",
                             Name = "Baniyas",
                             NameArabic = "بانياس",
                             RegionId = "tartus"
@@ -407,224 +254,170 @@ namespace Explorer.Infrastructure.Migrations
                         new
                         {
                             Id = "tartus-safita",
-                            Description = "Safita is a mountainous city noted for its fortress and heritage.",
-                            ImageUrl = "/assets/22.jfif",
+                            Description = "A mountainous city noted for its White Tower fortress.",
+                            ImageUrl = "/assets/safita.jpg",
                             Name = "Safita",
                             NameArabic = "صافيتا",
                             RegionId = "tartus"
                         },
                         new
                         {
+                            Id = "tartus-mishta-al-halo",
+                            Description = "A popular mountain resort town in the Tartus countryside.",
+                            ImageUrl = "/assets/mishta.jpg",
+                            Name = "Mishta al-Halo",
+                            NameArabic = "مشتى الحلو",
+                            RegionId = "tartus"
+                        },
+                        new
+                        {
                             Id = "tartus-dreikish",
-                            Description = "Dreikish is a mountain town famous for its springs and landscape.",
-                            ImageUrl = "/assets/33.jfif",
+                            Description = "Famous for its mineral water springs and lush nature.",
+                            ImageUrl = "/assets/dreikish.jpg",
                             Name = "Dreikish",
                             NameArabic = "الدريكيش",
                             RegionId = "tartus"
                         },
                         new
                         {
-                            Id = "tartus-sheikh-badr",
-                            Description = "A mountain town in the western countryside of Tartus.",
-                            ImageUrl = "/assets/111.jfif",
-                            Name = "Sheikh Badr",
-                            NameArabic = "الشيخ بدر",
-                            RegionId = "tartus"
-                        },
-                        new
-                        {
                             Id = "tartus-al-qadmus",
-                            Description = "Al-Qadmus is a historic mountainous town in the Tartus countryside.",
-                            ImageUrl = "/assets/22.jfif",
+                            Description = "A historic mountainous town in the Tartus countryside.",
+                            ImageUrl = "/assets/qadmus.jpg",
                             Name = "Al-Qadmus",
                             NameArabic = "القدموس",
                             RegionId = "tartus"
                         },
                         new
                         {
-                            Id = "hama-salamiyah",
-                            Description = "Salamiyah is an eastern city in Hama province with a long historical legacy.",
-                            ImageUrl = "/assets/111.jfif",
-                            Name = "Salamiyah",
-                            NameArabic = "السلمية",
-                            RegionId = "hama"
-                        },
-                        new
-                        {
-                            Id = "hama-misyaf",
-                            Description = "Masyaf is a mountain city renowned for its castle and heritage.",
-                            ImageUrl = "/assets/22.jfif",
-                            Name = "Masyaf",
-                            NameArabic = "مصياف",
-                            RegionId = "hama"
-                        },
-                        new
-                        {
-                            Id = "hama-maharda",
-                            Description = "Maharda is a city north of Hama on the Euphrates riverbank.",
-                            ImageUrl = "/assets/33.jfif",
-                            Name = "Maharda",
-                            NameArabic = "محردة",
-                            RegionId = "hama"
-                        },
-                        new
-                        {
-                            Id = "hama-suran",
-                            Description = "Suran is a northern city in Hama province.",
-                            ImageUrl = "/assets/111.jfif",
-                            Name = "Suran",
-                            NameArabic = "صوران",
-                            RegionId = "hama"
-                        },
-                        new
-                        {
-                            Id = "hama-tybat-al-imam",
-                            Description = "A notable northern city in the Hama region.",
-                            ImageUrl = "/assets/22.jfif",
-                            Name = "Taybat al-Imam",
-                            NameArabic = "طيبة الإمام",
-                            RegionId = "hama"
-                        },
-                        new
-                        {
-                            Id = "idlib-jisr-al-shughur",
-                            Description = "Jisr al-Shughur is a city west of Idlib near the Euphrates and Turkish border.",
-                            ImageUrl = "/assets/111.jfif",
-                            Name = "Jisr al-Shughur",
-                            NameArabic = "جسر الشغور",
-                            RegionId = "idlib"
-                        },
-                        new
-                        {
-                            Id = "idlib-ar-reeha",
-                            Description = "Ar-Raiha is a southern city of Idlib known for its agriculture and geography.",
-                            ImageUrl = "/assets/22.jfif",
-                            Name = "Ar-Raiha",
-                            NameArabic = "أريحا",
-                            RegionId = "idlib"
-                        },
-                        new
-                        {
-                            Id = "idlib-maarat-al-numan",
-                            Description = "Maarat al-Numan is a historic city in southern Idlib with a strong cultural reputation.",
-                            ImageUrl = "/assets/33.jfif",
-                            Name = "Maarat al-Numan",
-                            NameArabic = "معرة النعمان",
-                            RegionId = "idlib"
-                        },
-                        new
-                        {
                             Id = "idlib-saraqib",
-                            Description = "Saraqib is an eastern city of Idlib with strategic importance.",
-                            ImageUrl = "/assets/111.jfif",
+                            Description = "A strategic town near the ancient kingdom of Ebla.",
+                            ImageUrl = "/assets/saraqib.jpg",
                             Name = "Saraqib",
                             NameArabic = "سراقب",
                             RegionId = "idlib"
                         },
                         new
                         {
-                            Id = "idlib-dana",
-                            Description = "Dana is an important town in the north of the province.",
-                            ImageUrl = "/assets/22.jfif",
-                            Name = "Dana",
-                            NameArabic = "الدانا",
+                            Id = "idlib-jabal-al-zawiya",
+                            Description = "A mountain region hosting the ancient Dead Cities like Al-Bara.",
+                            ImageUrl = "/assets/zawiya.jpg",
+                            Name = "Jabal al-Zawiya",
+                            NameArabic = "جبل الزاوية",
                             RegionId = "idlib"
                         },
                         new
                         {
-                            Id = "idlib-sarmada",
-                            Description = "Sarmada is a notable town in northern Idlib.",
-                            ImageUrl = "/assets/33.jfif",
-                            Name = "Sarmada",
-                            NameArabic = "سرمدا",
+                            Id = "idlib-harem",
+                            Description = "Known for its historical castle and fresh water springs.",
+                            ImageUrl = "/assets/harem.jpg",
+                            Name = "Harem",
+                            NameArabic = "حارم",
                             RegionId = "idlib"
                         },
                         new
                         {
-                            Id = "raqqa-al-Tabqa",
-                            Description = "Al-Tabqa is an important Euphrates city near the Tabaqa dam.",
-                            ImageUrl = "/assets/111.jfif",
+                            Id = "idlib-ariha",
+                            Description = "A scenic town at the foot of Mount Arba'in, famous for cherry orchards.",
+                            ImageUrl = "/assets/ariha.jpg",
+                            Name = "Ariha",
+                            NameArabic = "أريحا",
+                            RegionId = "idlib"
+                        },
+                        new
+                        {
+                            Id = "hama-al-ghab",
+                            Description = "Area hosting the ancient ruins of Apamea.",
+                            ImageUrl = "/assets/apamea.jpg",
+                            Name = "Al-Ghab / Qalaat al-Madiq",
+                            NameArabic = "الغاب / قلعة المضيق",
+                            RegionId = "hama"
+                        },
+                        new
+                        {
+                            Id = "hama-masyaf",
+                            Description = "A mountain city renowned for its Ismailite fortress.",
+                            ImageUrl = "/assets/masyaf.jpg",
+                            Name = "Masyaf",
+                            NameArabic = "مصياف",
+                            RegionId = "hama"
+                        },
+                        new
+                        {
+                            Id = "hama-al-hamraa",
+                            Description = "Located in the eastern desert, hosting Qasr Ibn Wardan.",
+                            ImageUrl = "/assets/hamraa.jpg",
+                            Name = "Al-Hamraa",
+                            NameArabic = "الحمراء",
+                            RegionId = "hama"
+                        },
+                        new
+                        {
+                            Id = "hama-wadi-al-uyoun",
+                            Description = "A mountain resort town famous for its numerous freshwater springs.",
+                            ImageUrl = "/assets/wadi_uyoun.jpg",
+                            Name = "Wadi al-Uyoun",
+                            NameArabic = "وادي العيون",
+                            RegionId = "hama"
+                        },
+                        new
+                        {
+                            Id = "hama-taybat-al-imam",
+                            Description = "Home to the largest intact Byzantine floor mosaic in the world.",
+                            ImageUrl = "/assets/tayba.jpg",
+                            Name = "Taybat al-Imam",
+                            NameArabic = "طيبة الإمام",
+                            RegionId = "hama"
+                        },
+                        new
+                        {
+                            Id = "aleppo-darat-izza",
+                            Description = "Hosts the monumental St. Simeon Monastery.",
+                            ImageUrl = "/assets/simeon.jpg",
+                            Name = "Darat Izza / Mt. Simeon",
+                            NameArabic = "دارة عزة / جبل سمعان",
+                            RegionId = "aleppo"
+                        },
+                        new
+                        {
+                            Id = "aleppo-afrin",
+                            Description = "Famous for olive groves and Lake Midanki.",
+                            ImageUrl = "/assets/afrin.jpg",
+                            Name = "Afrin",
+                            NameArabic = "عفرين",
+                            RegionId = "aleppo"
+                        },
+                        new
+                        {
+                            Id = "aleppo-azaz",
+                            Description = "A northern district featuring scenic summer resorts.",
+                            ImageUrl = "/assets/azaz.jpg",
+                            Name = "Azaz / Kafr Janneh",
+                            NameArabic = "أعزاز / كفرجنة",
+                            RegionId = "aleppo"
+                        },
+                        new
+                        {
+                            Id = "raqqa-al-tabqa",
+                            Description = "Home to the Euphrates Dam and Qal'at Ja'bar island castle.",
+                            ImageUrl = "/assets/tabqa.jpg",
                             Name = "Al-Tabqa",
                             NameArabic = "الطبقة",
                             RegionId = "ar-raqqah"
                         },
                         new
                         {
-                            Id = "raqqa-tall-abyad",
-                            Description = "Tall Abyad is a northern city of Raqqa province on the Turkish border.",
-                            ImageUrl = "/assets/22.jfif",
-                            Name = "Tall Abyad",
-                            NameArabic = "تل أبيض",
+                            Id = "raqqa-rasafa",
+                            Description = "Ancient desert city also known as Sergiopolis.",
+                            ImageUrl = "/assets/rasafa.jpg",
+                            Name = "Resafa",
+                            NameArabic = "الرصافة",
                             RegionId = "ar-raqqah"
-                        },
-                        new
-                        {
-                            Id = "raqqa-ain-issa",
-                            Description = "Ain Issa is a town north of Raqqa with local administrative significance.",
-                            ImageUrl = "/assets/33.jfif",
-                            Name = "Ain Issa",
-                            NameArabic = "عين عيسى",
-                            RegionId = "ar-raqqah"
-                        },
-                        new
-                        {
-                            Id = "raqqa-al-sabkhah",
-                            Description = "Al-Sabkhah is a town east of Raqqa on the Euphrates.",
-                            ImageUrl = "/assets/111.jfif",
-                            Name = "Al-Sabkhah",
-                            NameArabic = "السبخة",
-                            RegionId = "ar-raqqah"
-                        },
-                        new
-                        {
-                            Id = "deir-ez-zor-al-mayadin",
-                            Description = "Al-Mayadin is a large city on the southern bank of the Euphrates.",
-                            ImageUrl = "/assets/111.jfif",
-                            Name = "Al-Mayadin",
-                            NameArabic = "الميادين",
-                            RegionId = "deir-ez-zor"
-                        },
-                        new
-                        {
-                            Id = "deir-ez-zor-al-bukamal",
-                            Description = "Al-Bukamal is an eastern city on the Euphrates near the Iraqi border.",
-                            ImageUrl = "/assets/22.jfif",
-                            Name = "Al-Bukamal",
-                            NameArabic = "البوكمال",
-                            RegionId = "deir-ez-zor"
-                        },
-                        new
-                        {
-                            Id = "deir-ez-zor-muhasan",
-                            Description = "Muhasan is a town on the Euphrates east of Deir ez-Zor.",
-                            ImageUrl = "/assets/33.jfif",
-                            Name = "Muhasan",
-                            NameArabic = "موحسن",
-                            RegionId = "deir-ez-zor"
-                        },
-                        new
-                        {
-                            Id = "deir-ez-zor-al-asharah",
-                            Description = "Al-Asharah lies on the Euphrates between Mayadin and Al-Bukamal.",
-                            ImageUrl = "/assets/111.jfif",
-                            Name = "Al-Asharah",
-                            NameArabic = "العشارة",
-                            RegionId = "deir-ez-zor"
-                        },
-                        new
-                        {
-                            Id = "hasakah-al-qamishli",
-                            Description = "Qamishli is one of the largest and most important cities in northeastern Syria.",
-                            ImageUrl = "/assets/111.jfif",
-                            Name = "Qamishli",
-                            NameArabic = "القامشلي",
-                            RegionId = "al-hasakah"
                         },
                         new
                         {
                             Id = "hasakah-ras-al-ain",
-                            Description = "Ras al-Ain is a border city on the Syrian-Turkish frontier.",
-                            ImageUrl = "/assets/22.jfif",
+                            Description = "Border town famous for ancient Tell Halaf and natural springs.",
+                            ImageUrl = "/assets/ras_ain.jpg",
                             Name = "Ras al-Ain",
                             NameArabic = "رأس العين",
                             RegionId = "al-hasakah"
@@ -632,107 +425,107 @@ namespace Explorer.Infrastructure.Migrations
                         new
                         {
                             Id = "hasakah-amuda",
-                            Description = "Amuda is a city northwest of Qamishli.",
-                            ImageUrl = "/assets/33.jfif",
+                            Description = "Host to ancient Hurrian sites like Tell Mozan.",
+                            ImageUrl = "/assets/amuda.jpg",
                             Name = "Amuda",
                             NameArabic = "عامودا",
                             RegionId = "al-hasakah"
                         },
                         new
                         {
-                            Id = "hasakah-al-darbasiyah",
-                            Description = "Al-Darbasiyah is a border town north of Hasakah.",
-                            ImageUrl = "/assets/111.jfif",
-                            Name = "Al-Darbasiyah",
-                            NameArabic = "الدرباسية",
-                            RegionId = "al-hasakah"
-                        },
-                        new
-                        {
                             Id = "hasakah-al-malikiyah",
-                            Description = "Al-Malikiyah lies in the far northeast near the Iraqi and Turkish borders.",
-                            ImageUrl = "/assets/22.jfif",
+                            Description = "Located in the far northeast near the Ain Diwar Roman bridge.",
+                            ImageUrl = "/assets/malikiyah.jpg",
                             Name = "Al-Malikiyah",
                             NameArabic = "المالكية",
                             RegionId = "al-hasakah"
                         },
                         new
                         {
-                            Id = "hasakah-al-shaddadi",
-                            Description = "Al-Shaddadi is a city south of Hasakah toward the steppe.",
-                            ImageUrl = "/assets/33.jfif",
-                            Name = "Al-Shaddadi",
-                            NameArabic = "الشدادي",
-                            RegionId = "al-hasakah"
+                            Id = "deir-ez-zor-al-bukamal",
+                            Description = "Euphrates border district hosting Mari and Dura-Europos.",
+                            ImageUrl = "/assets/bukamal.jpg",
+                            Name = "Al-Bukamal",
+                            NameArabic = "البوكمال",
+                            RegionId = "deir-ez-zor"
                         },
                         new
                         {
-                            Id = "daraa-busra-al-sham",
-                            Description = "Busra al-Sham is a historic city with important Roman and Byzantine heritage.",
-                            ImageUrl = "/assets/111.jfif",
-                            Name = "Busra al-Sham",
-                            NameArabic = "بصرى الشام",
-                            RegionId = "daraa"
+                            Id = "deir-ez-zor-al-mayadin",
+                            Description = "Host to the historical Rahba Castle.",
+                            ImageUrl = "/assets/mayadin.jpg",
+                            Name = "Al-Mayadin",
+                            NameArabic = "الميادين",
+                            RegionId = "deir-ez-zor"
                         },
                         new
                         {
-                            Id = "daraa-alsnmin",
-                            Description = "Al-Sanamin is a northern city in Daraa province.",
-                            ImageUrl = "/assets/22.jfif",
-                            Name = "Al-Sanamin",
-                            NameArabic = "الصنمين",
-                            RegionId = "daraa"
+                            Id = "homs-talkalakh",
+                            Description = "Home to Krak des Chevaliers and Wadi al-Nasara.",
+                            ImageUrl = "/assets/talkalakh.jpg",
+                            Name = "Talkalakh / Krak",
+                            NameArabic = "تلكلخ / الحصن",
+                            RegionId = "homs"
                         },
                         new
                         {
-                            Id = "daraa-nawa",
-                            Description = "Nawa is a major city in the western part of Daraa province.",
-                            ImageUrl = "/assets/33.jfif",
-                            Name = "Nawa",
-                            NameArabic = "نوى",
-                            RegionId = "daraa"
+                            Id = "homs-palmyra",
+                            Description = "The famous ancient oasis and archaeological jewel in the desert.",
+                            ImageUrl = "/assets/palmyra.jpg",
+                            Name = "Palmyra",
+                            NameArabic = "تدمر",
+                            RegionId = "homs"
                         },
                         new
                         {
-                            Id = "daraa-jassem",
-                            Description = "Jassem is a city in the northwest of the province.",
-                            ImageUrl = "/assets/111.jfif",
-                            Name = "Jassem",
-                            NameArabic = "جاسم",
-                            RegionId = "daraa"
+                            Id = "rif-dimashq-maalula",
+                            Description = "Historic mountain village where Western Aramaic is still spoken.",
+                            ImageUrl = "/assets/maalula.jpg",
+                            Name = "Maalula",
+                            NameArabic = "معلولة",
+                            RegionId = "rif-dimashq"
                         },
                         new
                         {
-                            Id = "daraa-tafas",
-                            Description = "Tafas is a western city in Daraa province.",
-                            ImageUrl = "/assets/22.jfif",
-                            Name = "Tafas",
-                            NameArabic = "طفس",
-                            RegionId = "daraa"
+                            Id = "rif-dimashq-saidnaya",
+                            Description = "A major Christian pilgrimage site in the Qalamoun mountains.",
+                            ImageUrl = "/assets/saidnaya.jpg",
+                            Name = "Saidnaya",
+                            NameArabic = "صيدنايا",
+                            RegionId = "rif-dimashq"
                         },
                         new
                         {
-                            Id = "daraa-al-harak",
-                            Description = "Al-Harak lies east of Daraa and is a notable settlement in the region.",
-                            ImageUrl = "/assets/33.jfif",
-                            Name = "Al-Harak",
-                            NameArabic = "الحراك",
-                            RegionId = "daraa"
+                            Id = "rif-dimashq-sayyida-zeinab",
+                            Description = "A major religious shrine town south of Damascus.",
+                            ImageUrl = "/assets/zeinab.jpg",
+                            Name = "Sayyida Zeinab",
+                            NameArabic = "السيدة زينب",
+                            RegionId = "rif-dimashq"
                         },
                         new
                         {
-                            Id = "daraa-inkhel",
-                            Description = "Inkhil is a northern city in Daraa province.",
-                            ImageUrl = "/assets/111.jfif",
-                            Name = "Inkhil",
-                            NameArabic = "إنخل",
-                            RegionId = "daraa"
+                            Id = "rif-dimashq-bloudan",
+                            Description = "Premier mountain resort towns known for fresh air and snow.",
+                            ImageUrl = "/assets/bloudan.jpg",
+                            Name = "Bloudan & Zabadani",
+                            NameArabic = "بلودان والزبداني",
+                            RegionId = "rif-dimashq"
+                        },
+                        new
+                        {
+                            Id = "rif-dimashq-wadi-barada",
+                            Description = "Valley surrounding the Barada river and Ain al-Fijah spring.",
+                            ImageUrl = "/assets/barada.jpg",
+                            Name = "Wadi Barada",
+                            NameArabic = "وادي بردى",
+                            RegionId = "rif-dimashq"
                         },
                         new
                         {
                             Id = "as-suwayda-shahba",
-                            Description = "Shahba is a historic city north of As-Suwayda with Roman heritage.",
-                            ImageUrl = "/assets/111.jfif",
+                            Description = "Ancient Philippopolis, rich with Roman mosaics and theater.",
+                            ImageUrl = "/assets/shahba.jpg",
                             Name = "Shahba",
                             NameArabic = "شهبا",
                             RegionId = "as-suwayda"
@@ -740,55 +533,82 @@ namespace Explorer.Infrastructure.Migrations
                         new
                         {
                             Id = "as-suwayda-salkhad",
-                            Description = "Salkhad is a southern city known for its castle and local heritage.",
-                            ImageUrl = "/assets/22.jfif",
+                            Description = "Southern town known for its Ayyubid basalt castle.",
+                            ImageUrl = "/assets/salkhad.jpg",
                             Name = "Salkhad",
                             NameArabic = "صلخد",
                             RegionId = "as-suwayda"
                         },
                         new
                         {
-                            Id = "as-suwayda-al-qurya",
-                            Description = "Al-Qurya is a southwestern town of significant local historical value.",
-                            ImageUrl = "/assets/33.jfif",
-                            Name = "Al-Qurya",
-                            NameArabic = "القريا",
+                            Id = "as-suwayda-qanawat",
+                            Description = "Decapolis city with Roman temples and ruins amidst oak forests.",
+                            ImageUrl = "/assets/qanawat.jpg",
+                            Name = "Qanawat",
+                            NameArabic = "قنوات",
                             RegionId = "as-suwayda"
                         },
                         new
                         {
-                            Id = "as-suwayda-arman",
-                            Description = "Arman is a known town in the As-Suwayda countryside.",
-                            ImageUrl = "/assets/111.jfif",
-                            Name = "Arman",
-                            NameArabic = "عرمان",
+                            Id = "as-suwayda-al-qurya",
+                            Description = "Hometown of Sultan Pasha al-Atrash with a national monument.",
+                            ImageUrl = "/assets/qurya.jpg",
+                            Name = "Al-Qurya",
+                            NameArabic = "القريّا",
                             RegionId = "as-suwayda"
+                        },
+                        new
+                        {
+                            Id = "daraa-busra-al-sham",
+                            Description = "UNESCO site famous for its black basalt Roman theater.",
+                            ImageUrl = "/assets/busra.jpg",
+                            Name = "Busra al-Sham",
+                            NameArabic = "بصرى الشام",
+                            RegionId = "daraa"
+                        },
+                        new
+                        {
+                            Id = "daraa-izra",
+                            Description = "Home to St. George Church, one of the oldest active churches.",
+                            ImageUrl = "/assets/izra.jpg",
+                            Name = "Izra",
+                            NameArabic = "إزرع",
+                            RegionId = "daraa"
+                        },
+                        new
+                        {
+                            Id = "daraa-tell-shehab",
+                            Description = "Famous for its natural waterfalls and ancient watermills.",
+                            ImageUrl = "/assets/shehab.jpg",
+                            Name = "Tell Shehab",
+                            NameArabic = "تل شهاب",
+                            RegionId = "daraa"
+                        },
+                        new
+                        {
+                            Id = "daraa-muzeirib",
+                            Description = "Known for its freshwater lake and scenic surroundings.",
+                            ImageUrl = "/assets/muzeirib.jpg",
+                            Name = "Muzeirib",
+                            NameArabic = "المزيريب",
+                            RegionId = "daraa"
+                        },
+                        new
+                        {
+                            Id = "quneitra-banyas",
+                            Description = "Features Nimrod Fortress and the Banyas waterfalls.",
+                            ImageUrl = "/assets/banyas_golan.jpg",
+                            Name = "Banias Golan",
+                            NameArabic = "بانياس الجولان",
+                            RegionId = "quneitra"
                         },
                         new
                         {
                             Id = "quneitra-khan-arnabah",
-                            Description = "Khan Arnabah is an important population center in the Syrian-controlled part of Quneitra.",
-                            ImageUrl = "/assets/111.jfif",
-                            Name = "Khan Arnabah",
-                            NameArabic = "خان أرنبة",
-                            RegionId = "quneitra"
-                        },
-                        new
-                        {
-                            Id = "quneitra-jabata-al-khashab",
-                            Description = "Jabata al-Khashab is a town in the northern Quneitra countryside.",
-                            ImageUrl = "/assets/22.jfif",
-                            Name = "Jabata al-Khashab",
-                            NameArabic = "جباتا الخشب",
-                            RegionId = "quneitra"
-                        },
-                        new
-                        {
-                            Id = "quneitra-al-hadhr",
-                            Description = "Al-Hadhr is a village located north of Quneitra near the mountain slopes.",
-                            ImageUrl = "/assets/33.jfif",
-                            Name = "Al-Hadhr",
-                            NameArabic = "الحضر",
+                            Description = "Key administrative town with freshwater springs.",
+                            ImageUrl = "/assets/khan_arnabah.jpg",
+                            Name = "Khan Arnabah / Al-Fawwar",
+                            NameArabic = "خان أرنبة / الفوار",
                             RegionId = "quneitra"
                         });
                 });
@@ -803,6 +623,7 @@ namespace Explorer.Infrastructure.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("CityId")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("Description")
@@ -812,6 +633,12 @@ namespace Explorer.Infrastructure.Migrations
                     b.Property<string>("ImageUrl")
                         .HasColumnType("text");
 
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("double precision");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
@@ -820,157 +647,824 @@ namespace Explorer.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("RegionId")
-                        .IsRequired()
-                        .HasColumnType("text");
-
                     b.HasKey("Id");
 
-                    b.HasIndex("CityId");
+                    b.HasIndex("Category");
 
-                    b.HasIndex("RegionId");
+                    b.HasIndex("CityId");
 
                     b.ToTable("Places");
 
                     b.HasData(
                         new
                         {
-                            Id = "damascus-umayyad-mosque",
-                            Category = "historical",
-                            CityId = "damascus-city",
-                            Description = "One of the largest and oldest mosques in the Islamic world.",
-                            Name = "Umayyad Mosque",
-                            NameArabic = "الجامع الأموي",
-                            RegionId = "damascus"
-                        },
-                        new
-                        {
-                            Id = "damascus-citadel",
-                            Category = "historical",
-                            CityId = "damascus-city",
-                            Description = "A large medieval fortified palace and landmark.",
-                            Name = "Damascus Citadel",
-                            NameArabic = "قلعة دمشق",
-                            RegionId = "damascus"
-                        },
-                        new
-                        {
-                            Id = "damascus-azm-palace",
-                            Category = "cultural",
-                            CityId = "damascus-city",
-                            Description = "An 18th-century Ottoman palace with exquisite architecture.",
-                            Name = "Azm Palace",
-                            NameArabic = "قصر العظم",
-                            RegionId = "damascus"
-                        },
-                        new
-                        {
-                            Id = "aleppo-citadel",
-                            Category = "historical",
-                            CityId = "aleppo-city",
-                            Description = "One of the oldest and largest castles in the world.",
-                            Name = "Citadel of Aleppo",
-                            NameArabic = "قلعة حلب",
-                            RegionId = "aleppo"
-                        },
-                        new
-                        {
-                            Id = "aleppo-covered-souks",
-                            Category = "cultural",
-                            CityId = "aleppo-city",
-                            Description = "The largest covered historic market in the region.",
-                            Name = "Ancient Covered Souks",
-                            NameArabic = "أسواق حلب القديمة",
-                            RegionId = "aleppo"
-                        },
-                        new
-                        {
-                            Id = "homs-krak-des-chevaliers",
-                            Category = "historical",
-                            CityId = "homs-city",
-                            Description = "Perhaps the finest example of a Crusader castle.",
-                            Name = "Krak des Chevaliers",
-                            NameArabic = "قلعة الحصن",
-                            RegionId = "homs"
-                        },
-                        new
-                        {
                             Id = "latakia-ugarit",
                             Category = "archaeological",
-                            CityId = "latakia-city",
-                            Description = "Ancient Bronze Age port city with major discoveries.",
-                            Name = "Ugarit Archaeological Site",
-                            NameArabic = "أوغاريت",
-                            RegionId = "latakia"
+                            CityId = "latakia-ras-shamra",
+                            Description = "Cradle of the first alphabet in history and site of the Royal Palace.",
+                            Name = "Ugarit (Tell Ras Shamra)",
+                            NameArabic = "تل رأس شمرا (أوغاريت)"
                         },
                         new
                         {
                             Id = "latakia-saladin-castle",
                             Category = "historical",
-                            CityId = "latakia-city",
-                            Description = "A spectacular fortress perched on a mountain ridge.",
-                            Name = "Saladin Castle",
-                            NameArabic = "قلعة صلاح الدين",
-                            RegionId = "latakia"
+                            CityId = "latakia-al-haffa",
+                            Description = "UNESCO-listed mountain fortress surrounded by deep ravines.",
+                            Name = "Citadel of Saladin",
+                            NameArabic = "قلعة صلاح الدين الأيوبي"
                         },
                         new
                         {
-                            Id = "daraa-bosra-theater",
+                            Id = "latakia-jableh-amphitheater",
+                            Category = "historical",
+                            CityId = "latakia-jableh",
+                            Description = "One of the best-preserved Roman amphitheaters on the Syrian coast.",
+                            Name = "Roman Theater of Jableh",
+                            NameArabic = "المسرح الروماني بجبلة"
+                        },
+                        new
+                        {
+                            Id = "latakia-salnfa-resort",
+                            Category = "nature",
+                            CityId = "latakia-salnfa",
+                            Description = "Famous mountain resort with cool weather and views over Mt. Nabi Yunis.",
+                            Name = "Salnfa Resort",
+                            NameArabic = "صلنفة"
+                        },
+                        new
+                        {
+                            Id = "latakia-kessab-town",
+                            Category = "nature",
+                            CityId = "latakia-kessab",
+                            Description = "Border town combining pine forest slopes with Mediterranean views.",
+                            Name = "Kessab Town",
+                            NameArabic = "كسب"
+                        },
+                        new
+                        {
+                            Id = "latakia-mashqita-lakes",
+                            Category = "nature",
+                            CityId = "latakia-mashqita",
+                            Description = "Stunning lakes and pine islets surrounding the October 16th Dam.",
+                            Name = "Mashqita Seven Lakes",
+                            NameArabic = "مشقيتا والبحيرات السبع"
+                        },
+                        new
+                        {
+                            Id = "latakia-wadi-qandil",
+                            Category = "nature",
+                            CityId = "latakia-city",
+                            Description = "Open beach with dark sand nestled between mountains and sea.",
+                            Name = "Wadi Qandil Beach",
+                            NameArabic = "وادي قنديل"
+                        },
+                        new
+                        {
+                            Id = "latakia-ras-al-basit",
+                            Category = "nature",
+                            CityId = "latakia-ras-al-basit",
+                            Description = "Scenic coastal bay with calm waters suitable for swimming and diving.",
+                            Name = "Ras al-Basit Cape",
+                            NameArabic = "رأس البسيط"
+                        },
+                        new
+                        {
+                            Id = "tartus-arwad-island",
+                            Category = "historical",
+                            CityId = "tartus-arwad",
+                            Description = "Syria's only inhabited island, famous for ship-building and sea fort.",
+                            Name = "Arwad Island & Citadel",
+                            NameArabic = "جزيرة وقلعة أرواد"
+                        },
+                        new
+                        {
+                            Id = "tartus-marqab-castle",
+                            Category = "historical",
+                            CityId = "tartus-baniyas",
+                            Description = "Massive black basalt Knights Hospitaller castle overlooking the sea.",
+                            Name = "Marqab Castle (Margat)",
+                            NameArabic = "قلعة المرقب"
+                        },
+                        new
+                        {
+                            Id = "tartus-safita-tower",
+                            Category = "historical",
+                            CityId = "tartus-safita",
+                            Description = "Crusader keep housing a church below and military hall above.",
+                            Name = "White Tower of Safita",
+                            NameArabic = "برج صافيتا (البرج الأبيض)"
+                        },
+                        new
+                        {
+                            Id = "tartus-amrit-site",
                             Category = "archaeological",
-                            CityId = "daraa-city",
-                            Description = "The best-preserved Roman theater in Syria.",
-                            Name = "Bosra Roman Theater",
-                            NameArabic = "المسرح الروماني في بصرى",
-                            RegionId = "daraa"
+                            CityId = "tartus-city",
+                            Description = "Ancient Phoenician site featuring a rock-cut water temple and stadium.",
+                            Name = "Amrit Archaeological Site",
+                            NameArabic = "عمريت الأثري"
+                        },
+                        new
+                        {
+                            Id = "tartus-dwayyat-cave",
+                            Category = "nature",
+                            CityId = "tartus-mishta-al-halo",
+                            Description = "Limestone cave known for stalactites, stalagmites, and light shafts.",
+                            Name = "Dwayyat Cave",
+                            NameArabic = "مغارة الضوايات"
+                        },
+                        new
+                        {
+                            Id = "tartus-mishta-al-halo",
+                            Category = "nature",
+                            CityId = "tartus-mishta-al-halo",
+                            Description = "Famous mountain summer resort town with lush greenery and hotels.",
+                            Name = "Mishta al-Halo Resort",
+                            NameArabic = "مشتى الحلو"
+                        },
+                        new
+                        {
+                            Id = "tartus-dreikish-springs",
+                            Category = "nature",
+                            CityId = "tartus-dreikish",
+                            Description = "Capital of mineral water in Syria, surrounded by red-roofed houses.",
+                            Name = "Dreikish Mineral Springs",
+                            NameArabic = "الدريكيش ونبعها"
+                        },
+                        new
+                        {
+                            Id = "idlib-ebla-site",
+                            Category = "archaeological",
+                            CityId = "idlib-saraqib",
+                            Description = "Capital of Ebla kingdom where thousands of cuneiform tablets were found.",
+                            Name = "Ebla (Tell Mardikh)",
+                            NameArabic = "موقع إيبلا (تل مرديخ)"
+                        },
+                        new
+                        {
+                            Id = "idlib-al-bara",
+                            Category = "archaeological",
+                            CityId = "idlib-jabal-al-zawiya",
+                            Description = "Largest Dead City in Idlib with stone houses, presses, and pyramid tombs.",
+                            Name = "Al-Bara Dead City",
+                            NameArabic = "البارة"
+                        },
+                        new
+                        {
+                            Id = "idlib-qalb-lozeh",
+                            Category = "archaeological",
+                            CityId = "idlib-city",
+                            Description = "5th-century Syrian Byzantine church, prototype for Romanesque architecture.",
+                            Name = "Qalb Lozeh Church",
+                            NameArabic = "كنيسة قلب لوزة"
+                        },
+                        new
+                        {
+                            Id = "idlib-harem-castle",
+                            Category = "historical",
+                            CityId = "idlib-harem",
+                            Description = "Historic castle built on a hilltop overlooking orchards and border plains.",
+                            Name = "Harem Castle",
+                            NameArabic = "قلعة حارم"
+                        },
+                        new
+                        {
+                            Id = "idlib-jabal-arbain",
+                            Category = "nature",
+                            CityId = "idlib-ariha",
+                            Description = "Resort town at the foot of Mt. Arba'in, surrounded by cherry groves.",
+                            Name = "Ariha & Mt. Arba'in",
+                            NameArabic = "أريحا وجبل الأربعين"
+                        },
+                        new
+                        {
+                            Id = "idlib-harem-springs",
+                            Category = "nature",
+                            CityId = "idlib-harem",
+                            Description = "Freshwater natural springs surrounded by greenery and dining areas.",
+                            Name = "Harem Springs",
+                            NameArabic = "عيون وحمامات حارم"
                         },
                         new
                         {
                             Id = "hama-norias",
                             Category = "cultural",
                             CityId = "hama-city",
-                            Description = "Giant wooden water wheels and riverfront heritage.",
+                            Description = "World's largest historic wooden water wheels along the Orontes river.",
                             Name = "Norias of Hama",
-                            NameArabic = "نواعير حماة",
-                            RegionId = "hama"
+                            NameArabic = "نواعير حماة"
                         },
                         new
                         {
-                            Id = "rif-dimashq-maalula",
+                            Id = "hama-azm-palace",
                             Category = "cultural",
-                            Description = "An ancient village with remarkable Aramaic heritage.",
-                            Name = "Maalula",
-                            NameArabic = "معلولا",
-                            RegionId = "rif-dimashq"
+                            CityId = "hama-city",
+                            Description = "Ottoman architectural masterpiece with marble halls and fountains.",
+                            Name = "Azm Palace of Hama",
+                            NameArabic = "قصر العظم بحماة"
+                        },
+                        new
+                        {
+                            Id = "hama-apamea",
+                            Category = "archaeological",
+                            CityId = "hama-al-ghab",
+                            Description = "Greco-Roman city featuring a 2km long main street with spiral columns.",
+                            Name = "Apamea Colonnade",
+                            NameArabic = "آثار وأعمدة أفاميا"
+                        },
+                        new
+                        {
+                            Id = "hama-masyaf-castle",
+                            Category = "historical",
+                            CityId = "hama-masyaf",
+                            Description = "Mountain fortress famous as the historic headquarters of the Ismailis.",
+                            Name = "Masyaf Castle",
+                            NameArabic = "قلعة مصياف"
+                        },
+                        new
+                        {
+                            Id = "hama-qasr-ibn-wardan",
+                            Category = "archaeological",
+                            CityId = "hama-al-hamraa",
+                            Description = "6th-century Byzantine complex built of black basalt and red brick.",
+                            Name = "Qasr Ibn Wardan",
+                            NameArabic = "قصر ابن وردان"
+                        },
+                        new
+                        {
+                            Id = "hama-wadi-al-uyoun",
+                            Category = "nature",
+                            CityId = "hama-wadi-al-uyoun",
+                            Description = "Mountain valley town featuring dozens of waterfalls and natural springs.",
+                            Name = "Wadi al-Uyoun",
+                            NameArabic = "وادي العيون"
+                        },
+                        new
+                        {
+                            Id = "hama-taybat-mosaic",
+                            Category = "cultural",
+                            CityId = "hama-taybat-al-imam",
+                            Description = "Largest intact Byzantine floor mosaic in the world from the 5th century.",
+                            Name = "Taybat al-Imam Mosaic",
+                            NameArabic = "لوحة فسيفساء طيبة الإمام"
+                        },
+                        new
+                        {
+                            Id = "aleppo-citadel",
+                            Category = "historical",
+                            CityId = "aleppo-city",
+                            Description = "One of the oldest and largest castles worldwide, sitting atop a huge mound.",
+                            Name = "Citadel of Aleppo",
+                            NameArabic = "قلعة حلب"
+                        },
+                        new
+                        {
+                            Id = "aleppo-covered-souks",
+                            Category = "cultural",
+                            CityId = "aleppo-city",
+                            Description = "World's longest covered historic market network spanning 13 km.",
+                            Name = "Ancient Covered Souks",
+                            NameArabic = "أسواق حلب القديمة"
+                        },
+                        new
+                        {
+                            Id = "aleppo-st-simeon",
+                            Category = "historical",
+                            CityId = "aleppo-darat-izza",
+                            Description = "Byzantine basilica surrounding the pillar of St. Simeon Stylites.",
+                            Name = "Church of St. Simeon Stylites",
+                            NameArabic = "دير القديس سمعان العمودي"
+                        },
+                        new
+                        {
+                            Id = "aleppo-al-jdeideh",
+                            Category = "cultural",
+                            CityId = "aleppo-city",
+                            Description = "Historic Ottoman quarter with courtyard mansions like Beit Ghazaleh.",
+                            Name = "Al-Jdeideh Quarter",
+                            NameArabic = "حي الجديدة والتراثيات"
+                        },
+                        new
+                        {
+                            Id = "aleppo-cyrrhus",
+                            Category = "archaeological",
+                            CityId = "aleppo-city",
+                            Description = "Roman site featuring a well-preserved theater, bridges, and pyramid tomb.",
+                            Name = "Cyrrhus (Nebi Houri)",
+                            NameArabic = "موقع نبي هوري"
+                        },
+                        new
+                        {
+                            Id = "aleppo-midanki-lake",
+                            Category = "nature",
+                            CityId = "aleppo-afrin",
+                            Description = "Freshwater reservoir surrounded by olive groves, popular for recreation.",
+                            Name = "Lake Midanki",
+                            NameArabic = "بحيرة ميدانكي"
+                        },
+                        new
+                        {
+                            Id = "aleppo-kafr-janneh",
+                            Category = "nature",
+                            CityId = "aleppo-azaz",
+                            Description = "Scenic mountain resort area with restaurants near waterfalls and woods.",
+                            Name = "Kafr Janneh Waterfalls",
+                            NameArabic = "شلالات كفرجنة"
+                        },
+                        new
+                        {
+                            Id = "raqqa-walls-baghdad-gate",
+                            Category = "historical",
+                            CityId = "raqqa-city",
+                            Description = "Abbasid-era mud-brick walls and the grand historical Baghdad Gate.",
+                            Name = "Raqqa Walls & Baghdad Gate",
+                            NameArabic = "أسوار الرقة وباب بغداد"
+                        },
+                        new
+                        {
+                            Id = "raqqa-great-mosque",
+                            Category = "historical",
+                            CityId = "raqqa-city",
+                            Description = "8th-century Abbasid mosque featuring a iconic round brick minaret.",
+                            Name = "Great Mosque of Raqqa",
+                            NameArabic = "الجامع العتيق"
+                        },
+                        new
+                        {
+                            Id = "raqqa-qalat-jaabar",
+                            Category = "historical",
+                            CityId = "raqqa-al-tabqa",
+                            Description = "Castle turned island fortress in Lake Assad opposite Tabqa Dam.",
+                            Name = "Qal'at Ja'bar",
+                            NameArabic = "قلعة جعبر"
+                        },
+                        new
+                        {
+                            Id = "raqqa-resafa",
+                            Category = "archaeological",
+                            CityId = "raqqa-rasafa",
+                            Description = "Desert city built of glowing gypsum stone with massive cisterns.",
+                            Name = "Resafa (Sergiopolis)",
+                            NameArabic = "آثار الرصافة"
+                        },
+                        new
+                        {
+                            Id = "raqqa-lake-assad",
+                            Category = "nature",
+                            CityId = "raqqa-al-tabqa",
+                            Description = "Syria's largest reservoir lake, great for boat trips and fishing.",
+                            Name = "Lake Assad & Tabqa Dam",
+                            NameArabic = "بحيرة الأسد وسد الفرات"
+                        },
+                        new
+                        {
+                            Id = "hasakah-tell-halaf",
+                            Category = "archaeological",
+                            CityId = "hasakah-ras-al-ain",
+                            Description = "Ancient site giving its name to Halaf culture, famous for basalt statues.",
+                            Name = "Tell Halaf (Guzana)",
+                            NameArabic = "تل حلف"
+                        },
+                        new
+                        {
+                            Id = "hasakah-tell-brak",
+                            Category = "archaeological",
+                            CityId = "hasakah-city",
+                            Description = "Early Mesopotamian city where thousands of alabaster 'eye idols' were found.",
+                            Name = "Tell Brak (Eye Temple)",
+                            NameArabic = "تل براك (معبد العيون)"
+                        },
+                        new
+                        {
+                            Id = "hasakah-tell-mozan",
+                            Category = "archaeological",
+                            CityId = "hasakah-amuda",
+                            Description = "Capital of the ancient Hurrians with royal palace and stone staircases.",
+                            Name = "Tell Mozan (Urkesh)",
+                            NameArabic = "تل موزان (أوركيش)"
+                        },
+                        new
+                        {
+                            Id = "hasakah-jabal-abd-al-aziz",
+                            Category = "nature",
+                            CityId = "hasakah-city",
+                            Description = "Mountainous nature reserve covered with wild pistachio trees.",
+                            Name = "Jabal Abd al-Aziz Nature Reserve",
+                            NameArabic = "محمية جبل عبد العزيز"
+                        },
+                        new
+                        {
+                            Id = "hasakah-ras-al-ain-springs",
+                            Category = "nature",
+                            CityId = "hasakah-ras-al-ain",
+                            Description = "Cluster of natural hot and sulfur springs, historical source of Khabur River.",
+                            Name = "Ras al-Ain Mineral Springs",
+                            NameArabic = "ينابيع رأس العين"
+                        },
+                        new
+                        {
+                            Id = "hasakah-ain-diwar-bridge",
+                            Category = "historical",
+                            CityId = "hasakah-al-malikiyah",
+                            Description = "Basalt Roman bridge near the Tigris carved with zodiac symbols.",
+                            Name = "Ain Diwar Roman Bridge",
+                            NameArabic = "جسر عين ديوار البازلتي"
                         },
                         new
                         {
                             Id = "deir-ez-zor-dura-europos",
                             Category = "archaeological",
-                            CityId = "deir-ez-zor-city",
-                            Description = "An ancient Hellenistic city with extraordinary ruins.",
+                            CityId = "deir-ez-zor-al-bukamal",
+                            Description = "The 'Pompeii of the East', ancient city with early church and synagogue frescoes.",
                             Name = "Dura-Europos",
-                            NameArabic = "دورا أوروبوس",
-                            RegionId = "deir-ez-zor"
+                            NameArabic = "دورا أوروبوس"
                         },
                         new
                         {
-                            Id = "as-suwayda-shahba",
+                            Id = "deir-ez-zor-mari",
                             Category = "archaeological",
+                            CityId = "deir-ez-zor-al-bukamal",
+                            Description = "Bronze Age superpower famous for Zimri-Lim's palace and tablet archives.",
+                            Name = "Mari (Tell Hariri)",
+                            NameArabic = "مملكة ماري (تل الحريري)"
+                        },
+                        new
+                        {
+                            Id = "deir-ez-zor-rahba-castle",
+                            Category = "historical",
+                            CityId = "deir-ez-zor-al-mayadin",
+                            Description = "Islamic fortress atop a hill overlooking the Euphrates valley.",
+                            Name = "Rahba Castle",
+                            NameArabic = "قلعة الرحبة"
+                        },
+                        new
+                        {
+                            Id = "deir-ez-zor-hanging-bridge",
+                            Category = "cultural",
+                            CityId = "deir-ez-zor-city",
+                            Description = "Iconic pedestrian bridge built in 1927 over the Euphrates River.",
+                            Name = "Suspension Bridge",
+                            NameArabic = "الجسر المعلق"
+                        },
+                        new
+                        {
+                            Id = "deir-ez-zor-hawijat-sakr",
+                            Category = "nature",
+                            CityId = "deir-ez-zor-city",
+                            Description = "Lush island in the middle of the Euphrates with riverfront parks.",
+                            Name = "Hawijat Sakr River Island",
+                            NameArabic = "حويجة صكر والجزر النهرية"
+                        },
+                        new
+                        {
+                            Id = "homs-krak-des-chevaliers",
+                            Category = "historical",
+                            CityId = "homs-talkalakh",
+                            Description = "The world's premier preserved Crusader castle and UNESCO site.",
+                            Name = "Krak des Chevaliers",
+                            NameArabic = "قلعة الحصن"
+                        },
+                        new
+                        {
+                            Id = "homs-khalid-mosque",
+                            Category = "cultural",
+                            CityId = "homs-city",
+                            Description = "Ottoman-style grand mosque built with ablaq black-and-white stone.",
+                            Name = "Khalid ibn al-Walid Mosque",
+                            NameArabic = "جامع خالد بن الوليد"
+                        },
+                        new
+                        {
+                            Id = "homs-um-al-zennar",
+                            Category = "cultural",
+                            CityId = "homs-city",
+                            Description = "1st-century church holding the venerated Holy Belt of the Virgin Mary.",
+                            Name = "Church of Saint Mary of the Holy Belt",
+                            NameArabic = "كنيسة أم زنار"
+                        },
+                        new
+                        {
+                            Id = "homs-palmyra-ruins",
+                            Category = "archaeological",
+                            CityId = "homs-palmyra",
+                            Description = "UNESCO oasis city featuring the Colonnade, Theater, Tombs, and Bel Temple.",
+                            Name = "Ancient Palmyra Ruins",
+                            NameArabic = "مدينة وآثار تدمر"
+                        },
+                        new
+                        {
+                            Id = "homs-fakhr-al-din-castle",
+                            Category = "historical",
+                            CityId = "homs-palmyra",
+                            Description = "13th-century hilltop castle with views of Palmyra oasis.",
+                            Name = "Fakhr-al-Din al-Ma'ni Castle",
+                            NameArabic = "قلعة فخر الدين المعني"
+                        },
+                        new
+                        {
+                            Id = "homs-wadi-al-nasara",
+                            Category = "nature",
+                            CityId = "homs-talkalakh",
+                            Description = "Scenic mountain resort valley including Marmarita and Al-Nasirah.",
+                            Name = "Wadi al-Nasara (Valley of Christians)",
+                            NameArabic = "وادي النضارة (وادي النصارى)"
+                        },
+                        new
+                        {
+                            Id = "homs-st-george-monastery",
+                            Category = "cultural",
+                            CityId = "homs-talkalakh",
+                            Description = "6th-century monastery in Wadi al-Nasara holding rare icons.",
+                            Name = "St. George Monastery Al-Humayra",
+                            NameArabic = "دير مار جرجس الحميراء"
+                        },
+                        new
+                        {
+                            Id = "damascus-old-city",
+                            Category = "cultural",
+                            CityId = "damascus-city",
+                            Description = "UNESCO ancient city with stone alleys, courtyards, and Roman gates.",
+                            Name = "Old Damascus & City Walls",
+                            NameArabic = "دمشق القديمة وأسوارها"
+                        },
+                        new
+                        {
+                            Id = "damascus-umayyad-mosque",
+                            Category = "cultural",
+                            CityId = "damascus-city",
+                            Description = "Masterpiece of Islamic architecture with golden mosaics and shrines.",
+                            Name = "Umayyad Mosque",
+                            NameArabic = "الجامع الأموي الكبير"
+                        },
+                        new
+                        {
+                            Id = "damascus-citadel",
+                            Category = "historical",
+                            CityId = "damascus-city",
+                            Description = "Ayyubid-Mamluk medieval fortress at the corner of the Old City.",
+                            Name = "Citadel of Damascus",
+                            NameArabic = "قلعة دمشق"
+                        },
+                        new
+                        {
+                            Id = "damascus-azm-palace",
+                            Category = "cultural",
+                            CityId = "damascus-city",
+                            Description = "Pinnacle of Ottoman-Damascene residential architecture and folk museum.",
+                            Name = "Azm Palace",
+                            NameArabic = "قصر العظم"
+                        },
+                        new
+                        {
+                            Id = "damascus-al-hamidiyah",
+                            Category = "cultural",
+                            CityId = "damascus-city",
+                            Description = "Famous covered bazaar leading to the Roman Temple of Jupiter arches.",
+                            Name = "Al-Hamidiyah Souk",
+                            NameArabic = "سوق الحميدية"
+                        },
+                        new
+                        {
+                            Id = "damascus-tekkiye-sulaymaniyya",
+                            Category = "cultural",
+                            CityId = "damascus-city",
+                            Description = "Sinan-designed Ottoman complex housing a handicraft market.",
+                            Name = "Tekkiye Sulaymaniyya",
+                            NameArabic = "التكية السليمانية"
+                        },
+                        new
+                        {
+                            Id = "damascus-st-ananias",
+                            Category = "cultural",
+                            CityId = "damascus-city",
+                            Description = "Underground ancient church linked to the conversion of St. Paul.",
+                            Name = "Chapel of Saint Ananias",
+                            NameArabic = "كنيسة القديس حنانيا"
+                        },
+                        new
+                        {
+                            Id = "damascus-mount-qasioun",
+                            Category = "nature",
+                            CityId = "damascus-city",
+                            Description = "Mountain overlooking Damascus offering iconic panoramic city views.",
+                            Name = "Mount Qasioun Lookout",
+                            NameArabic = "جبل قاسيون"
+                        },
+                        new
+                        {
+                            Id = "rif-dimashq-maalula-village",
+                            Category = "cultural",
+                            CityId = "rif-dimashq-maalula",
+                            Description = "Mountain town with St. Thecla Gorge and St. Sergius Monastery.",
+                            Name = "Maalula Village & Monasteries",
+                            NameArabic = "بلدة ومعالم معلولة"
+                        },
+                        new
+                        {
+                            Id = "rif-dimashq-saidnaya-monastery",
+                            Category = "cultural",
+                            CityId = "rif-dimashq-saidnaya",
+                            Description = "6th-century Byzantine hilltop pilgrimage monastery.",
+                            Name = "Convent of Our Lady of Saidnaya",
+                            NameArabic = "دير سيدة صيدنايا"
+                        },
+                        new
+                        {
+                            Id = "rif-dimashq-sayyida-zeinab",
+                            Category = "cultural",
+                            CityId = "rif-dimashq-sayyida-zeinab",
+                            Description = "Grand Islamic shrine featuring golden domes and mosaic mirror halls.",
+                            Name = "Sayyida Zeinab Shrine",
+                            NameArabic = "مقام السيدة زينب"
+                        },
+                        new
+                        {
+                            Id = "rif-dimashq-bloudan-resort",
+                            Category = "nature",
+                            CityId = "rif-dimashq-bloudan",
+                            Description = "Cool mountain towns famous for fresh air, orchards, and restaurants.",
+                            Name = "Bloudan & Zabadani Resorts",
+                            NameArabic = "مصايف بلودان والزبداني"
+                        },
+                        new
+                        {
+                            Id = "rif-dimashq-ain-fijah",
+                            Category = "nature",
+                            CityId = "rif-dimashq-wadi-barada",
+                            Description = "Picturesque gorge along Barada River with riverside restaurants.",
+                            Name = "Wadi Barada & Ain Fijah",
+                            NameArabic = "وادي بردى وعين الفيجة"
+                        },
+                        new
+                        {
+                            Id = "rif-dimashq-mousa-cave",
+                            Category = "nature",
+                            CityId = "rif-dimashq-bloudan",
+                            Description = "Mountain cave with an underground lake navigable by small boats.",
+                            Name = "Mousa Cave Bloudan",
+                            NameArabic = "مغارة موسى"
+                        },
+                        new
+                        {
+                            Id = "as-suwayda-shahba-site",
+                            Category = "archaeological",
+                            CityId = "as-suwayda-shahba",
+                            Description = "Roman imperial town with theater, baths, and mosaic museum.",
+                            Name = "Shahba (Philippopolis)",
+                            NameArabic = "موقع وآثار شهبا"
+                        },
+                        new
+                        {
+                            Id = "as-suwayda-salkhad-castle",
+                            Category = "historical",
+                            CityId = "as-suwayda-salkhad",
+                            Description = "Ayyubid basalt fortress built on a volcanic hill.",
+                            Name = "Salkhad Castle",
+                            NameArabic = "قلعة صلخد"
+                        },
+                        new
+                        {
+                            Id = "as-suwayda-qanawat-site",
+                            Category = "archaeological",
+                            CityId = "as-suwayda-qanawat",
+                            Description = "Decapolis city with Roman temples (Serai) nestled in oak trees.",
+                            Name = "Qanawat (Canatha)",
+                            NameArabic = "موقع قنوات الأثري"
+                        },
+                        new
+                        {
+                            Id = "as-suwayda-dahr-al-jabal",
+                            Category = "nature",
                             CityId = "suwayda-city",
-                            Description = "A notable historical site of local and Roman heritage.",
-                            Name = "Shahba",
-                            NameArabic = "شهبا",
-                            RegionId = "as-suwayda"
+                            Description = "Highland plateau with apple orchards, dams, and mountain retreats.",
+                            Name = "Dahr al-Jabal Heights",
+                            NameArabic = "ظهر الجبل"
                         },
                         new
                         {
-                            Id = "idlib-dead-cities",
+                            Id = "as-suwayda-ariqa-cave",
+                            Category = "nature",
+                            CityId = "suwayda-city",
+                            Description = "Natural volcanic lava tube cave system.",
+                            Name = "Ariqa Lava Cave",
+                            NameArabic = "مغارة عريقة البازلتية"
+                        },
+                        new
+                        {
+                            Id = "as-suwayda-al-qurya-monument",
+                            Category = "cultural",
+                            CityId = "as-suwayda-al-qurya",
+                            Description = "National shrine and museum of Sultan Pasha al-Atrash.",
+                            Name = "Al-Qurya Martyrs Monument",
+                            NameArabic = "صرح الشهداء (القريّا)"
+                        },
+                        new
+                        {
+                            Id = "daraa-bosra-amphitheater",
                             Category = "archaeological",
-                            CityId = "idlib-city",
-                            Description = "A remarkable collection of ancient settlements and ruins.",
-                            Name = "Dead Cities",
-                            NameArabic = "المدن الميتة",
-                            RegionId = "idlib"
+                            CityId = "daraa-busra-al-sham",
+                            Description = "World's most complete black basalt Roman theater inside an Ayyubid citadel.",
+                            Name = "Bosra Citadel & Roman Theater",
+                            NameArabic = "مسرح وقلعة بصرى الشام"
+                        },
+                        new
+                        {
+                            Id = "daraa-omari-mosque",
+                            Category = "historical",
+                            CityId = "daraa-busra-al-sham",
+                            Description = "Early Islamic mosque and Byzantine monk cell in basalt stone.",
+                            Name = "Al-Omari Mosque & Bahira Monastery",
+                            NameArabic = "الجامع العمري ودير بحيرى"
+                        },
+                        new
+                        {
+                            Id = "daraa-izra-st-george",
+                            Category = "cultural",
+                            CityId = "daraa-izra",
+                            Description = "One of the oldest continuously operating churches in the world (515 AD).",
+                            Name = "St. George Church Izra",
+                            NameArabic = "كنيسة مار جرجس بإزرع"
+                        },
+                        new
+                        {
+                            Id = "daraa-tell-shehab-falls",
+                            Category = "nature",
+                            CityId = "daraa-tell-shehab",
+                            Description = "Natural waterfall dropping into a green gorge with old watermills.",
+                            Name = "Tell Shehab Waterfalls",
+                            NameArabic = "شلالات وتل شهاب"
+                        },
+                        new
+                        {
+                            Id = "daraa-muzeirib-lake",
+                            Category = "nature",
+                            CityId = "daraa-muzeirib",
+                            Description = "Freshwater lake surrounded by greenery and fishing boats.",
+                            Name = "Muzeirib Lake",
+                            NameArabic = "بحيرة ومتنزه المزيريب"
+                        },
+                        new
+                        {
+                            Id = "daraa-yarmouk-valley",
+                            Category = "nature",
+                            CityId = "daraa-city",
+                            Description = "Lush gorges with green hills, olive trees, and banana groves.",
+                            Name = "Yarmouk Basin Valley",
+                            NameArabic = "وادي اليرموك"
+                        },
+                        new
+                        {
+                            Id = "quneitra-old-town",
+                            Category = "historical",
+                            CityId = "quneitra-city",
+                            Description = "Liberated regional capital housing the old Saraya and hospital.",
+                            Name = "Liberated Quneitra City",
+                            NameArabic = "مدينة القنيطرة المحررة"
+                        },
+                        new
+                        {
+                            Id = "quneitra-nimrod-fortress",
+                            Category = "historical",
+                            CityId = "quneitra-banyas",
+                            Description = "Massive Ayyubid-Mamluk castle overlooking the Hula valley.",
+                            Name = "Nimrod Fortress (Subayba)",
+                            NameArabic = "قلعة الصبيبة (نمرود)"
+                        },
+                        new
+                        {
+                            Id = "quneitra-banyas-waterfalls",
+                            Category = "nature",
+                            CityId = "quneitra-banyas",
+                            Description = "Natural spring emerging from a mountain cave into lush waterfalls.",
+                            Name = "Banias Springs & Waterfalls",
+                            NameArabic = "نبع وشلالات بانياس"
+                        },
+                        new
+                        {
+                            Id = "quneitra-mount-hermon",
+                            Category = "nature",
+                            CityId = "quneitra-city",
+                            Description = "Highest peak in Syria, snow-capped and ideal for mountain scenery.",
+                            Name = "Mount Hermon (Jabal al-Sheikh)",
+                            NameArabic = "جبل الشيخ (حرمون)"
+                        },
+                        new
+                        {
+                            Id = "quneitra-fawwar-spring",
+                            Category = "nature",
+                            CityId = "quneitra-khan-arnabah",
+                            Description = "Abundant freshwater spring forms a large pond lined with parks.",
+                            Name = "Ras Nabaa al-Fawwar",
+                            NameArabic = "بركة رأس نبع الفوار"
+                        },
+                        new
+                        {
+                            Id = "quneitra-birket-ram",
+                            Category = "nature",
+                            CityId = "quneitra-city",
+                            Description = "Natural circular crater lake surrounded by apple and cherry orchards.",
+                            Name = "Birket Ram (Lake Ram)",
+                            NameArabic = "بحيرة مسعدة (بركة رام)"
                         });
                 });
 
@@ -1006,17 +1500,6 @@ namespace Explorer.Infrastructure.Migrations
                     b.HasIndex("PostId");
 
                     b.ToTable("Comments");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("00000000-0000-0000-0000-100000000001"),
-                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PostId = new Guid("00000000-0000-0000-0000-000000000001"),
-                            Text = "مكان ساحر جداً، تصوير رائع كوتش!",
-                            UserId = "user-standard-002",
-                            UserName = "Kareem Firas"
-                        });
                 });
 
             modelBuilder.Entity("Explorer.Domain.Posts.Entities.Post", b =>
@@ -1066,32 +1549,6 @@ namespace Explorer.Infrastructure.Migrations
                     b.HasIndex("RegionId");
 
                     b.ToTable("Posts");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("00000000-0000-0000-0000-000000000001"),
-                            AuthorId = "user-influencer-003",
-                            AuthorName = "Syrian Explorer Influencer",
-                            Category = "تاريخية",
-                            Content = "الجامع الأموي، الشوارع المرصوفة بالحصى، ورائحة الياسمين الدمشقي التي تفوح من بيوتها الأثرية. جولة لا تُنسى في أقدم عاصمة مأهولة في التاريخ.",
-                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            ImageUrl = "/umayyad.jpg",
-                            RegionId = "damascus",
-                            Title = "سحر دمشق القديمة وحاراتها التاريخية"
-                        },
-                        new
-                        {
-                            Id = new Guid("00000000-0000-0000-0000-000000000002"),
-                            AuthorId = "user-admin-001",
-                            AuthorName = "System Administrator",
-                            Category = "قلاع",
-                            Content = "تعتبر قلعة حلب إحدى أقدم وأكبر القلاع في العالم. صمدت عبر العصور لتشهد على عظمة الحضارات التي مرت على هذه المدينة العريقة.",
-                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            ImageUrl = "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800",
-                            RegionId = "aleppo",
-                            Title = "شموخ قلعة حلب التاريخية"
-                        });
                 });
 
             modelBuilder.Entity("Explorer.Domain.Posts.Entities.PostLike", b =>
@@ -1337,71 +1794,6 @@ namespace Explorer.Infrastructure.Migrations
                         .HasDatabaseName("UserNameIndex");
 
                     b.ToTable("AspNetUsers", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            Id = "user-admin-001",
-                            AccessFailedCount = 0,
-                            Address = "Damascus Head Office",
-                            ConcurrencyStamp = "STATIC-CONCURRENCY-FOR-ADMIN-USER-001",
-                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DateOfBirth = new DateTime(1995, 5, 15, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Email = "admin@interactive-map.local",
-                            EmailConfirmed = true,
-                            FullName = "System Administrator",
-                            LockoutEnabled = false,
-                            NormalizedEmail = "ADMIN@INTERACTIVE-MAP.LOCAL",
-                            NormalizedUserName = "ADMIN@INTERACTIVE-MAP.LOCAL",
-                            PasswordHash = "AQAAAAIAAYagAAAAEMax75jHyh6MERiojSUszGik1F7WgrJH16OIJ2BIDNh+Sbk6f4TTqmGotgQJODNB6g==",
-                            PhoneNumberConfirmed = false,
-                            SecurityStamp = "STATIC-STAMP-FOR-ADMIN-USER-001",
-                            TwoFactorEnabled = false,
-                            UserName = "admin@interactive-map.local",
-                            UserRole = "Admin"
-                        },
-                        new
-                        {
-                            Id = "user-standard-002",
-                            AccessFailedCount = 0,
-                            Address = "Aleppo, Syria",
-                            ConcurrencyStamp = "STATIC-CONCURRENCY-FOR-STANDARD-USER-002",
-                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DateOfBirth = new DateTime(2001, 8, 20, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Email = "kareem@explorer.local",
-                            EmailConfirmed = true,
-                            FullName = "Kareem Firas",
-                            LockoutEnabled = false,
-                            NormalizedEmail = "KAREEM@EXPLORER.LOCAL",
-                            NormalizedUserName = "KAREEM@EXPLORER.LOCAL",
-                            PasswordHash = "AQAAAAIAAYagAAAAEF5MT0iois4WQC0MML1RtS/cwNVsMh2+A/IkKo1rTfErBX/QYtTP0jee/t8LsrAsYA==",
-                            PhoneNumberConfirmed = false,
-                            SecurityStamp = "STATIC-STAMP-FOR-STANDARD-USER-002",
-                            TwoFactorEnabled = false,
-                            UserName = "kareem@explorer.local",
-                            UserRole = "User"
-                        },
-                        new
-                        {
-                            Id = "user-influencer-003",
-                            AccessFailedCount = 0,
-                            Address = "Latakia, Syria",
-                            ConcurrencyStamp = "STATIC-CONCURRENCY-FOR-INFLUENCER-USER-003",
-                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DateOfBirth = new DateTime(1998, 3, 10, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Email = "traveler.syria@influencers.local",
-                            EmailConfirmed = true,
-                            FullName = "Syrian Explorer Influencer",
-                            LockoutEnabled = false,
-                            NormalizedEmail = "TRAVELER.SYRIA@INFLUENCERS.LOCAL",
-                            NormalizedUserName = "TRAVELER.SYRIA@INFLUENCERS.LOCAL",
-                            PasswordHash = "AQAAAAIAAYagAAAAEBaOmw9iTIsigU1hDF4VPp1f3qS0lvAK5PvoWamTWbGSKtw0jdEIetseD8MKKxq1ng==",
-                            PhoneNumberConfirmed = false,
-                            SecurityStamp = "STATIC-STAMP-FOR-INFLUENCER-USER-003",
-                            TwoFactorEnabled = false,
-                            UserName = "traveler.syria@influencers.local",
-                            UserRole = "Influencer"
-                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -1428,29 +1820,6 @@ namespace Explorer.Infrastructure.Migrations
                         .HasDatabaseName("RoleNameIndex");
 
                     b.ToTable("AspNetRoles", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            Id = "roles-admin-guid-001",
-                            ConcurrencyStamp = "a587548f-35fd-4257-b3aa-d5c4be2d7667",
-                            Name = "Admin",
-                            NormalizedName = "ADMIN"
-                        },
-                        new
-                        {
-                            Id = "roles-user-guid-002",
-                            ConcurrencyStamp = "0e3c432f-e7b2-4625-8e3f-7468b1169641",
-                            Name = "User",
-                            NormalizedName = "USER"
-                        },
-                        new
-                        {
-                            Id = "roles-influencer-guid-003",
-                            ConcurrencyStamp = "00ac38c4-0e93-4ef4-8301-375ff791a829",
-                            Name = "Influencer",
-                            NormalizedName = "INFLUENCER"
-                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -1538,23 +1907,6 @@ namespace Explorer.Infrastructure.Migrations
                     b.HasIndex("RoleId");
 
                     b.ToTable("AspNetUserRoles", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            UserId = "user-admin-001",
-                            RoleId = "roles-admin-guid-001"
-                        },
-                        new
-                        {
-                            UserId = "user-standard-002",
-                            RoleId = "roles-user-guid-002"
-                        },
-                        new
-                        {
-                            UserId = "user-influencer-003",
-                            RoleId = "roles-influencer-guid-003"
-                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
@@ -1581,7 +1933,7 @@ namespace Explorer.Infrastructure.Migrations
                     b.HasOne("Explorer.Domain.Regions.Entities.Region", "Region")
                         .WithMany("Cities")
                         .HasForeignKey("RegionId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Region");
@@ -1592,17 +1944,10 @@ namespace Explorer.Infrastructure.Migrations
                     b.HasOne("Explorer.Domain.Cities.Entities.City", "City")
                         .WithMany("Places")
                         .HasForeignKey("CityId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.HasOne("Explorer.Domain.Regions.Entities.Region", "Region")
-                        .WithMany("Places")
-                        .HasForeignKey("RegionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("City");
-
-                    b.Navigation("Region");
                 });
 
             modelBuilder.Entity("Explorer.Domain.Posts.Entities.Comment", b =>
@@ -1699,8 +2044,6 @@ namespace Explorer.Infrastructure.Migrations
             modelBuilder.Entity("Explorer.Domain.Regions.Entities.Region", b =>
                 {
                     b.Navigation("Cities");
-
-                    b.Navigation("Places");
                 });
 #pragma warning restore 612, 618
         }
