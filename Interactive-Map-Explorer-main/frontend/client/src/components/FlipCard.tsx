@@ -1,4 +1,4 @@
-// src/components/FlipCard.tsx
+﻿// src/components/FlipCard.tsx
 import { useState } from "react";
 import { OrnamentalMotif } from "@/components/OrnamentalMotif";
 
@@ -65,7 +65,7 @@ export function FlipCard({
                 {tag}
               </span>
             )}
-            <h4 className="font-[Reem_Kufi] font-bold text-[#F1E7D5] text-lg leading-snug">
+            <h4 className="font-heading font-bold text-[#F1E7D5] text-lg leading-snug">
               {title}
             </h4>
             <span className="text-[10px] text-[#F1E7D5]/50 mt-1 block">
@@ -84,7 +84,7 @@ export function FlipCard({
               {tag}
             </span>
           )}
-          <h4 className="font-[Reem_Kufi] font-bold text-[#F1E7D5] text-lg leading-snug mb-2">
+          <h4 className="font-heading font-bold text-[#F1E7D5] text-lg leading-snug mb-2">
             {title}
           </h4>
           <p className="text-sm text-[#F1E7D5]/70 leading-relaxed">
@@ -98,3 +98,5 @@ export function FlipCard({
     </button>
   );
 }
+
+

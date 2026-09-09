@@ -1,4 +1,4 @@
-import { Link, useRoute } from "wouter";
+﻿import { Link, useRoute } from "wouter";
 import { ArrowLeft, MapPin, Sparkles, Star } from "lucide-react";
 
 const craftDetails = [
@@ -76,7 +76,7 @@ export default function CraftDetailPage() {
     return (
       <main className="min-h-screen bg-[#F1E7D5] px-4 py-20" dir="rtl">
         <div className="mx-auto max-w-xl rounded-2xl border border-[#2B1D14]/10 bg-white/70 p-8 text-center shadow-sm">
-          <p className="font-[El_Messiri] text-xl text-[#2B1D14]">
+          <p className="font-sans text-xl text-[#2B1D14]">
             هذه المهنة غير موجودة
           </p>
           <Link
@@ -111,7 +111,7 @@ export default function CraftDetailPage() {
                 حرفة سورية
               </span>
 
-              <h1 className="mt-5 font-[Reem_Kufi] text-4xl font-bold leading-tight lg:text-5xl">
+              <h1 className="mt-5 font-heading text-4xl font-bold leading-tight lg:text-5xl">
                 {craft.name}
               </h1>
 
@@ -141,7 +141,7 @@ export default function CraftDetailPage() {
       <section className="container mx-auto px-4 py-16">
         <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
           <div className="rounded-3xl border border-[#2B1D14]/10 bg-white/75 p-8 shadow-sm backdrop-blur-sm">
-            <h2 className="font-[Reem_Kufi] text-3xl font-bold text-[#2B1D14]">
+            <h2 className="font-heading text-3xl font-bold text-[#2B1D14]">
               قصة هذه المهنة
             </h2>
             <p className="mt-4 text-base leading-8 text-[#2B1D14]/80">
@@ -158,7 +158,7 @@ export default function CraftDetailPage() {
                 <div className="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#C79A3E]/15 text-[#A6432E]">
                   <Star className="h-4 w-4" />
                 </div>
-                <p className="font-[El_Messiri] text-lg text-[#2B1D14]">
+                <p className="font-sans text-lg text-[#2B1D14]">
                   {item}
                 </p>
               </div>
@@ -169,3 +169,5 @@ export default function CraftDetailPage() {
     </main>
   );
 }
+
+

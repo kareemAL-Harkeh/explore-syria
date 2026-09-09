@@ -49,7 +49,7 @@ export interface UserManagementDto {
   fullName: string;
   email: string;
   address: string;
-  role: string;
+  userRole: string;
   createdAt: string;
 }
 
@@ -97,6 +97,16 @@ export interface PlaceDto {
   imageUrl?: string;
   latitude?: number;
   longitude?: number;
+}
+
+export interface PagedResult<T> {
+  items: T[];
+  pageNumber: number;
+  pageSize: number;
+  totalCount: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
 }
 
 // 📝 Posts Contracts

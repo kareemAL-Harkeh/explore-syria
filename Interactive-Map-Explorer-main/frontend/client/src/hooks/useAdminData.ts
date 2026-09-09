@@ -1,9 +1,19 @@
 // useAdminData.ts
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { adminService } from "@/services/admin.service";
-import type { RegionDto, CityDto, PlaceDto, UserManagementDto } from "@/types/dtos";
+import type { PagedResult, RegionDto, CityDto, PlaceDto, UserManagementDto } from "@/types/dtos";
 
-export function useAdminData() {
+export interface AdminPlacesFilters {
+  searchTerm: string;
+  cityId: string;
+  category: string;
+  sortBy: "name" | "category";
+  sortOrder: "asc" | "desc";
+  pageNumber: number;
+  pageSize: number;
+}
+
+export function useAdminData(placeFilters: AdminPlacesFilters) {
   const queryClient = useQueryClient();
 
   // Queries
@@ -23,12 +33,16 @@ export function useAdminData() {
     },
   });
 
-  const placesQuery = useQuery<PlaceDto[]>({
-    queryKey: ["admin", "places"],
+  const placesQuery = useQuery<PagedResult<PlaceDto>>({
+    queryKey: ["admin", "places", placeFilters],
     queryFn: async () => {
-      const response = await adminService.getPlaces();
+      const params = Object.fromEntries(
+        Object.entries(placeFilters).filter(([, value]) => value !== ""),
+      );
+      const response = await adminService.getPlaces(params);
       return response.data;
     },
+    placeholderData: (previousData) => previousData,
   });
 
   const usersQuery = useQuery<UserManagementDto[]>({
@@ -90,7 +104,8 @@ export function useAdminData() {
   return {
     regions: regionsQuery.data || [],
     cities: citiesQuery.data || [],
-    places: placesQuery.data || [],
+    places: placesQuery.data?.items || [],
+    placesPage: placesQuery.data,
     users: usersQuery.data || [],
     isLoading:
       regionsQuery.isLoading ||
@@ -101,6 +116,7 @@ export function useAdminData() {
     deleteRegion,
     saveCity,
     deleteCity,
+    placesIsLoading: placesQuery.isLoading,
     savePlace,
     deletePlace,
     updateUserRole,

@@ -1,4 +1,4 @@
-import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
+﻿import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -42,7 +42,7 @@ export function CityMap({ lat, lng, cityName, cityNameArabic }: CityMapProps) {
         <Marker position={[lat, lng]}>
           <Popup>
             <div className="text-right">
-              <div className="font-[Reem_Kufi] text-sm text-[#2B1D14]">
+              <div className="font-heading text-sm text-[#2B1D14]">
                 {cityNameArabic}
               </div>
               <div className="text-xs text-[#2B1D14]/70">{cityName}</div>
@@ -53,3 +53,4 @@ export function CityMap({ lat, lng, cityName, cityNameArabic }: CityMapProps) {
     </div>
   );
 }
+

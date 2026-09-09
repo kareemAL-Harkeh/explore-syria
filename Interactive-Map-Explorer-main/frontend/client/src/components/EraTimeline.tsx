@@ -1,4 +1,4 @@
-// src/components/EraTimeline.tsx
+﻿// src/components/EraTimeline.tsx
 // New section: "رحلة عبر الزمن" — a horizontal timeline of the civilizations
 // that shaped Syria. This is one of the few places a numbered/ordered
 // treatment is actually earned: it's a real chronology, not a decorative 1-2-3.
@@ -45,10 +45,10 @@ export function EraTimeline() {
     <section className="py-16 lg:py-20 bg-[#F1E7D5] relative overflow-hidden" dir="rtl">
       <div className="container mx-auto px-4">
         <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="text-xs tracking-[0.25em] text-[#C79A3E] font-semibold uppercase font-[El_Messiri]">
+          <span className="text-xs tracking-[0.25em] text-[#C79A3E] font-semibold uppercase font-sans">
             خمسة آلاف عام
           </span>
-          <h3 className="text-3xl lg:text-4xl font-bold text-[#2B1D14] mt-2 font-[Reem_Kufi]">
+          <h3 className="text-3xl lg:text-4xl font-bold text-[#2B1D14] mt-2 font-heading">
             رحلة عبر الزمن
           </h3>
         </div>
@@ -70,10 +70,10 @@ export function EraTimeline() {
                 <div className="relative z-10 mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#A6432E] text-[#F1E7D5] shadow-md">
                   <OrnamentalMotif size={30} color="currentColor" />
                 </div>
-                <p className="text-sm font-semibold text-[#0F6E68] mb-1 font-[El_Messiri]">
+                <p className="text-sm font-semibold text-[#0F6E68] mb-1 font-sans">
                   {era.period}
                 </p>
-                <h4 className="font-bold text-[#2B1D14] mb-2 font-[Reem_Kufi] text-lg">
+                <h4 className="font-bold text-[#2B1D14] mb-2 font-heading text-lg">
                   {era.title}
                 </h4>
                 <p className="text-sm text-[#2B1D14]/70 leading-relaxed">
@@ -87,3 +87,5 @@ export function EraTimeline() {
     </section>
   );
 }
+
+

@@ -1,4 +1,4 @@
-// src/pages/Home.tsx
+﻿// src/pages/Home.tsx
 import { useState, useMemo, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
@@ -109,7 +109,7 @@ export default function Home() {
                 <Star className="h-3 w-3 ml-1" />
                 أهلاً بكم في سوريا
               </Badge>
-              <h2 className="text-3xl sm:text-4xl lg:text-6xl font-bold text-[#F1E7D5] mb-4 leading-tight font-[Reem_Kufi]">
+              <h2 className="text-3xl sm:text-4xl lg:text-6xl font-bold text-[#F1E7D5] mb-4 leading-tight font-heading">
                 مهد الحضارات
                 <span className="text-[#C79A3E] block sm:inline">
                   {" "}
@@ -144,7 +144,7 @@ export default function Home() {
                   />
                 )}
                 <p
-                  className="text-center text-sm text-[#2B1D14]/70 mt-4 font-[El_Messiri]"
+                  className="text-center text-sm text-[#2B1D14]/70 mt-4 font-sans"
                   data-testid="text-map-instruction"
                 >
                   <MapPin className="inline h-4 w-4 ml-1" />
@@ -166,7 +166,7 @@ export default function Home() {
           <div className="container mx-auto px-4">
             <div className="mb-8 flex items-end justify-between gap-4">
               <div>
-                <h3 className="text-2xl lg:text-3xl font-bold text-[#2B1D14] mt-1 mb-10 font-[Reem_Kufi]">
+                <h3 className="text-2xl lg:text-3xl font-bold text-[#2B1D14] mt-1 mb-10 font-heading">
                   وجهات مميزة
                 </h3>
               </div>
@@ -207,10 +207,10 @@ export default function Home() {
                 aria-label={`استكشف ${featuredRegion.nameArabic}`}
               >
                 <span className="absolute bottom-8 right-6 max-w-2xl text-right text-[#F1E7D5] sm:bottom-12 sm:right-10 pointer-events-auto">
-                  <span className="mb-3 block font-[El_Messiri] text-sm font-semibold text-[#C79A3E]">
+                  <span className="mb-3 block font-sans text-sm font-semibold text-[#C79A3E]">
                     {featuredRegions.length} / {featuredIndex + 1}
                   </span>
-                  <span className="mb-3 block font-[Reem_Kufi] text-3xl font-bold leading-tight sm:text-5xl">
+                  <span className="mb-3 block font-heading text-3xl font-bold leading-tight sm:text-5xl">
                     {featuredRegion.nameArabic}
                   </span>
                   <span className="block max-w-xl text-sm leading-7 text-[#F1E7D5]/80 sm:text-base">
@@ -294,7 +294,7 @@ export default function Home() {
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(199,154,62,0.25),transparent_60%)]" />
               <div className="relative">
                 <Compass className="h-8 w-8 text-[#C79A3E] mx-auto mb-4" />
-                <h3 className="text-2xl lg:text-3xl font-bold text-[#F1E7D5] mb-4 font-[Reem_Kufi]">
+                <h3 className="text-2xl lg:text-3xl font-bold text-[#F1E7D5] mb-4 font-heading">
                   جاهزون لاكتشاف سوريا؟
                 </h3>
                 <p className="text-[#F1E7D5]/70 mb-8 max-w-xl mx-auto">
@@ -317,3 +317,4 @@ export default function Home() {
     </div>
   );
 }
+

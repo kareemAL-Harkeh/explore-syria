@@ -16,6 +16,7 @@ import Login from "./pages/login";
 import Register from "./pages/Register";
 import InfluencerProfile from "./pages/influencer-profile";
 import CraftDetailPage from "./pages/craft-detail";
+import Places from "./pages/places";
 import { Footer } from "./components/Footer";
 
 function Router() {
@@ -24,6 +25,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/about" component={AboutUs} />
       <Route path="/posts" component={Posts} />
+      <Route path="/places" component={Places} />
       <Route path="/admin" component={Admin} />
       <Route path="/profile/:id" component={InfluencerProfile} />
       <Route path="/crafts/:slug" component={CraftDetailPage} />

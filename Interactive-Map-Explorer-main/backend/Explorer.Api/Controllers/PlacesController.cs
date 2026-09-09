@@ -22,9 +22,9 @@ public class PlacesController : ControllerBase
 
     [HttpGet]
     [AllowAnonymous]
-    public async Task<ActionResult<IEnumerable<PlaceDto>>> GetAll(CancellationToken cancellationToken)
+    public async Task<ActionResult> GetAll([FromQuery] GetPlacesQuery query, CancellationToken cancellationToken)
     {
-        var places = await _mediator.Send(new GetAllPlacesQuery(), cancellationToken);
+        var places = await _mediator.Send(query, cancellationToken);
         return Ok(places);
     }
 

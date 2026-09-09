@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/apiClient";
-import type { RegionDto, CityDto, PlaceDto, UserManagementDto } from "@/types/dtos";
+import type { PagedResult, RegionDto, CityDto, PlaceDto, UserManagementDto } from "@/types/dtos";
 
 export const adminService = {
   // Regions
@@ -15,7 +15,7 @@ export const adminService = {
   deleteCity: (id: string) => apiClient.delete(`/cities/${id}`),
 
   // Places
-  getPlaces: () => apiClient.get<PlaceDto[]>("/places"),
+  getPlaces: (params?: Record<string, string | number>) => apiClient.get<PagedResult<PlaceDto>>("/places", { params }),
   createPlace: (data: Partial<PlaceDto>) => apiClient.post<PlaceDto>("/places", data),
   updatePlace: (id: string, data: Partial<PlaceDto>) => apiClient.put<PlaceDto>(`/places/${id}`, data),
   deletePlace: (id: string) => apiClient.delete(`/places/${id}`),

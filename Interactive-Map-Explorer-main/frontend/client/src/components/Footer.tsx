@@ -1,4 +1,4 @@
-// src/components/Footer.tsx
+﻿// src/components/Footer.tsx
 import { Link } from "wouter";
 import {
   Compass,
@@ -42,11 +42,11 @@ export function Footer() {
               <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#A6432E] to-[#A6432E]/70 flex items-center justify-center shrink-0">
                 <Compass className="h-5 w-5 text-[#F1E7D5]" />
               </div>
-              <span className="font-bold text-[#F1E7D5] font-[Reem_Kufi] text-lg">
+              <span className="font-bold text-[#F1E7D5] font-heading text-lg">
                 SURA
               </span>
             </div>
-            <p className="text-sm text-[#F1E7D5]/60 leading-relaxed max-w-sm font-[El_Messiri]">
+            <p className="text-sm text-[#F1E7D5]/60 leading-relaxed max-w-sm font-sans">
               منصة مجتمعية بنجمع فيها كنوز سوريا السياحية بمكان واحد — من أعمدة
               تدمر لأزقة دمشق القديمة، ومن قلاع الشمال لشواطئ الساحل. هدفنا
               نخلّي كل زاوية بهالبلد قصة تستاهل تُروى.
@@ -59,7 +59,7 @@ export function Footer() {
 
           {/* العمود ٢: روابط سريعة */}
           <div>
-            <h4 className="text-sm font-bold text-[#C79A3E] tracking-[0.15em] uppercase mb-4 font-[El_Messiri]">
+            <h4 className="text-sm font-bold text-[#C79A3E] tracking-[0.15em] uppercase mb-4 font-sans">
               روابط سريعة
             </h4>
             <ul className="space-y-2.5">
@@ -78,7 +78,7 @@ export function Footer() {
 
           {/* العمود ٣: وجهات مقترحة */}
           <div>
-            <h4 className="text-sm font-bold text-[#C79A3E] tracking-[0.15em] uppercase mb-4 font-[El_Messiri]">
+            <h4 className="text-sm font-bold text-[#C79A3E] tracking-[0.15em] uppercase mb-4 font-sans">
               وجهات مقترحة
             </h4>
             <ul className="space-y-2.5">
@@ -99,7 +99,7 @@ export function Footer() {
 
         {/* السوشال ميديا */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-6 pb-10">
-          <p className="text-sm text-[#F1E7D5]/50 font-[El_Messiri]">
+          <p className="text-sm text-[#F1E7D5]/50 font-sans">
             تابعونا لآخر القصص والوجهات المكتشفة حديثًا
           </p>
           <div className="flex items-center gap-2">
@@ -131,3 +131,5 @@ export function Footer() {
     </footer>
   );
 }
+
+

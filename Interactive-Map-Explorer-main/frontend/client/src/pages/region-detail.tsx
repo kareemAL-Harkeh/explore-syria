@@ -1,4 +1,4 @@
-// src/pages/region-detail.tsx
+﻿// src/pages/region-detail.tsx
 import { useEffect, useState } from "react";
 import { Link, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -119,7 +119,7 @@ export default function RegionDetail() {
         <div className="container mx-auto px-4 relative z-10">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-sm text-[#F1E7D5]/80 hover:text-[#F1E7D5] transition-colors mb-8 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] font-[El_Messiri]"
+            className="inline-flex items-center gap-1.5 text-sm text-[#F1E7D5]/80 hover:text-[#F1E7D5] transition-colors mb-8 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] font-sans"
           >
             <ArrowRight size={14} className="rotate-180" />
             العودة للرئيسية
@@ -132,7 +132,7 @@ export default function RegionDetail() {
               <Skeleton className="h-4 w-full bg-white/10" />
             </div>
           ) : regionError ? (
-            <div className="flex items-center gap-3 text-rose-400 font-[El_Messiri]">
+            <div className="flex items-center gap-3 text-rose-400 font-sans">
               <AlertCircle size={20} />
               <span>تعذر تحميل معلومات هذه المنطقة حالياً.</span>
             </div>
@@ -142,17 +142,17 @@ export default function RegionDetail() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
             >
-              <span className="flex items-center gap-1.5 text-xs tracking-[0.25em] text-[#C79A3E] font-semibold uppercase font-[El_Messiri] mb-3 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+              <span className="flex items-center gap-1.5 text-xs tracking-[0.25em] text-[#C79A3E] font-semibold uppercase font-sans mb-3 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
                 <Compass size={13} />
                 استكشف
               </span>
-              <h1 className="text-4xl lg:text-5xl font-bold text-[#F1E7D5] font-[Reem_Kufi] mb-2 drop-shadow-[0_3px_10px_rgba(0,0,0,0.95)]">
+              <h1 className="text-4xl lg:text-5xl font-bold text-[#F1E7D5] font-heading mb-2 drop-shadow-[0_3px_10px_rgba(0,0,0,0.95)]">
                 {region.nameArabic || region.name}
               </h1>
-              <p className="text-[#F1E7D5]/70 text-sm mb-6 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] font-[El_Messiri]">
+              <p className="text-[#F1E7D5]/70 text-sm mb-6 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] font-sans">
                 {region.name}
               </p>
-              <p className="text-[#F1E7D5]/85 leading-relaxed max-w-2xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] font-[El_Messiri]">
+              <p className="text-[#F1E7D5]/85 leading-relaxed max-w-2xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] font-sans">
                 {region.description}
               </p>
 
@@ -161,7 +161,7 @@ export default function RegionDetail() {
                   {region.highlights.map((h, idx) => (
                     <span
                       key={idx}
-                      className="text-xs font-semibold text-[#C79A3E] bg-[#C79A3E]/10 border border-[#C79A3E]/25 px-3 py-1 rounded-full font-[El_Messiri]"
+                      className="text-xs font-semibold text-[#C79A3E] bg-[#C79A3E]/10 border border-[#C79A3E]/25 px-3 py-1 rounded-full font-sans"
                     >
                       {h}
                     </span>
@@ -170,7 +170,7 @@ export default function RegionDetail() {
               )}
             </motion.div>
           ) : (
-            <p className="text-[#F1E7D5]/60 font-[El_Messiri]">المنطقة المطلوبة غير موجودة.</p>
+            <p className="text-[#F1E7D5]/60 font-sans">المنطقة المطلوبة غير موجودة.</p>
           )}
         </div>
 
@@ -218,11 +218,11 @@ export default function RegionDetail() {
               {/* Cities Section */}
               <div>
                 <div className="mb-8">
-                  <span className="flex items-center gap-1.5 text-xs tracking-[0.25em] text-[#C79A3E] font-semibold uppercase font-[El_Messiri] mb-2">
+                  <span className="flex items-center gap-1.5 text-xs tracking-[0.25em] text-[#C79A3E] font-semibold uppercase font-sans mb-2">
                     <MapPin size={13} />
                     المدن في المحافظة
                   </span>
-                  <h2 className="text-2xl lg:text-3xl font-bold text-[#2B1D14] font-[Reem_Kufi]">
+                  <h2 className="text-2xl lg:text-3xl font-bold text-[#2B1D14] font-heading">
                     المدن الرئيسية المرتبطة بهذه المحافظة
                   </h2>
                 </div>
@@ -259,16 +259,16 @@ export default function RegionDetail() {
                               className="h-44 w-full object-cover transition duration-500 group-hover:scale-105"
                             />
                             <div className="p-4">
-                              <p className="text-xs font-semibold text-[#C79A3E] font-[El_Messiri]">
+                              <p className="text-xs font-semibold text-[#C79A3E] font-sans">
                                 مدينة
                               </p>
-                              <h3 className="mt-1 text-lg font-bold text-[#2B1D14] font-[Reem_Kufi]">
+                              <h3 className="mt-1 text-lg font-bold text-[#2B1D14] font-heading">
                                 {city.nameArabic || city.name}
                               </h3>
-                              <p className="mt-2 text-sm text-[#2B1D14]/70 line-clamp-3 font-[El_Messiri]">
+                              <p className="mt-2 text-sm text-[#2B1D14]/70 line-clamp-3 font-sans">
                                 {city.description}
                               </p>
-                              <div className="mt-3 text-xs text-[#2B1D14]/60 font-[El_Messiri]">
+                              <div className="mt-3 text-xs text-[#2B1D14]/60 font-sans">
                                 {city.places?.length ?? 0} مكان مرتبط
                               </div>
                             </div>
@@ -278,7 +278,7 @@ export default function RegionDetail() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-[#2B1D14]/50 text-sm font-[El_Messiri]">
+                  <p className="text-[#2B1D14]/50 text-sm font-sans">
                     لا توجد مدن مضافة لهذه المنطقة بعد.
                   </p>
                 )}
@@ -287,11 +287,11 @@ export default function RegionDetail() {
               {/* Places Section */}
               <div>
                 <div className="mb-8">
-                  <span className="flex items-center gap-1.5 text-xs tracking-[0.25em] text-[#C79A3E] font-semibold uppercase font-[El_Messiri] mb-2">
+                  <span className="flex items-center gap-1.5 text-xs tracking-[0.25em] text-[#C79A3E] font-semibold uppercase font-sans mb-2">
                     <MapPin size={13} />
                     أماكن تستحق الزيارة
                   </span>
-                  <h2 className="text-2xl lg:text-3xl font-bold text-[#2B1D14] font-[Reem_Kufi]">
+                  <h2 className="text-2xl lg:text-3xl font-bold text-[#2B1D14] font-heading">
                     اضغط على أي صورة لتتعرف عليها أكثر
                   </h2>
                 </div>
@@ -326,7 +326,7 @@ export default function RegionDetail() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-[#2B1D14]/50 text-sm font-[El_Messiri]">
+                  <p className="text-[#2B1D14]/50 text-sm font-sans">
                     لا توجد أماكن مضافة لهذه المنطقة بعد.
                   </p>
                 )}
@@ -338,12 +338,12 @@ export default function RegionDetail() {
 
           {/* Navigation Footer */}
           <section className="py-14 text-center">
-            <p className="text-[#2B1D14]/60 text-sm mb-4 font-[El_Messiri]">
+            <p className="text-[#2B1D14]/60 text-sm mb-4 font-sans">
               هل ترغب باستكشاف منطقة أخرى؟
             </p>
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#A6432E] hover:opacity-70 transition-opacity font-[El_Messiri]"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#A6432E] hover:opacity-70 transition-opacity font-sans"
             >
               العودة لخريطة سوريا
               <ArrowRight size={14} className="rotate-180" />
@@ -354,3 +354,4 @@ export default function RegionDetail() {
     </div>
   );
 }
+

@@ -1,4 +1,4 @@
-// src/components/Navbar.tsx
+﻿// src/components/Navbar.tsx
 import { useState } from "react";
 import { Compass, Menu } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -40,7 +40,7 @@ export function Navbar() {
           </div>
           <Link
             href="/"
-            className="text-lg font-bold font-[Reem_Kufi] text-[#F1E7D5] hover:text-[#C79A3E] transition-colors"
+            className="text-lg font-bold font-heading text-[#F1E7D5] hover:text-[#C79A3E] transition-colors"
             data-testid="header-title"
           >
             SURA
@@ -48,7 +48,7 @@ export function Navbar() {
         </div>
 
         {/* روابط التنقل */}
-        <nav className="flex items-center gap-1 font-[El_Messiri]">
+        <nav className="flex items-center gap-1 font-sans">
           <Button
             asChild
             variant="ghost"
@@ -59,6 +59,15 @@ export function Navbar() {
             data-testid="nav-destinations"
           >
             <Link href="/about">من نحن</Link>
+          </Button>
+
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+            className={`hidden sm:flex text-[#F1E7D5]/80 hover:text-[#F1E7D5] hover:bg-[#F1E7D5]/10 ${location === "/places" ? "text-[#F1E7D5] bg-[#F1E7D5]/10" : ""}`}
+          >
+            <Link href="/places">الأماكن</Link>
           </Button>
 
           <Button
@@ -146,14 +155,14 @@ export function Navbar() {
               className="w-[min(86vw,22rem)] border-[#C79A3E]/25 bg-[#2B1D14] p-6 text-[#F1E7D5] sm:max-w-xs"
             >
               <SheetHeader className="border-b border-[#C79A3E]/20 pb-5 text-right">
-                <SheetTitle className="font-[Reem_Kufi] text-xl text-[#F1E7D5]">
+                <SheetTitle className="font-heading text-xl text-[#F1E7D5]">
                   SURA
                 </SheetTitle>
-                <SheetDescription className="text-[#F1E7D5]/60 font-[El_Messiri]">
+                <SheetDescription className="text-[#F1E7D5]/60 font-sans">
                   استكشف سوريا
                 </SheetDescription>
               </SheetHeader>
-              <div className="mt-6 flex flex-col gap-2 font-[El_Messiri]">
+              <div className="mt-6 flex flex-col gap-2 font-sans">
                 <MobileNavLink
                   href="/about"
                   active={location === "/about"}
@@ -246,3 +255,4 @@ function MobileNavLink({
     </Link>
   );
 }
+

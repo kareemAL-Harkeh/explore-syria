@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -84,7 +84,7 @@ export function CityImageCarousel({
             <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#C79A3E]/35 bg-[#2B1D14]/45 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#C79A3E] backdrop-blur-sm">
               City Guide
             </span>
-            <h1 className="font-[Reem_Kufi] text-3xl text-[#F1E7D5] md:text-5xl">
+            <h1 className="font-heading text-3xl text-[#F1E7D5] md:text-5xl">
               {cityNameArabic}
             </h1>
             <p className="mt-2 text-sm text-[#F1E7D5]/75 md:text-base">
@@ -134,3 +134,5 @@ export function CityImageCarousel({
     </div>
   );
 }
+
+

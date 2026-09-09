@@ -1,4 +1,4 @@
-// src/components/CraftShowcase.tsx
+﻿// src/components/CraftShowcase.tsx
 // New section: "حرفيّون على مرّ العصور" — the crafts Syria is known for.
 // Each tile is a placeholder for real photography (see comment below);
 // until then it uses a tinted gradient + the ornamental motif so the
@@ -59,10 +59,10 @@ export function CraftShowcase() {
     <section className="py-16 lg:py-20 bg-[#2B1D14]" dir="rtl">
       <div className="container mx-auto px-4">
         <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="text-xs tracking-[0.25em] text-[#C79A3E] font-semibold uppercase font-[El_Messiri]">
+          <span className="text-xs tracking-[0.25em] text-[#C79A3E] font-semibold uppercase font-sans">
             صنعة يد
           </span>
-          <h3 className="text-3xl lg:text-4xl font-bold text-[#F1E7D5] mt-2 font-[Reem_Kufi]">
+          <h3 className="text-3xl lg:text-4xl font-bold text-[#F1E7D5] mt-2 font-heading">
             حرفيّون على مرّ العصور
           </h3>
           <p className="text-[#F1E7D5]/60 mt-3 text-sm leading-relaxed">
@@ -101,7 +101,7 @@ export function CraftShowcase() {
                   </div>
 
                   <div className="absolute bottom-0 inset-x-0 p-4">
-                    <h4 className="font-[Reem_Kufi] font-bold text-[#F1E7D5] text-base mb-1">
+                    <h4 className="font-heading font-bold text-[#F1E7D5] text-base mb-1">
                       {craft.name}
                     </h4>
                     <p className="text-xs text-[#F1E7D5]/70 leading-relaxed">
@@ -117,3 +117,5 @@ export function CraftShowcase() {
     </section>
   );
 }
+
+

@@ -1,4 +1,4 @@
-// src/pages/Posts.tsx
+﻿// src/pages/Posts.tsx
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -239,10 +239,10 @@ export default function Posts() {
         {/* Header */}
         <div className="flex justify-between items-end mb-8">
           <div>
-            <h1 className="text-4xl font-bold text-[#2B1D14] mb-2 font-[Reem_Kufi]">
+            <h1 className="text-4xl font-bold text-[#2B1D14] mb-2 font-heading">
               متع ناظريك
             </h1>
-            <p className="text-[#2B1D14]/60 font-medium font-[El_Messiri]">
+            <p className="text-[#2B1D14]/60 font-medium font-sans">
               مأخوذ بعدسة الزوار
             </p>
           </div>
@@ -252,7 +252,7 @@ export default function Posts() {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => openModal()}
-              className="bg-[#A6432E] text-[#F1E7D5] px-6 py-3 rounded-2xl font-bold shadow-lg shadow-[#A6432E]/20 flex items-center gap-2 shrink-0 font-[El_Messiri]"
+              className="bg-[#A6432E] text-[#F1E7D5] px-6 py-3 rounded-2xl font-bold shadow-lg shadow-[#A6432E]/20 flex items-center gap-2 shrink-0 font-sans"
             >
               <PlusCircle size={20} />
               <span>نشر قصة</span>
@@ -266,7 +266,7 @@ export default function Posts() {
             onClick={() => setShowFilters((v) => !v)}
             className="w-full flex items-center justify-between px-5 py-4"
           >
-            <div className="flex items-center gap-2 text-[#2B1D14] font-bold font-[Reem_Kufi]">
+            <div className="flex items-center gap-2 text-[#2B1D14] font-bold font-heading">
               <SlidersHorizontal size={18} className="text-[#0F6E68]" />
               تصفية القصص
               {activeFilterCount > 0 && (
@@ -293,13 +293,13 @@ export default function Posts() {
               >
                 <div className="px-5 pb-5 pt-1 border-t border-[#2B1D14]/10 grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="text-xs font-semibold text-[#2B1D14]/60 mb-1 block font-[El_Messiri]">
+                    <label className="text-xs font-semibold text-[#2B1D14]/60 mb-1 block font-sans">
                       المحافظة
                     </label>
                     <select
                       value={cityFilter}
                       onChange={(e) => setCityFilter(e.target.value)}
-                      className="w-full bg-[#F1E7D5]/60 border border-[#2B1D14]/10 rounded-xl px-3 py-2 text-sm text-[#2B1D14] focus:ring-2 focus:ring-[#0F6E68]/30 focus:outline-none font-[El_Messiri]"
+                      className="w-full bg-[#F1E7D5]/60 border border-[#2B1D14]/10 rounded-xl px-3 py-2 text-sm text-[#2B1D14] focus:ring-2 focus:ring-[#0F6E68]/30 focus:outline-none font-sans"
                     >
                       <option value="">كل المحافظات</option>
                       {regions.map((region) => (
@@ -311,13 +311,13 @@ export default function Posts() {
                   </div>
 
                   <div>
-                    <label className="text-xs font-semibold text-[#2B1D14]/60 mb-1 block font-[El_Messiri]">
+                    <label className="text-xs font-semibold text-[#2B1D14]/60 mb-1 block font-sans">
                       الناشر
                     </label>
                     <select
                       value={authorFilter}
                       onChange={(e) => setAuthorFilter(e.target.value)}
-                      className="w-full bg-[#F1E7D5]/60 border border-[#2B1D14]/10 rounded-xl px-3 py-2 text-sm text-[#2B1D14] focus:ring-2 focus:ring-[#0F6E68]/30 focus:outline-none font-[El_Messiri]"
+                      className="w-full bg-[#F1E7D5]/60 border border-[#2B1D14]/10 rounded-xl px-3 py-2 text-sm text-[#2B1D14] focus:ring-2 focus:ring-[#0F6E68]/30 focus:outline-none font-sans"
                     >
                       <option value="">كل المستخدمين</option>
                       {authorOptions.map((author) => (
@@ -329,13 +329,13 @@ export default function Posts() {
                   </div>
 
                   <div>
-                    <label className="text-xs font-semibold text-[#2B1D14]/60 mb-1 block font-[El_Messiri]">
+                    <label className="text-xs font-semibold text-[#2B1D14]/60 mb-1 block font-sans">
                       الفئة
                     </label>
                     <select
                       value={categoryFilter}
                       onChange={(e) => setCategoryFilter(e.target.value)}
-                      className="w-full bg-[#F1E7D5]/60 border border-[#2B1D14]/10 rounded-xl px-3 py-2 text-sm text-[#2B1D14] focus:ring-2 focus:ring-[#0F6E68]/30 focus:outline-none font-[El_Messiri]"
+                      className="w-full bg-[#F1E7D5]/60 border border-[#2B1D14]/10 rounded-xl px-3 py-2 text-sm text-[#2B1D14] focus:ring-2 focus:ring-[#0F6E68]/30 focus:outline-none font-sans"
                     >
                       <option value="">كل الفئات</option>
                       {POST_CATEGORIES.map((cat) => (
@@ -351,7 +351,7 @@ export default function Posts() {
                   <div className="px-5 pb-4 flex justify-end">
                     <button
                       onClick={resetFilters}
-                      className="flex items-center gap-1.5 text-xs font-semibold text-[#A6432E] hover:opacity-70 transition-opacity font-[El_Messiri]"
+                      className="flex items-center gap-1.5 text-xs font-semibold text-[#A6432E] hover:opacity-70 transition-opacity font-sans"
                     >
                       <RotateCcw size={13} />
                       إعادة تعيين الفلاتر
@@ -371,7 +371,7 @@ export default function Posts() {
         ) : filteredPosts.length === 0 ? (
           <div className="text-center py-20 bg-white rounded-2xl border-2 border-dashed border-[#2B1D14]/15">
             <Search className="mx-auto mb-3 text-[#2B1D14]/30" size={32} />
-            <p className="text-[#2B1D14]/60 font-[El_Messiri]">
+            <p className="text-[#2B1D14]/60 font-sans">
               لا توجد قصص مطابقة للفلاتر المختارة.
             </p>
           </div>
@@ -393,14 +393,14 @@ export default function Posts() {
                   {/* Author Header */}
                   <div className="p-6 flex justify-between items-center">
                     <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-full bg-[#0F6E68]/10 flex items-center justify-center font-bold text-[#0F6E68] border-2 border-white shadow-sm font-[Reem_Kufi]">
+                      <div className="w-12 h-12 rounded-full bg-[#0F6E68]/10 flex items-center justify-center font-bold text-[#0F6E68] border-2 border-white shadow-sm font-heading">
                         {post.authorName?.[0] || "?"}
                       </div>
                       <div>
-                        <h3 className="font-bold text-[#2B1D14] leading-none font-[El_Messiri]">
+                        <h3 className="font-bold text-[#2B1D14] leading-none font-sans">
                           {post.authorName}
                         </h3>
-                        <span className="text-[11px] text-[#2B1D14]/40 font-medium uppercase tracking-wider font-[El_Messiri]">
+                        <span className="text-[11px] text-[#2B1D14]/40 font-medium uppercase tracking-wider font-sans">
                           {new Date(post.createdAt).toLocaleDateString("ar-SY")}
                         </span>
                       </div>
@@ -429,13 +429,13 @@ export default function Posts() {
 
                   {/* Content */}
                   <div className="px-6 pb-4">
-                    <h2 className="text-2xl font-bold text-[#2B1D14] mb-3 font-[Reem_Kufi]">
+                    <h2 className="text-2xl font-bold text-[#2B1D14] mb-3 font-heading">
                       {post.title}
                     </h2>
-                    <p className="text-[#2B1D14]/70 leading-relaxed text-sm font-[El_Messiri]">
+                    <p className="text-[#2B1D14]/70 leading-relaxed text-sm font-sans">
                       {post.content}
                     </p>
-                    <div className="flex flex-wrap items-center gap-2 mt-4 font-[El_Messiri]">
+                    <div className="flex flex-wrap items-center gap-2 mt-4 font-sans">
                       {post.regionName && (
                         <div className="flex items-center gap-1.5 text-[#0F6E68] text-xs font-bold bg-[#0F6E68]/8 w-fit px-3 py-1 rounded-full">
                           <MapPin size={12} /> {post.regionName}
@@ -459,7 +459,7 @@ export default function Posts() {
                   </div>
 
                   {/* Action Bar */}
-                  <div className="p-6 border-t border-[#2B1D14]/5 flex items-center gap-8 font-[El_Messiri]">
+                  <div className="p-6 border-t border-[#2B1D14]/5 flex items-center gap-8 font-sans">
                     <button
                       onClick={() => {
                         if (isAuthenticated) likeMutation.mutate(post.id);
@@ -483,10 +483,10 @@ export default function Posts() {
                   </div>
 
                   {/* Comments */}
-                  <div className="bg-[#F1E7D5]/40 p-6 space-y-4 font-[El_Messiri]">
+                  <div className="bg-[#F1E7D5]/40 p-6 space-y-4 font-sans">
                     {post.comments?.map((c) => (
                       <div key={c.id} className="flex gap-3 items-start group">
-                        <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-[10px] font-bold shadow-sm shrink-0 mt-1 text-[#0F6E68] font-[Reem_Kufi]">
+                        <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-[10px] font-bold shadow-sm shrink-0 mt-1 text-[#0F6E68] font-heading">
                           {c.userName?.[0] || "?"}
                         </div>
                         <div className="bg-white rounded-2xl rounded-tr-none p-3 shadow-sm flex-1 relative">
@@ -543,7 +543,7 @@ export default function Posts() {
         {/* Create/Edit Modal */}
         <AnimatePresence>
           {showModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-md bg-[#1C2430]/50 font-[El_Messiri]">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-md bg-[#1C2430]/50 font-sans">
               <motion.div
                 initial={{ opacity: 0, scale: 0.9, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -556,7 +556,7 @@ export default function Posts() {
                 >
                   <X size={24} />
                 </button>
-                <h2 className="text-2xl font-bold text-[#2B1D14] mb-8 font-[Reem_Kufi]">
+                <h2 className="text-2xl font-bold text-[#2B1D14] mb-8 font-heading">
                   {isEditing ? "تعديل المنشور" : "مشاركة مغامرة"}
                 </h2>
 
@@ -648,3 +648,4 @@ export default function Posts() {
     </div>
   );
 }
+

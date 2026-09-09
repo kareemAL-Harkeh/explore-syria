@@ -83,11 +83,12 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["var(--font-sans)"],
+        sans: ["Tajawal", "Segoe UI", "sans-serif"],
+        heading: ["Cairo", "system-ui", "sans-serif"],
+        cairo: ["Cairo", "sans-serif"],
+        tajawal: ["Tajawal", "sans-serif"],
         serif: ["var(--font-serif)"],
         mono: ["var(--font-mono)"],
-        Reem_Kufi: ['"Reem Kufi"', "sans-serif"],
-        El_Messiri: ['"El Messiri"', "sans-serif"],
       },
       keyframes: {
         "accordion-down": {

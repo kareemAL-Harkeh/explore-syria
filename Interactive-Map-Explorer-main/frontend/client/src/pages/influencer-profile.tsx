@@ -1,4 +1,4 @@
-// src/pages/InfluencerProfile.tsx
+﻿// src/pages/InfluencerProfile.tsx
 import React, { useMemo, useState } from "react";
 import { useRoute, Link } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -205,7 +205,7 @@ export default function InfluencerProfile() {
   }
 
   const isInfluencerProfile =
-    profileUser?.role === "Influencer" || userRole === "Influencer";
+    profileUser?.userRole === "Influencer" || userRole === "Influencer";
 
   return (
     <div className="min-h-screen bg-[#F1E7D5] text-[#2B1D14] py-12 px-4 sm:px-6 lg:px-8" dir="rtl">
@@ -231,20 +231,20 @@ export default function InfluencerProfile() {
                 <UserCircle2 className="h-12 w-12" />
               </div>
               <div>
-                <h1 className="font-[Reem_Kufi] text-2xl sm:text-3xl font-bold text-[#2B1D14]">
+                <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#2B1D14]">
                   {profileUser?.fullName || profileUser?.username || "صانع محتوى"}
                 </h1>
-                <p className="text-sm text-[#2B1D14]/70 font-[El_Messiri] flex items-center gap-1.5 mt-1">
+                <p className="text-sm text-[#2B1D14]/70 font-sans flex items-center gap-1.5 mt-1">
                   <Mail className="h-3.5 w-3.5 text-[#C79A3E]" />
                   {profileUser?.email || "صانع محتوى في منصة استكشف سوريا"}
                 </p>
                 <div className="mt-2 inline-flex items-center rounded-full bg-[#C79A3E]/15 border border-[#C79A3E]/30 px-3 py-0.5 text-xs font-semibold text-[#8C6212]">
-                  {profileUser?.role || "Influencer"}
+                  {profileUser?.userRole || "Influencer"}
                 </div>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#2B1D14]/10 bg-[#F1E7D5]/50 p-4 text-sm text-[#2B1D14]/80 space-y-1.5 font-[El_Messiri]">
+            <div className="rounded-2xl border border-[#2B1D14]/10 bg-[#F1E7D5]/50 p-4 text-sm text-[#2B1D14]/80 space-y-1.5 font-sans">
               <p className="flex items-center gap-2">
                 <MapPin className="h-4 w-4 text-[#A6432E]" />
                 <strong>الموقع:</strong> {profileUser?.address || "غير محدد"}
@@ -268,10 +268,10 @@ export default function InfluencerProfile() {
 
           <div className="mt-8 flex items-center justify-between border-t border-[#2B1D14]/10 pt-6">
             <div>
-              <h2 className="font-[Reem_Kufi] text-xl font-bold text-[#2B1D14]">
+              <h2 className="font-heading text-xl font-bold text-[#2B1D14]">
                 القصص والمنشورات
               </h2>
-              <p className="text-xs text-[#2B1D14]/60 font-[El_Messiri]">
+              <p className="text-xs text-[#2B1D14]/60 font-sans">
                 مستكشفات وقصص من حكايا المكان
               </p>
             </div>
@@ -291,7 +291,7 @@ export default function InfluencerProfile() {
         {/* Posts List */}
         <div className="space-y-8">
           {profilePosts.length === 0 ? (
-            <div className="rounded-[2rem] border border-dashed border-[#2B1D14]/20 bg-white/40 p-12 text-center text-[#2B1D14]/60 font-[El_Messiri]">
+            <div className="rounded-[2rem] border border-dashed border-[#2B1D14]/20 bg-white/40 p-12 text-center text-[#2B1D14]/60 font-sans">
               لا توجد قصص أو منشورات حالياً في هذا الملف.
             </div>
           ) : (
@@ -306,7 +306,7 @@ export default function InfluencerProfile() {
                       {post.authorName ? post.authorName[0] : "S"}
                     </div>
                     <div>
-                      <h3 className="font-[Reem_Kufi] font-bold text-[#2B1D14]">
+                      <h3 className="font-heading font-bold text-[#2B1D14]">
                         {post.authorName}
                       </h3>
                       <p className="text-xs text-[#2B1D14]/50">
@@ -337,10 +337,10 @@ export default function InfluencerProfile() {
                 </div>
 
                 <div className="px-6 pb-4">
-                  <h2 className="font-[Reem_Kufi] text-xl font-bold text-[#2B1D14]">
+                  <h2 className="font-heading text-xl font-bold text-[#2B1D14]">
                     {post.title}
                   </h2>
-                  <p className="mt-2 text-sm leading-7 text-[#2B1D14]/80 font-[El_Messiri]">
+                  <p className="mt-2 text-sm leading-7 text-[#2B1D14]/80 font-sans">
                     {post.content}
                   </p>
                   {(post.regionName || post.category) && (
@@ -369,7 +369,7 @@ export default function InfluencerProfile() {
                   </div>
                 )}
 
-                <div className="flex items-center justify-between border-t border-[#2B1D14]/10 p-5 text-sm text-[#2B1D14]/70 font-[El_Messiri]">
+                <div className="flex items-center justify-between border-t border-[#2B1D14]/10 p-5 text-sm text-[#2B1D14]/70 font-sans">
                   <div className="flex items-center gap-6">
                     <div className="flex items-center gap-1.5 text-rose-600">
                       <Heart className="h-4 w-4 fill-rose-600/20" />
@@ -392,7 +392,7 @@ export default function InfluencerProfile() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2B1D14]/60 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-[2rem] border border-[#2B1D14]/10 bg-[#F1E7D5] p-6 sm:p-8 shadow-2xl">
             <div className="mb-6 flex items-center justify-between border-b border-[#2B1D14]/10 pb-4">
-              <h2 className="font-[Reem_Kufi] text-xl font-bold text-[#2B1D14]">
+              <h2 className="font-heading text-xl font-bold text-[#2B1D14]">
                 تعديل الملف الشخصي
               </h2>
               <button
@@ -457,7 +457,7 @@ export default function InfluencerProfile() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2B1D14]/60 p-4 backdrop-blur-sm">
           <div className="w-full max-w-lg rounded-[2rem] border border-[#2B1D14]/10 bg-[#F1E7D5] p-6 sm:p-8 shadow-2xl">
             <div className="mb-6 flex items-center justify-between border-b border-[#2B1D14]/10 pb-4">
-              <h2 className="font-[Reem_Kufi] text-xl font-bold text-[#2B1D14]">
+              <h2 className="font-heading text-xl font-bold text-[#2B1D14]">
                 {isEditing ? "تعديل المنشور" : "نشر قصة جديدة"}
               </h2>
               <button
@@ -540,3 +540,4 @@ export default function InfluencerProfile() {
     </div>
   );
 }
+

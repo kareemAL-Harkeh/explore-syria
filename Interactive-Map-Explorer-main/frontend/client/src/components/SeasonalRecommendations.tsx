@@ -1,4 +1,4 @@
-// src/components/SeasonalRecommendations.tsx
+﻿// src/components/SeasonalRecommendations.tsx
 import { Sun, Snowflake } from "lucide-react";
 import { motion } from "framer-motion";
 import { OrnamentalMotif } from "@/components/OrnamentalMotif";
@@ -41,16 +41,16 @@ export function SeasonalRecommendations({
         <div className="flex items-center gap-2 mb-2 justify-center">
           <Icon size={16} style={{ color: theme.accent }} />
           <span
-            className="text-xs tracking-[0.25em] font-semibold uppercase font-[El_Messiri]"
+            className="text-xs tracking-[0.25em] font-semibold uppercase font-sans"
             style={{ color: theme.accent }}
           >
             {theme.label}
           </span>
         </div>
-        <h3 className="text-3xl lg:text-4xl font-bold text-[#2B1D14] mb-4 font-[Reem_Kufi] text-center">
+        <h3 className="text-3xl lg:text-4xl font-bold text-[#2B1D14] mb-4 font-heading text-center">
           {title}
         </h3>
-        <p className="text-[#2B1D14]/60 text-sm mb-10 max-w-xl text-center mx-auto leading-relaxed font-[El_Messiri]">
+        <p className="text-[#2B1D14]/60 text-sm mb-10 max-w-xl text-center mx-auto leading-relaxed font-sans">
           {subtitle}
         </p>
 
@@ -87,7 +87,7 @@ export function SeasonalRecommendations({
                 >
                   {item.tag}
                 </span>
-                <h4 className="font-bold text-[#2B1D14] font-[Reem_Kufi] mb-1">
+                <h4 className="font-bold text-[#2B1D14] font-heading mb-1">
                   {item.name}
                 </h4>
                 <p className="text-xs text-[#2B1D14]/60 leading-relaxed">
@@ -101,3 +101,5 @@ export function SeasonalRecommendations({
     </section>
   );
 }
+
+

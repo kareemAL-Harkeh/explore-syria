@@ -1,4 +1,4 @@
-// src/components/scrollytelling/StoryVisual.tsx
+﻿// src/components/scrollytelling/StoryVisual.tsx
 import { OrnamentalMotif } from "@/components/OrnamentalMotif";
 
 interface StoryVisualProps {
@@ -33,7 +33,7 @@ export function StoryVisual({
         {!fullBleed && (
           <>
             <div className="absolute inset-0 bg-gradient-to-t from-[#1C2430]/50 via-transparent to-transparent" />
-            <span className="absolute bottom-5 right-5 text-xs text-[#F1E7D5]/70 font-[El_Messiri]">
+            <span className="absolute bottom-5 right-5 text-xs text-[#F1E7D5]/70 font-sans">
               {String(index + 1).padStart(2, "0")}
             </span>
           </>
@@ -56,10 +56,12 @@ export function StoryVisual({
         className="opacity-20"
       />
       {!fullBleed && (
-        <span className="absolute bottom-5 right-5 text-xs text-[#F1E7D5]/40 font-[El_Messiri]">
+        <span className="absolute bottom-5 right-5 text-xs text-[#F1E7D5]/40 font-sans">
           {String(index + 1).padStart(2, "0")}
         </span>
       )}
     </div>
   );
 }
+
+

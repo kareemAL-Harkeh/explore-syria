@@ -1,4 +1,4 @@
-// src/pages/CityDetail.tsx
+﻿// src/pages/CityDetail.tsx
 import { useEffect, useMemo } from "react";
 import { Link, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -177,7 +177,7 @@ export default function CityDetail() {
       <div className="min-h-screen bg-[#F1E7D5] px-4 py-20" dir="rtl">
         <div className="mx-auto max-w-xl rounded-[1.5rem] border border-[#2B1D14]/10 bg-white/40 p-8 text-center shadow-sm">
           <OrnamentalMotif size={56} color="#A6432E" className="mx-auto mb-4" />
-          <h1 className="font-[Reem_Kufi] text-3xl text-[#2B1D14]">
+          <h1 className="font-heading text-3xl text-[#2B1D14]">
             المدينة غير موجودة
           </h1>
           <p className="mt-3 text-sm text-[#2B1D14]/70">
@@ -211,10 +211,10 @@ export default function CityDetail() {
 
           <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr]">
             <div>
-              <h2 className="font-[Reem_Kufi] text-3xl text-[#2B1D14] md:text-4xl">
+              <h2 className="font-heading text-3xl text-[#2B1D14] md:text-4xl">
                 {documentation.heading}
               </h2>
-              <div className="mt-6 space-y-5 text-base leading-8 text-[#2B1D14]/80 font-[El_Messiri]">
+              <div className="mt-6 space-y-5 text-base leading-8 text-[#2B1D14]/80 font-sans">
                 {documentation.paragraphs.map((paragraph, index) => (
                   <p key={`${paragraph}-${index}`}>{paragraph}</p>
                 ))}
@@ -232,19 +232,19 @@ export default function CityDetail() {
               <div className="space-y-4 text-sm text-[#2B1D14]/80">
                 <div className="flex items-center justify-between gap-3 border-b border-[#2B1D14]/10 pb-3">
                   <span className="text-[#2B1D14]/60">الاسم</span>
-                  <span className="font-[Reem_Kufi] text-lg text-[#2B1D14]">
+                  <span className="font-heading text-lg text-[#2B1D14]">
                     {city.nameArabic}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-3 border-b border-[#2B1D14]/10 pb-3">
                   <span className="text-[#2B1D14]/60">المحافظة</span>
-                  <span className="font-[El_Messiri] text-sm text-[#2B1D14]">
+                  <span className="font-sans text-sm text-[#2B1D14]">
                     {city.regionNameArabic || city.regionId}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-3 border-b border-[#2B1D14]/10 pb-3">
                   <span className="text-[#2B1D14]/60">نوع الموقع</span>
-                  <span className="font-[El_Messiri] text-sm text-[#2B1D14]">
+                  <span className="font-sans text-sm text-[#2B1D14]">
                     مدينة تاريخية
                   </span>
                 </div>
@@ -280,7 +280,7 @@ export default function CityDetail() {
                 <Compass size={13} />
                 highlights
               </div>
-              <h2 className="font-[Reem_Kufi] text-3xl text-[#2B1D14]">
+              <h2 className="font-heading text-3xl text-[#2B1D14]">
                 {cityPlaces.length > 0 ? "أبرز الأماكن والتجارب" : "أماكن قادمة"}
               </h2>
             </div>
@@ -288,7 +288,7 @@ export default function CityDetail() {
 
           {cityPlaces.length === 0 && (
             <div className="rounded-[1.5rem] border border-dashed border-[#2B1D14]/20 bg-white/35 p-8 text-center shadow-sm">
-              <p className="font-[Reem_Kufi] text-2xl text-[#2B1D14]">
+              <p className="font-heading text-2xl text-[#2B1D14]">
                 ستضاف أماكن جديدة قريبًا
               </p>
               <p className="mt-3 text-sm text-[#2B1D14]/70">
@@ -323,3 +323,4 @@ export default function CityDetail() {
     </div>
   );
 }
+
