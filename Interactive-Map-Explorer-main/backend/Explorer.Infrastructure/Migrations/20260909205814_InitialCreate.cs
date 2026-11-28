@@ -237,7 +237,9 @@ namespace Explorer.Infrastructure.Migrations
                     NameArabic = table.Column<string>(type: "text", nullable: false),
                     Description = table.Column<string>(type: "text", nullable: false),
                     Category = table.Column<string>(type: "text", nullable: false),
-                    ImageUrl = table.Column<string>(type: "text", nullable: true)
+                    ImageUrl = table.Column<string>(type: "text", nullable: true),
+                    Latitude = table.Column<double>(type: "double precision", nullable: true),
+                    Longitude = table.Column<double>(type: "double precision", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -292,26 +294,6 @@ namespace Explorer.Infrastructure.Migrations
                 });
 
             migrationBuilder.InsertData(
-                table: "AspNetRoles",
-                columns: new[] { "Id", "ConcurrencyStamp", "Name", "NormalizedName" },
-                values: new object[,]
-                {
-                    { "roles-admin-guid-001", "f622fb39-fd6e-48cc-b89a-bbbb52ad8b85", "Admin", "ADMIN" },
-                    { "roles-influencer-guid-003", "7f396dce-d716-4f96-9fc7-7277bf551dce", "Influencer", "INFLUENCER" },
-                    { "roles-user-guid-002", "5934747d-46b1-43a8-81e8-2f2eaeda315d", "User", "USER" }
-                });
-
-            migrationBuilder.InsertData(
-                table: "AspNetUsers",
-                columns: new[] { "Id", "AccessFailedCount", "Address", "ConcurrencyStamp", "CreatedAt", "DateOfBirth", "Email", "EmailConfirmed", "FullName", "LockoutEnabled", "LockoutEnd", "NormalizedEmail", "NormalizedUserName", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "SecurityStamp", "TwoFactorEnabled", "UserName", "UserRole" },
-                values: new object[,]
-                {
-                    { "user-admin-001", 0, "Damascus Head Office", "STATIC-CONCURRENCY-FOR-ADMIN-USER-001", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), new DateTime(1995, 5, 15, 0, 0, 0, 0, DateTimeKind.Utc), "admin@interactive-map.local", true, "System Administrator", false, null, "ADMIN@INTERACTIVE-MAP.LOCAL", "ADMIN@INTERACTIVE-MAP.LOCAL", "AQAAAAIAAYagAAAAELuvQDGH4tqeR0LFRU1aermZZkUqopeCUW0SDB3eUTykeiG6I7pVnC81saaAN1+Z5A==", null, false, "STATIC-STAMP-FOR-ADMIN-USER-001", false, "admin@interactive-map.local", "Admin" },
-                    { "user-influencer-003", 0, "Latakia, Syria", "STATIC-CONCURRENCY-FOR-INFLUENCER-USER-003", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), new DateTime(1998, 3, 10, 0, 0, 0, 0, DateTimeKind.Utc), "traveler.syria@influencers.local", true, "Syrian Explorer Influencer", false, null, "TRAVELER.SYRIA@INFLUENCERS.LOCAL", "TRAVELER.SYRIA@INFLUENCERS.LOCAL", "AQAAAAIAAYagAAAAEIxUZyA0Mm7cGxUVIcZ4xxT7MSEQ0podGdcRjNacYeVMNBA/nH53iGv6YP9CSvXobg==", null, false, "STATIC-STAMP-FOR-INFLUENCER-USER-003", false, "traveler.syria@influencers.local", "Influencer" },
-                    { "user-standard-002", 0, "Aleppo, Syria", "STATIC-CONCURRENCY-FOR-STANDARD-USER-002", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), new DateTime(2001, 8, 20, 0, 0, 0, 0, DateTimeKind.Utc), "kareem@explorer.local", true, "Kareem Firas", false, null, "KAREEM@EXPLORER.LOCAL", "KAREEM@EXPLORER.LOCAL", "AQAAAAIAAYagAAAAEH0JC18OZVOmGUdWejhxMvA4u8Dnn3Iut6jA8sQnGhHqGkXfZJf5D0NuoR7kWKPDSw==", null, false, "STATIC-STAMP-FOR-STANDARD-USER-002", false, "kareem@explorer.local", "User" }
-                });
-
-            migrationBuilder.InsertData(
                 table: "Regions",
                 columns: new[] { "Id", "Description", "Highlights", "ImageUrl", "Name", "NameArabic" },
                 values: new object[,]
@@ -330,16 +312,6 @@ namespace Explorer.Infrastructure.Migrations
                     { "quneitra", "Located in the scenic Golan Heights region...", new[] { "Golan Heights Views" }, null, "Quneitra", "القنيطرة" },
                     { "rif-dimashq", "The countryside surrounding Damascus...", new[] { "Maalula" }, null, "Rif Dimashq", "ريف دمشق" },
                     { "tartus", "A historic coastal city...", new[] { "Arwad Island" }, null, "Tartus", "طرطوس" }
-                });
-
-            migrationBuilder.InsertData(
-                table: "AspNetUserRoles",
-                columns: new[] { "RoleId", "UserId" },
-                values: new object[,]
-                {
-                    { "roles-admin-guid-001", "user-admin-001" },
-                    { "roles-influencer-guid-003", "user-influencer-003" },
-                    { "roles-user-guid-002", "user-standard-002" }
                 });
 
             migrationBuilder.InsertData(
@@ -412,114 +384,100 @@ namespace Explorer.Infrastructure.Migrations
                 });
 
             migrationBuilder.InsertData(
-                table: "Posts",
-                columns: new[] { "Id", "AuthorId", "AuthorName", "Category", "Content", "CreatedAt", "ImageUrl", "RegionId", "Title" },
-                values: new object[,]
-                {
-                    { new Guid("00000000-0000-0000-0000-000000000001"), "user-influencer-003", "Syrian Explorer Influencer", "تاريخية", "الجامع الأموي، الشوارع المرصوفة بالحصى، ورائحة الياسمين الدمشقي التي تفوح من بيوتها الأثرية. جولة لا تُنسى في أقدم عاصمة مأهولة في التاريخ.", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "/umayyad.jpg", "damascus", "سحر دمشق القديمة وحاراتها التاريخية" },
-                    { new Guid("00000000-0000-0000-0000-000000000002"), "user-admin-001", "System Administrator", "قلاع", "تعتبر قلعة حلب إحدى أقدم وأكبر القلاع في العالم. صمدت عبر العصور لتشهد على عظمة الحضارات التي مرت على هذه المدينة العريقة.", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800", "aleppo", "شموخ قلعة حلب التاريخية" }
-                });
-
-            migrationBuilder.InsertData(
-                table: "Comments",
-                columns: new[] { "Id", "CreatedAt", "PostId", "Text", "UserId", "UserName" },
-                values: new object[] { new Guid("00000000-0000-0000-0000-100000000001"), new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), new Guid("00000000-0000-0000-0000-000000000001"), "مكان ساحر جداً، تصوير رائع كوتش!", "user-standard-002", "Kareem Firas" });
-
-            migrationBuilder.InsertData(
                 table: "Places",
-                columns: new[] { "Id", "Category", "CityId", "Description", "ImageUrl", "Name", "NameArabic" },
+                columns: new[] { "Id", "Category", "CityId", "Description", "ImageUrl", "Latitude", "Longitude", "Name", "NameArabic" },
                 values: new object[,]
                 {
-                    { "aleppo-al-jdeideh", "cultural", "aleppo-city", "Historic Ottoman quarter with courtyard mansions like Beit Ghazaleh.", null, "Al-Jdeideh Quarter", "حي الجديدة والتراثيات" },
-                    { "aleppo-citadel", "historical", "aleppo-city", "One of the oldest and largest castles worldwide, sitting atop a huge mound.", null, "Citadel of Aleppo", "قلعة حلب" },
-                    { "aleppo-covered-souks", "cultural", "aleppo-city", "World's longest covered historic market network spanning 13 km.", null, "Ancient Covered Souks", "أسواق حلب القديمة" },
-                    { "aleppo-cyrrhus", "archaeological", "aleppo-city", "Roman site featuring a well-preserved theater, bridges, and pyramid tomb.", null, "Cyrrhus (Nebi Houri)", "موقع نبي هوري" },
-                    { "aleppo-kafr-janneh", "nature", "aleppo-azaz", "Scenic mountain resort area with restaurants near waterfalls and woods.", null, "Kafr Janneh Waterfalls", "شلالات كفرجنة" },
-                    { "aleppo-midanki-lake", "nature", "aleppo-afrin", "Freshwater reservoir surrounded by olive groves, popular for recreation.", null, "Lake Midanki", "بحيرة ميدانكي" },
-                    { "aleppo-st-simeon", "historical", "aleppo-darat-izza", "Byzantine basilica surrounding the pillar of St. Simeon Stylites.", null, "Church of St. Simeon Stylites", "دير القديس سمعان العمودي" },
-                    { "as-suwayda-al-qurya-monument", "cultural", "as-suwayda-al-qurya", "National shrine and museum of Sultan Pasha al-Atrash.", null, "Al-Qurya Martyrs Monument", "صرح الشهداء (القريّا)" },
-                    { "as-suwayda-ariqa-cave", "nature", "suwayda-city", "Natural volcanic lava tube cave system.", null, "Ariqa Lava Cave", "مغارة عريقة البازلتية" },
-                    { "as-suwayda-dahr-al-jabal", "nature", "suwayda-city", "Highland plateau with apple orchards, dams, and mountain retreats.", null, "Dahr al-Jabal Heights", "ظهر الجبل" },
-                    { "as-suwayda-qanawat-site", "archaeological", "as-suwayda-qanawat", "Decapolis city with Roman temples (Serai) nestled in oak trees.", null, "Qanawat (Canatha)", "موقع قنوات الأثري" },
-                    { "as-suwayda-salkhad-castle", "historical", "as-suwayda-salkhad", "Ayyubid basalt fortress built on a volcanic hill.", null, "Salkhad Castle", "قلعة صلخد" },
-                    { "as-suwayda-shahba-site", "archaeological", "as-suwayda-shahba", "Roman imperial town with theater, baths, and mosaic museum.", null, "Shahba (Philippopolis)", "موقع وآثار شهبا" },
-                    { "damascus-al-hamidiyah", "cultural", "damascus-city", "Famous covered bazaar leading to the Roman Temple of Jupiter arches.", null, "Al-Hamidiyah Souk", "سوق الحميدية" },
-                    { "damascus-azm-palace", "cultural", "damascus-city", "Pinnacle of Ottoman-Damascene residential architecture and folk museum.", null, "Azm Palace", "قصر العظم" },
-                    { "damascus-citadel", "historical", "damascus-city", "Ayyubid-Mamluk medieval fortress at the corner of the Old City.", null, "Citadel of Damascus", "قلعة دمشق" },
-                    { "damascus-mount-qasioun", "nature", "damascus-city", "Mountain overlooking Damascus offering iconic panoramic city views.", null, "Mount Qasioun Lookout", "جبل قاسيون" },
-                    { "damascus-old-city", "cultural", "damascus-city", "UNESCO ancient city with stone alleys, courtyards, and Roman gates.", null, "Old Damascus & City Walls", "دمشق القديمة وأسوارها" },
-                    { "damascus-st-ananias", "cultural", "damascus-city", "Underground ancient church linked to the conversion of St. Paul.", null, "Chapel of Saint Ananias", "كنيسة القديس حنانيا" },
-                    { "damascus-tekkiye-sulaymaniyya", "cultural", "damascus-city", "Sinan-designed Ottoman complex housing a handicraft market.", null, "Tekkiye Sulaymaniyya", "التكية السليمانية" },
-                    { "damascus-umayyad-mosque", "cultural", "damascus-city", "Masterpiece of Islamic architecture with golden mosaics and shrines.", null, "Umayyad Mosque", "الجامع الأموي الكبير" },
-                    { "daraa-bosra-amphitheater", "archaeological", "daraa-busra-al-sham", "World's most complete black basalt Roman theater inside an Ayyubid citadel.", null, "Bosra Citadel & Roman Theater", "مسرح وقلعة بصرى الشام" },
-                    { "daraa-izra-st-george", "cultural", "daraa-izra", "One of the oldest continuously operating churches in the world (515 AD).", null, "St. George Church Izra", "كنيسة مار جرجس بإزرع" },
-                    { "daraa-muzeirib-lake", "nature", "daraa-muzeirib", "Freshwater lake surrounded by greenery and fishing boats.", null, "Muzeirib Lake", "بحيرة ومتنزه المزيريب" },
-                    { "daraa-omari-mosque", "historical", "daraa-busra-al-sham", "Early Islamic mosque and Byzantine monk cell in basalt stone.", null, "Al-Omari Mosque & Bahira Monastery", "الجامع العمري ودير بحيرى" },
-                    { "daraa-tell-shehab-falls", "nature", "daraa-tell-shehab", "Natural waterfall dropping into a green gorge with old watermills.", null, "Tell Shehab Waterfalls", "شلالات وتل شهاب" },
-                    { "daraa-yarmouk-valley", "nature", "daraa-city", "Lush gorges with green hills, olive trees, and banana groves.", null, "Yarmouk Basin Valley", "وادي اليرموك" },
-                    { "deir-ez-zor-dura-europos", "archaeological", "deir-ez-zor-al-bukamal", "The 'Pompeii of the East', ancient city with early church and synagogue frescoes.", null, "Dura-Europos", "دورا أوروبوس" },
-                    { "deir-ez-zor-hanging-bridge", "cultural", "deir-ez-zor-city", "Iconic pedestrian bridge built in 1927 over the Euphrates River.", null, "Suspension Bridge", "الجسر المعلق" },
-                    { "deir-ez-zor-hawijat-sakr", "nature", "deir-ez-zor-city", "Lush island in the middle of the Euphrates with riverfront parks.", null, "Hawijat Sakr River Island", "حويجة صكر والجزر النهرية" },
-                    { "deir-ez-zor-mari", "archaeological", "deir-ez-zor-al-bukamal", "Bronze Age superpower famous for Zimri-Lim's palace and tablet archives.", null, "Mari (Tell Hariri)", "مملكة ماري (تل الحريري)" },
-                    { "deir-ez-zor-rahba-castle", "historical", "deir-ez-zor-al-mayadin", "Islamic fortress atop a hill overlooking the Euphrates valley.", null, "Rahba Castle", "قلعة الرحبة" },
-                    { "hama-apamea", "archaeological", "hama-al-ghab", "Greco-Roman city featuring a 2km long main street with spiral columns.", null, "Apamea Colonnade", "آثار وأعمدة أفاميا" },
-                    { "hama-azm-palace", "cultural", "hama-city", "Ottoman architectural masterpiece with marble halls and fountains.", null, "Azm Palace of Hama", "قصر العظم بحماة" },
-                    { "hama-masyaf-castle", "historical", "hama-masyaf", "Mountain fortress famous as the historic headquarters of the Ismailis.", null, "Masyaf Castle", "قلعة مصياف" },
-                    { "hama-norias", "cultural", "hama-city", "World's largest historic wooden water wheels along the Orontes river.", null, "Norias of Hama", "نواعير حماة" },
-                    { "hama-qasr-ibn-wardan", "archaeological", "hama-al-hamraa", "6th-century Byzantine complex built of black basalt and red brick.", null, "Qasr Ibn Wardan", "قصر ابن وردان" },
-                    { "hama-taybat-mosaic", "cultural", "hama-taybat-al-imam", "Largest intact Byzantine floor mosaic in the world from the 5th century.", null, "Taybat al-Imam Mosaic", "لوحة فسيفساء طيبة الإمام" },
-                    { "hama-wadi-al-uyoun", "nature", "hama-wadi-al-uyoun", "Mountain valley town featuring dozens of waterfalls and natural springs.", null, "Wadi al-Uyoun", "وادي العيون" },
-                    { "hasakah-ain-diwar-bridge", "historical", "hasakah-al-malikiyah", "Basalt Roman bridge near the Tigris carved with zodiac symbols.", null, "Ain Diwar Roman Bridge", "جسر عين ديوار البازلتي" },
-                    { "hasakah-jabal-abd-al-aziz", "nature", "hasakah-city", "Mountainous nature reserve covered with wild pistachio trees.", null, "Jabal Abd al-Aziz Nature Reserve", "محمية جبل عبد العزيز" },
-                    { "hasakah-ras-al-ain-springs", "nature", "hasakah-ras-al-ain", "Cluster of natural hot and sulfur springs, historical source of Khabur River.", null, "Ras al-Ain Mineral Springs", "ينابيع رأس العين" },
-                    { "hasakah-tell-brak", "archaeological", "hasakah-city", "Early Mesopotamian city where thousands of alabaster 'eye idols' were found.", null, "Tell Brak (Eye Temple)", "تل براك (معبد العيون)" },
-                    { "hasakah-tell-halaf", "archaeological", "hasakah-ras-al-ain", "Ancient site giving its name to Halaf culture, famous for basalt statues.", null, "Tell Halaf (Guzana)", "تل حلف" },
-                    { "hasakah-tell-mozan", "archaeological", "hasakah-amuda", "Capital of the ancient Hurrians with royal palace and stone staircases.", null, "Tell Mozan (Urkesh)", "تل موزان (أوركيش)" },
-                    { "homs-fakhr-al-din-castle", "historical", "homs-palmyra", "13th-century hilltop castle with views of Palmyra oasis.", null, "Fakhr-al-Din al-Ma'ni Castle", "قلعة فخر الدين المعني" },
-                    { "homs-khalid-mosque", "cultural", "homs-city", "Ottoman-style grand mosque built with ablaq black-and-white stone.", null, "Khalid ibn al-Walid Mosque", "جامع خالد بن الوليد" },
-                    { "homs-krak-des-chevaliers", "historical", "homs-talkalakh", "The world's premier preserved Crusader castle and UNESCO site.", null, "Krak des Chevaliers", "قلعة الحصن" },
-                    { "homs-palmyra-ruins", "archaeological", "homs-palmyra", "UNESCO oasis city featuring the Colonnade, Theater, Tombs, and Bel Temple.", null, "Ancient Palmyra Ruins", "مدينة وآثار تدمر" },
-                    { "homs-st-george-monastery", "cultural", "homs-talkalakh", "6th-century monastery in Wadi al-Nasara holding rare icons.", null, "St. George Monastery Al-Humayra", "دير مار جرجس الحميراء" },
-                    { "homs-um-al-zennar", "cultural", "homs-city", "1st-century church holding the venerated Holy Belt of the Virgin Mary.", null, "Church of Saint Mary of the Holy Belt", "كنيسة أم زنار" },
-                    { "homs-wadi-al-nasara", "nature", "homs-talkalakh", "Scenic mountain resort valley including Marmarita and Al-Nasirah.", null, "Wadi al-Nasara (Valley of Christians)", "وادي النضارة (وادي النصارى)" },
-                    { "idlib-al-bara", "archaeological", "idlib-jabal-al-zawiya", "Largest Dead City in Idlib with stone houses, presses, and pyramid tombs.", null, "Al-Bara Dead City", "البارة" },
-                    { "idlib-ebla-site", "archaeological", "idlib-saraqib", "Capital of Ebla kingdom where thousands of cuneiform tablets were found.", null, "Ebla (Tell Mardikh)", "موقع إيبلا (تل مرديخ)" },
-                    { "idlib-harem-castle", "historical", "idlib-harem", "Historic castle built on a hilltop overlooking orchards and border plains.", null, "Harem Castle", "قلعة حارم" },
-                    { "idlib-harem-springs", "nature", "idlib-harem", "Freshwater natural springs surrounded by greenery and dining areas.", null, "Harem Springs", "عيون وحمامات حارم" },
-                    { "idlib-jabal-arbain", "nature", "idlib-ariha", "Resort town at the foot of Mt. Arba'in, surrounded by cherry groves.", null, "Ariha & Mt. Arba'in", "أريحا وجبل الأربعين" },
-                    { "idlib-qalb-lozeh", "archaeological", "idlib-city", "5th-century Syrian Byzantine church, prototype for Romanesque architecture.", null, "Qalb Lozeh Church", "كنيسة قلب لوزة" },
-                    { "latakia-jableh-amphitheater", "historical", "latakia-jableh", "One of the best-preserved Roman amphitheaters on the Syrian coast.", null, "Roman Theater of Jableh", "المسرح الروماني بجبلة" },
-                    { "latakia-kessab-town", "nature", "latakia-kessab", "Border town combining pine forest slopes with Mediterranean views.", null, "Kessab Town", "كسب" },
-                    { "latakia-mashqita-lakes", "nature", "latakia-mashqita", "Stunning lakes and pine islets surrounding the October 16th Dam.", null, "Mashqita Seven Lakes", "مشقيتا والبحيرات السبع" },
-                    { "latakia-ras-al-basit", "nature", "latakia-ras-al-basit", "Scenic coastal bay with calm waters suitable for swimming and diving.", null, "Ras al-Basit Cape", "رأس البسيط" },
-                    { "latakia-saladin-castle", "historical", "latakia-al-haffa", "UNESCO-listed mountain fortress surrounded by deep ravines.", null, "Citadel of Saladin", "قلعة صلاح الدين الأيوبي" },
-                    { "latakia-salnfa-resort", "nature", "latakia-salnfa", "Famous mountain resort with cool weather and views over Mt. Nabi Yunis.", null, "Salnfa Resort", "صلنفة" },
-                    { "latakia-ugarit", "archaeological", "latakia-ras-shamra", "Cradle of the first alphabet in history and site of the Royal Palace.", null, "Ugarit (Tell Ras Shamra)", "تل رأس شمرا (أوغاريت)" },
-                    { "latakia-wadi-qandil", "nature", "latakia-city", "Open beach with dark sand nestled between mountains and sea.", null, "Wadi Qandil Beach", "وادي قنديل" },
-                    { "quneitra-banyas-waterfalls", "nature", "quneitra-banyas", "Natural spring emerging from a mountain cave into lush waterfalls.", null, "Banias Springs & Waterfalls", "نبع وشلالات بانيas" },
-                    { "quneitra-birket-ram", "nature", "quneitra-city", "Natural circular crater lake surrounded by apple and cherry orchards.", null, "Birket Ram (Lake Ram)", "بحيرة مسعدة (بركة رام)" },
-                    { "quneitra-fawwar-spring", "nature", "quneitra-khan-arnabah", "Abundant freshwater spring forms a large pond lined with parks.", null, "Ras Nabaa al-Fawwar", "بركة رأس نبع الفوار" },
-                    { "quneitra-mount-hermon", "nature", "quneitra-city", "Highest peak in Syria, snow-capped and ideal for mountain scenery.", null, "Mount Hermon (Jabal al-Sheikh)", "جبل الشيخ (حرمون)" },
-                    { "quneitra-nimrod-fortress", "historical", "quneitra-banyas", "Massive Ayyubid-Mamluk castle overlooking the Hula valley.", null, "Nimrod Fortress (Subayba)", "قلعة الصبيبة (نمرود)" },
-                    { "quneitra-old-town", "historical", "quneitra-city", "Liberated regional capital housing the old Saraya and hospital.", null, "Liberated Quneitra City", "مدينة القنيطرة المحررة" },
-                    { "raqqa-great-mosque", "historical", "raqqa-city", "8th-century Abbasid mosque featuring a iconic round brick minaret.", null, "Great Mosque of Raqqa", "الجامع العتيق" },
-                    { "raqqa-lake-assad", "nature", "raqqa-al-tabqa", "Syria's largest reservoir lake, great for boat trips and fishing.", null, "Lake Assad & Tabqa Dam", "بحيرة الأسد وسد الفرات" },
-                    { "raqqa-qalat-jaabar", "historical", "raqqa-al-tabqa", "Castle turned island fortress in Lake Assad opposite Tabqa Dam.", null, "Qal'at Ja'bar", "قلعة جعبر" },
-                    { "raqqa-resafa", "archaeological", "raqqa-rasafa", "Desert city built of glowing gypsum stone with massive cisterns.", null, "Resafa (Sergiopolis)", "آثار الرصافة" },
-                    { "raqqa-walls-baghdad-gate", "historical", "raqqa-city", "Abbasid-era mud-brick walls and the grand historical Baghdad Gate.", null, "Raqqa Walls & Baghdad Gate", "أسوار الرقة وباب بغداد" },
-                    { "rif-dimashq-ain-fijah", "nature", "rif-dimashq-wadi-barada", "Picturesque gorge along Barada River with riverside restaurants.", null, "Wadi Barada & Ain Fijah", "وادي بردى وعين الفيجة" },
-                    { "rif-dimashq-bloudan-resort", "nature", "rif-dimashq-bloudan", "Cool mountain towns famous for fresh air, orchards, and restaurants.", null, "Bloudan & Zabadani Resorts", "مصايف بلودان والزبداني" },
-                    { "rif-dimashq-maalula-village", "cultural", "rif-dimashq-maalula", "Mountain town with St. Thecla Gorge and St. Sergius Monastery.", null, "Maalula Village & Monasteries", "بلدة ومعالم معلولة" },
-                    { "rif-dimashq-mousa-cave", "nature", "rif-dimashq-bloudan", "Mountain cave with an underground lake navigable by small boats.", null, "Mousa Cave Bloudan", "مغارة موسى" },
-                    { "rif-dimashq-saidnaya-monastery", "cultural", "rif-dimashq-saidnaya", "6th-century Byzantine hilltop pilgrimage monastery.", null, "Convent of Our Lady of Saidnaya", "دير سيدة صيدنايا" },
-                    { "rif-dimashq-sayyida-zeinab", "cultural", "rif-dimashq-sayyida-zeinab", "Grand Islamic shrine featuring golden domes and mosaic mirror halls.", null, "Sayyida Zeinab Shrine", "مقام السيدة زينب" },
-                    { "tartus-amrit-site", "archaeological", "tartus-city", "Ancient Phoenician site featuring a rock-cut water temple and stadium.", null, "Amrit Archaeological Site", "عمريت الأثري" },
-                    { "tartus-arwad-island", "historical", "tartus-arwad", "Syria's only inhabited island, famous for ship-building and sea fort.", null, "Arwad Island & Citadel", "جزيرة وقلعة أرواد" },
-                    { "tartus-dreikish-springs", "nature", "tartus-dreikish", "Capital of mineral water in Syria, surrounded by red-roofed houses.", null, "Dreikish Mineral Springs", "الدريكيش ونبعها" },
-                    { "tartus-dwayyat-cave", "nature", "tartus-mishta-al-halo", "Limestone cave known for stalactites, stalagmites, and light shafts.", null, "Dwayyat Cave", "مغارة الضوايات" },
-                    { "tartus-marqab-castle", "historical", "tartus-baniyas", "Massive black basalt Knights Hospitaller castle overlooking the sea.", null, "Marqab Castle (Margat)", "قلعة المرقب" },
-                    { "tartus-mishta-al-halo", "nature", "tartus-mishta-al-halo", "Famous mountain summer resort town with lush greenery and hotels.", null, "Mishta al-Halo Resort", "مشتى الحلو" },
-                    { "tartus-safita-tower", "historical", "tartus-safita", "Crusader keep housing a church below and military hall above.", null, "White Tower of Safita", "برج صافيتا (البرج الأبيض)" }
+                    { "aleppo-al-jdeideh", "cultural", "aleppo-city", "Historic Ottoman quarter with courtyard mansions like Beit Ghazaleh.", null, null, null, "Al-Jdeideh Quarter", "حي الجديدة والتراثيات" },
+                    { "aleppo-citadel", "historical", "aleppo-city", "One of the oldest and largest castles worldwide, sitting atop a huge mound.", null, null, null, "Citadel of Aleppo", "قلعة حلب" },
+                    { "aleppo-covered-souks", "cultural", "aleppo-city", "World's longest covered historic market network spanning 13 km.", null, null, null, "Ancient Covered Souks", "أسواق حلب القديمة" },
+                    { "aleppo-cyrrhus", "archaeological", "aleppo-city", "Roman site featuring a well-preserved theater, bridges, and pyramid tomb.", null, null, null, "Cyrrhus (Nebi Houri)", "موقع نبي هوري" },
+                    { "aleppo-kafr-janneh", "nature", "aleppo-azaz", "Scenic mountain resort area with restaurants near waterfalls and woods.", null, null, null, "Kafr Janneh Waterfalls", "شلالات كفرجنة" },
+                    { "aleppo-midanki-lake", "nature", "aleppo-afrin", "Freshwater reservoir surrounded by olive groves, popular for recreation.", null, null, null, "Lake Midanki", "بحيرة ميدانكي" },
+                    { "aleppo-st-simeon", "historical", "aleppo-darat-izza", "Byzantine basilica surrounding the pillar of St. Simeon Stylites.", null, null, null, "Church of St. Simeon Stylites", "دير القديس سمعان العمودي" },
+                    { "as-suwayda-al-qurya-monument", "cultural", "as-suwayda-al-qurya", "National shrine and museum of Sultan Pasha al-Atrash.", null, null, null, "Al-Qurya Martyrs Monument", "صرح الشهداء (القريّا)" },
+                    { "as-suwayda-ariqa-cave", "nature", "suwayda-city", "Natural volcanic lava tube cave system.", null, null, null, "Ariqa Lava Cave", "مغارة عريقة البازلتية" },
+                    { "as-suwayda-dahr-al-jabal", "nature", "suwayda-city", "Highland plateau with apple orchards, dams, and mountain retreats.", null, null, null, "Dahr al-Jabal Heights", "ظهر الجبل" },
+                    { "as-suwayda-qanawat-site", "archaeological", "as-suwayda-qanawat", "Decapolis city with Roman temples (Serai) nestled in oak trees.", null, null, null, "Qanawat (Canatha)", "موقع قنوات الأثري" },
+                    { "as-suwayda-salkhad-castle", "historical", "as-suwayda-salkhad", "Ayyubid basalt fortress built on a volcanic hill.", null, null, null, "Salkhad Castle", "قلعة صلخد" },
+                    { "as-suwayda-shahba-site", "archaeological", "as-suwayda-shahba", "Roman imperial town with theater, baths, and mosaic museum.", null, null, null, "Shahba (Philippopolis)", "موقع وآثار شهبا" },
+                    { "damascus-al-hamidiyah", "cultural", "damascus-city", "Famous covered bazaar leading to the Roman Temple of Jupiter arches.", null, null, null, "Al-Hamidiyah Souk", "سوق الحميدية" },
+                    { "damascus-azm-palace", "cultural", "damascus-city", "Pinnacle of Ottoman-Damascene residential architecture and folk museum.", null, null, null, "Azm Palace", "قصر العظم" },
+                    { "damascus-citadel", "historical", "damascus-city", "Ayyubid-Mamluk medieval fortress at the corner of the Old City.", null, null, null, "Citadel of Damascus", "قلعة دمشق" },
+                    { "damascus-mount-qasioun", "nature", "damascus-city", "Mountain overlooking Damascus offering iconic panoramic city views.", null, null, null, "Mount Qasioun Lookout", "جبل قاسيون" },
+                    { "damascus-old-city", "cultural", "damascus-city", "UNESCO ancient city with stone alleys, courtyards, and Roman gates.", null, null, null, "Old Damascus & City Walls", "دمشق القديمة وأسوارها" },
+                    { "damascus-st-ananias", "cultural", "damascus-city", "Underground ancient church linked to the conversion of St. Paul.", null, null, null, "Chapel of Saint Ananias", "كنيسة القديس حنانيا" },
+                    { "damascus-tekkiye-sulaymaniyya", "cultural", "damascus-city", "Sinan-designed Ottoman complex housing a handicraft market.", null, null, null, "Tekkiye Sulaymaniyya", "التكية السليمانية" },
+                    { "damascus-umayyad-mosque", "cultural", "damascus-city", "Masterpiece of Islamic architecture with golden mosaics and shrines.", null, null, null, "Umayyad Mosque", "الجامع الأموي الكبير" },
+                    { "daraa-bosra-amphitheater", "archaeological", "daraa-busra-al-sham", "World's most complete black basalt Roman theater inside an Ayyubid citadel.", null, null, null, "Bosra Citadel & Roman Theater", "مسرح وقلعة بصرى الشام" },
+                    { "daraa-izra-st-george", "cultural", "daraa-izra", "One of the oldest continuously operating churches in the world (515 AD).", null, null, null, "St. George Church Izra", "كنيسة مار جرجس بإزرع" },
+                    { "daraa-muzeirib-lake", "nature", "daraa-muzeirib", "Freshwater lake surrounded by greenery and fishing boats.", null, null, null, "Muzeirib Lake", "بحيرة ومتنزه المزيريب" },
+                    { "daraa-omari-mosque", "historical", "daraa-busra-al-sham", "Early Islamic mosque and Byzantine monk cell in basalt stone.", null, null, null, "Al-Omari Mosque & Bahira Monastery", "الجامع العمري ودير بحيرى" },
+                    { "daraa-tell-shehab-falls", "nature", "daraa-tell-shehab", "Natural waterfall dropping into a green gorge with old watermills.", null, null, null, "Tell Shehab Waterfalls", "شلالات وتل شهاب" },
+                    { "daraa-yarmouk-valley", "nature", "daraa-city", "Lush gorges with green hills, olive trees, and banana groves.", null, null, null, "Yarmouk Basin Valley", "وادي اليرموك" },
+                    { "deir-ez-zor-dura-europos", "archaeological", "deir-ez-zor-al-bukamal", "The 'Pompeii of the East', ancient city with early church and synagogue frescoes.", null, null, null, "Dura-Europos", "دورا أوروبوس" },
+                    { "deir-ez-zor-hanging-bridge", "cultural", "deir-ez-zor-city", "Iconic pedestrian bridge built in 1927 over the Euphrates River.", null, null, null, "Suspension Bridge", "الجسر المعلق" },
+                    { "deir-ez-zor-hawijat-sakr", "nature", "deir-ez-zor-city", "Lush island in the middle of the Euphrates with riverfront parks.", null, null, null, "Hawijat Sakr River Island", "حويجة صكر والجزر النهرية" },
+                    { "deir-ez-zor-mari", "archaeological", "deir-ez-zor-al-bukamal", "Bronze Age superpower famous for Zimri-Lim's palace and tablet archives.", null, null, null, "Mari (Tell Hariri)", "مملكة ماري (تل الحريري)" },
+                    { "deir-ez-zor-rahba-castle", "historical", "deir-ez-zor-al-mayadin", "Islamic fortress atop a hill overlooking the Euphrates valley.", null, null, null, "Rahba Castle", "قلعة الرحبة" },
+                    { "hama-apamea", "archaeological", "hama-al-ghab", "Greco-Roman city featuring a 2km long main street with spiral columns.", null, null, null, "Apamea Colonnade", "آثار وأعمدة أفاميا" },
+                    { "hama-azm-palace", "cultural", "hama-city", "Ottoman architectural masterpiece with marble halls and fountains.", null, null, null, "Azm Palace of Hama", "قصر العظم بحماة" },
+                    { "hama-masyaf-castle", "historical", "hama-masyaf", "Mountain fortress famous as the historic headquarters of the Ismailis.", null, null, null, "Masyaf Castle", "قلعة مصياف" },
+                    { "hama-norias", "cultural", "hama-city", "World's largest historic wooden water wheels along the Orontes river.", null, null, null, "Norias of Hama", "نواعير حماة" },
+                    { "hama-qasr-ibn-wardan", "archaeological", "hama-al-hamraa", "6th-century Byzantine complex built of black basalt and red brick.", null, null, null, "Qasr Ibn Wardan", "قصر ابن وردان" },
+                    { "hama-taybat-mosaic", "cultural", "hama-taybat-al-imam", "Largest intact Byzantine floor mosaic in the world from the 5th century.", null, null, null, "Taybat al-Imam Mosaic", "لوحة فسيفساء طيبة الإمام" },
+                    { "hama-wadi-al-uyoun", "nature", "hama-wadi-al-uyoun", "Mountain valley town featuring dozens of waterfalls and natural springs.", null, null, null, "Wadi al-Uyoun", "وادي العيون" },
+                    { "hasakah-ain-diwar-bridge", "historical", "hasakah-al-malikiyah", "Basalt Roman bridge near the Tigris carved with zodiac symbols.", null, null, null, "Ain Diwar Roman Bridge", "جسر عين ديوار البازلتي" },
+                    { "hasakah-jabal-abd-al-aziz", "nature", "hasakah-city", "Mountainous nature reserve covered with wild pistachio trees.", null, null, null, "Jabal Abd al-Aziz Nature Reserve", "محمية جبل عبد العزيز" },
+                    { "hasakah-ras-al-ain-springs", "nature", "hasakah-ras-al-ain", "Cluster of natural hot and sulfur springs, historical source of Khabur River.", null, null, null, "Ras al-Ain Mineral Springs", "ينابيع رأس العين" },
+                    { "hasakah-tell-brak", "archaeological", "hasakah-city", "Early Mesopotamian city where thousands of alabaster 'eye idols' were found.", null, null, null, "Tell Brak (Eye Temple)", "تل براك (معبد العيون)" },
+                    { "hasakah-tell-halaf", "archaeological", "hasakah-ras-al-ain", "Ancient site giving its name to Halaf culture, famous for basalt statues.", null, null, null, "Tell Halaf (Guzana)", "تل حلف" },
+                    { "hasakah-tell-mozan", "archaeological", "hasakah-amuda", "Capital of the ancient Hurrians with royal palace and stone staircases.", null, null, null, "Tell Mozan (Urkesh)", "تل موزان (أوركيش)" },
+                    { "homs-fakhr-al-din-castle", "historical", "homs-palmyra", "13th-century hilltop castle with views of Palmyra oasis.", null, null, null, "Fakhr-al-Din al-Ma'ni Castle", "قلعة فخر الدين المعني" },
+                    { "homs-khalid-mosque", "cultural", "homs-city", "Ottoman-style grand mosque built with ablaq black-and-white stone.", null, null, null, "Khalid ibn al-Walid Mosque", "جامع خالد بن الوليد" },
+                    { "homs-krak-des-chevaliers", "historical", "homs-talkalakh", "The world's premier preserved Crusader castle and UNESCO site.", null, null, null, "Krak des Chevaliers", "قلعة الحصن" },
+                    { "homs-palmyra-ruins", "archaeological", "homs-palmyra", "UNESCO oasis city featuring the Colonnade, Theater, Tombs, and Bel Temple.", null, null, null, "Ancient Palmyra Ruins", "مدينة وآثار تدمر" },
+                    { "homs-st-george-monastery", "cultural", "homs-talkalakh", "6th-century monastery in Wadi al-Nasara holding rare icons.", null, null, null, "St. George Monastery Al-Humayra", "دير مار جرجس الحميراء" },
+                    { "homs-um-al-zennar", "cultural", "homs-city", "1st-century church holding the venerated Holy Belt of the Virgin Mary.", null, null, null, "Church of Saint Mary of the Holy Belt", "كنيسة أم زنار" },
+                    { "homs-wadi-al-nasara", "nature", "homs-talkalakh", "Scenic mountain resort valley including Marmarita and Al-Nasirah.", null, null, null, "Wadi al-Nasara (Valley of Christians)", "وادي النضارة (وادي النصارى)" },
+                    { "idlib-al-bara", "archaeological", "idlib-jabal-al-zawiya", "Largest Dead City in Idlib with stone houses, presses, and pyramid tombs.", null, null, null, "Al-Bara Dead City", "البارة" },
+                    { "idlib-ebla-site", "archaeological", "idlib-saraqib", "Capital of Ebla kingdom where thousands of cuneiform tablets were found.", null, null, null, "Ebla (Tell Mardikh)", "موقع إيبلا (تل مرديخ)" },
+                    { "idlib-harem-castle", "historical", "idlib-harem", "Historic castle built on a hilltop overlooking orchards and border plains.", null, null, null, "Harem Castle", "قلعة حارم" },
+                    { "idlib-harem-springs", "nature", "idlib-harem", "Freshwater natural springs surrounded by greenery and dining areas.", null, null, null, "Harem Springs", "عيون وحمامات حارم" },
+                    { "idlib-jabal-arbain", "nature", "idlib-ariha", "Resort town at the foot of Mt. Arba'in, surrounded by cherry groves.", null, null, null, "Ariha & Mt. Arba'in", "أريحا وجبل الأربعين" },
+                    { "idlib-qalb-lozeh", "archaeological", "idlib-city", "5th-century Syrian Byzantine church, prototype for Romanesque architecture.", null, null, null, "Qalb Lozeh Church", "كنيسة قلب لوزة" },
+                    { "latakia-jableh-amphitheater", "historical", "latakia-jableh", "One of the best-preserved Roman amphitheaters on the Syrian coast.", null, null, null, "Roman Theater of Jableh", "المسرح الروماني بجبلة" },
+                    { "latakia-kessab-town", "nature", "latakia-kessab", "Border town combining pine forest slopes with Mediterranean views.", null, null, null, "Kessab Town", "كسب" },
+                    { "latakia-mashqita-lakes", "nature", "latakia-mashqita", "Stunning lakes and pine islets surrounding the October 16th Dam.", null, null, null, "Mashqita Seven Lakes", "مشقيتا والبحيرات السبع" },
+                    { "latakia-ras-al-basit", "nature", "latakia-ras-al-basit", "Scenic coastal bay with calm waters suitable for swimming and diving.", null, null, null, "Ras al-Basit Cape", "رأس البسيط" },
+                    { "latakia-saladin-castle", "historical", "latakia-al-haffa", "UNESCO-listed mountain fortress surrounded by deep ravines.", null, null, null, "Citadel of Saladin", "قلعة صلاح الدين الأيوبي" },
+                    { "latakia-salnfa-resort", "nature", "latakia-salnfa", "Famous mountain resort with cool weather and views over Mt. Nabi Yunis.", null, null, null, "Salnfa Resort", "صلنفة" },
+                    { "latakia-ugarit", "archaeological", "latakia-ras-shamra", "Cradle of the first alphabet in history and site of the Royal Palace.", null, null, null, "Ugarit (Tell Ras Shamra)", "تل رأس شمرا (أوغاريت)" },
+                    { "latakia-wadi-qandil", "nature", "latakia-city", "Open beach with dark sand nestled between mountains and sea.", null, null, null, "Wadi Qandil Beach", "وادي قنديل" },
+                    { "quneitra-banyas-waterfalls", "nature", "quneitra-banyas", "Natural spring emerging from a mountain cave into lush waterfalls.", null, null, null, "Banias Springs & Waterfalls", "نبع وشلالات بانياس" },
+                    { "quneitra-birket-ram", "nature", "quneitra-city", "Natural circular crater lake surrounded by apple and cherry orchards.", null, null, null, "Birket Ram (Lake Ram)", "بحيرة مسعدة (بركة رام)" },
+                    { "quneitra-fawwar-spring", "nature", "quneitra-khan-arnabah", "Abundant freshwater spring forms a large pond lined with parks.", null, null, null, "Ras Nabaa al-Fawwar", "بركة رأس نبع الفوار" },
+                    { "quneitra-mount-hermon", "nature", "quneitra-city", "Highest peak in Syria, snow-capped and ideal for mountain scenery.", null, null, null, "Mount Hermon (Jabal al-Sheikh)", "جبل الشيخ (حرمون)" },
+                    { "quneitra-nimrod-fortress", "historical", "quneitra-banyas", "Massive Ayyubid-Mamluk castle overlooking the Hula valley.", null, null, null, "Nimrod Fortress (Subayba)", "قلعة الصبيبة (نمرود)" },
+                    { "quneitra-old-town", "historical", "quneitra-city", "Liberated regional capital housing the old Saraya and hospital.", null, null, null, "Liberated Quneitra City", "مدينة القنيطرة المحررة" },
+                    { "raqqa-great-mosque", "historical", "raqqa-city", "8th-century Abbasid mosque featuring a iconic round brick minaret.", null, null, null, "Great Mosque of Raqqa", "الجامع العتيق" },
+                    { "raqqa-lake-assad", "nature", "raqqa-al-tabqa", "Syria's largest reservoir lake, great for boat trips and fishing.", null, null, null, "Lake Assad & Tabqa Dam", "بحيرة الأسد وسد الفرات" },
+                    { "raqqa-qalat-jaabar", "historical", "raqqa-al-tabqa", "Castle turned island fortress in Lake Assad opposite Tabqa Dam.", null, null, null, "Qal'at Ja'bar", "قلعة جعبر" },
+                    { "raqqa-resafa", "archaeological", "raqqa-rasafa", "Desert city built of glowing gypsum stone with massive cisterns.", null, null, null, "Resafa (Sergiopolis)", "آثار الرصافة" },
+                    { "raqqa-walls-baghdad-gate", "historical", "raqqa-city", "Abbasid-era mud-brick walls and the grand historical Baghdad Gate.", null, null, null, "Raqqa Walls & Baghdad Gate", "أسوار الرقة وباب بغداد" },
+                    { "rif-dimashq-ain-fijah", "nature", "rif-dimashq-wadi-barada", "Picturesque gorge along Barada River with riverside restaurants.", null, null, null, "Wadi Barada & Ain Fijah", "وادي بردى وعين الفيجة" },
+                    { "rif-dimashq-bloudan-resort", "nature", "rif-dimashq-bloudan", "Cool mountain towns famous for fresh air, orchards, and restaurants.", null, null, null, "Bloudan & Zabadani Resorts", "مصايف بلودان والزبداني" },
+                    { "rif-dimashq-maalula-village", "cultural", "rif-dimashq-maalula", "Mountain town with St. Thecla Gorge and St. Sergius Monastery.", null, null, null, "Maalula Village & Monasteries", "بلدة ومعالم معلولة" },
+                    { "rif-dimashq-mousa-cave", "nature", "rif-dimashq-bloudan", "Mountain cave with an underground lake navigable by small boats.", null, null, null, "Mousa Cave Bloudan", "مغارة موسى" },
+                    { "rif-dimashq-saidnaya-monastery", "cultural", "rif-dimashq-saidnaya", "6th-century Byzantine hilltop pilgrimage monastery.", null, null, null, "Convent of Our Lady of Saidnaya", "دير سيدة صيدنايا" },
+                    { "rif-dimashq-sayyida-zeinab", "cultural", "rif-dimashq-sayyida-zeinab", "Grand Islamic shrine featuring golden domes and mosaic mirror halls.", null, null, null, "Sayyida Zeinab Shrine", "مقام السيدة زينب" },
+                    { "tartus-amrit-site", "archaeological", "tartus-city", "Ancient Phoenician site featuring a rock-cut water temple and stadium.", null, null, null, "Amrit Archaeological Site", "عمريت الأثري" },
+                    { "tartus-arwad-island", "historical", "tartus-arwad", "Syria's only inhabited island, famous for ship-building and sea fort.", null, null, null, "Arwad Island & Citadel", "جزيرة وقلعة أرواد" },
+                    { "tartus-dreikish-springs", "nature", "tartus-dreikish", "Capital of mineral water in Syria, surrounded by red-roofed houses.", null, null, null, "Dreikish Mineral Springs", "الدريكيش ونبعها" },
+                    { "tartus-dwayyat-cave", "nature", "tartus-mishta-al-halo", "Limestone cave known for stalactites, stalagmites, and light shafts.", null, null, null, "Dwayyat Cave", "مغارة الضوايات" },
+                    { "tartus-marqab-castle", "historical", "tartus-baniyas", "Massive black basalt Knights Hospitaller castle overlooking the sea.", null, null, null, "Marqab Castle (Margat)", "قلعة المرقب" },
+                    { "tartus-mishta-al-halo", "nature", "tartus-mishta-al-halo", "Famous mountain summer resort town with lush greenery and hotels.", null, null, null, "Mishta al-Halo Resort", "مشتى الحلو" },
+                    { "tartus-safita-tower", "historical", "tartus-safita", "Crusader keep housing a church below and military hall above.", null, null, null, "White Tower of Safita", "برج صافيتا (البرج الأبيض)" }
                 });
 
             migrationBuilder.CreateIndex(
@@ -568,6 +526,11 @@ namespace Explorer.Infrastructure.Migrations
                 name: "IX_Comments_PostId",
                 table: "Comments",
                 column: "PostId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Places_Category",
+                table: "Places",
+                column: "Category");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Places_CityId",

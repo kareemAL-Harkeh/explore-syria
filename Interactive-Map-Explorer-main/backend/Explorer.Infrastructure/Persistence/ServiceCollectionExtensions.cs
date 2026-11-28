@@ -1,6 +1,8 @@
 using System.Text;
+using Explorer.Domain.CarRentals.Repositories;
 using Explorer.Domain.Cities.Repositories;
 using Explorer.Domain.Common.Interfaces;
+using Explorer.Domain.Hotels.Repositories;
 using Explorer.Domain.Places.Repositories;
 using Explorer.Domain.Posts.Repositories;
 using Explorer.Domain.Regions.Repositories;
@@ -74,6 +76,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IRegionRepository, RegionRepository>();
         services.AddScoped<ICityRepository, CityRepository>();
         services.AddScoped<IPlaceRepository, PlaceRepository>();
+        services.AddScoped<IHotelRepository, HotelRepository>();
+        services.AddScoped<ICarRentalRepository, CarRentalRepository>();
         services.AddScoped<IPostRepository, PostRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
         // داخل ميثود AddInfrastructure

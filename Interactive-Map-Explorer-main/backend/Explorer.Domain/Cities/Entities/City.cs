@@ -1,5 +1,8 @@
+using Explorer.Domain.CarRentals.Entities;
+using Explorer.Domain.Hotels.Entities;
 using Explorer.Domain.Places.Entities;
 using Explorer.Domain.Regions.Entities;
+using Explorer.Domain.Common.ValueObjects;
 
 namespace Explorer.Domain.Cities.Entities;
 
@@ -11,15 +14,22 @@ public class City
     public string NameArabic { get; private set; } = null!;
     public string Description { get; private set; } = null!;
     public string? ImageUrl { get; private set; }
+    public GeoLocation GeoLocation { get; private set; } = null!;
 
     public virtual Region? Region { get; private set; }
 
     private readonly List<Place> _places = new();
     public virtual IReadOnlyCollection<Place> Places => _places.AsReadOnly();
 
+    private readonly List<Hotel> _hotels = new();
+    public virtual IReadOnlyCollection<Hotel> Hotels => _hotels.AsReadOnly();
+
+    private readonly List<CarRental> _carRentals = new();
+    public virtual IReadOnlyCollection<CarRental> CarRentals => _carRentals.AsReadOnly();
+
     private City() { } // EF Core
 
-    public City(string id, string regionId, string name, string nameArabic, string description, string? imageUrl = null)
+    public City(string id, string regionId, string name, string nameArabic, string description, string? imageUrl = null, GeoLocation? geoLocation = null)
     {
         if (string.IsNullOrWhiteSpace(id)) throw new ArgumentException("City Id is required", nameof(id));
         if (string.IsNullOrWhiteSpace(regionId)) throw new ArgumentException("RegionId is required", nameof(regionId));
@@ -33,14 +43,15 @@ public class City
         NameArabic = nameArabic;
         Description = description;
         ImageUrl = imageUrl;
+        GeoLocation = geoLocation ?? new GeoLocation(0, 0);
     }
 
-    public static City Create(string id, string regionId, string name, string nameArabic, string description, string? imageUrl = null)
+    public static City Create(string id, string regionId, string name, string nameArabic, string description, string? imageUrl = null, GeoLocation? geoLocation = null)
     {
-        return new City(id, regionId, name, nameArabic, description, imageUrl);
+        return new City(id, regionId, name, nameArabic, description, imageUrl, geoLocation);
     }
 
-    public void UpdateDetails(string id, string regionId, string name, string nameArabic, string description, string? imageUrl = null)
+    public void UpdateDetails(string id, string regionId, string name, string nameArabic, string description, string? imageUrl = null, GeoLocation? geoLocation = null)
     {
         if (string.IsNullOrWhiteSpace(id)) throw new ArgumentException("City Id is required", nameof(id));
         if (string.IsNullOrWhiteSpace(regionId)) throw new ArgumentException("RegionId is required", nameof(regionId));
@@ -54,5 +65,6 @@ public class City
         NameArabic = nameArabic;
         Description = description;
         ImageUrl = imageUrl;
+        GeoLocation = geoLocation ?? GeoLocation ?? new GeoLocation(0, 0);
     }
 }

@@ -1,4 +1,6 @@
+using Explorer.Domain.CarRentals.Entities;
 using Explorer.Domain.Cities.Entities;
+using Explorer.Domain.Hotels.Entities;
 using Explorer.Domain.Places.Entities;
 using Explorer.Domain.Regions.Entities;
 
@@ -16,6 +18,7 @@ public static class MappingExtensions
             Description = region.Description,
             Highlights = region.Highlights,
             ImageUrl = region.ImageUrl,
+            GeoLocation = new GeoLocationDto(region.GeoLocation.Latitude, region.GeoLocation.Longitude),
             Cities = region.Cities?.Select(c => c.ToDto()).ToList() ?? new List<CityDto>()
         };
     }
@@ -32,6 +35,7 @@ public static class MappingExtensions
             NameArabic = city.NameArabic,
             Description = city.Description,
             ImageUrl = city.ImageUrl,
+            GeoLocation = new GeoLocationDto(city.GeoLocation.Latitude, city.GeoLocation.Longitude),
             Places = city.Places?.Select(p => p.ToDto()).ToList() ?? new List<PlaceDto>()
         };
     }
@@ -56,6 +60,42 @@ public static class MappingExtensions
             Longitude = place.Longitude
         };
     }
+
+    public static HotelDto ToDto(this Hotel hotel)
+    {
+        return new HotelDto
+        {
+            Id = hotel.Id,
+            CityId = hotel.CityId,
+            CityName = hotel.City?.Name,
+            Name = hotel.Name,
+            NameArabic = hotel.NameArabic,
+            Description = hotel.Description,
+            StarRating = hotel.StarRating,
+            Address = hotel.Address,
+            PhoneNumber = hotel.PhoneNumber,
+            PricePerNight = hotel.PricePerNight,
+            GeoLocation = new GeoLocationDto(hotel.GeoLocation.Latitude, hotel.GeoLocation.Longitude)
+        };
+    }
+
+    public static CarRentalDto ToDto(this CarRental carRental)
+    {
+        return new CarRentalDto
+        {
+            Id = carRental.Id,
+            CityId = carRental.CityId,
+            CityName = carRental.City?.Name,
+            CompanyName = carRental.CompanyName,
+            CompanyNameArabic = carRental.CompanyNameArabic,
+            Description = carRental.Description,
+            Address = carRental.Address,
+            PhoneNumber = carRental.PhoneNumber,
+            DailyRateStartingFrom = carRental.DailyRateStartingFrom,
+            HasDriverOption = carRental.HasDriverOption,
+            GeoLocation = new GeoLocationDto(carRental.GeoLocation.Latitude, carRental.GeoLocation.Longitude)
+        };
+    }
 }
 
 public class RegionDto
@@ -66,6 +106,7 @@ public class RegionDto
     public required string Description { get; set; }
     public required string[] Highlights { get; set; }
     public string? ImageUrl { get; set; }
+    public required GeoLocationDto GeoLocation { get; set; }
     public List<CityDto> Cities { get; set; } = new();
 }
 
@@ -79,6 +120,7 @@ public class CityDto
     public required string NameArabic { get; set; }
     public required string Description { get; set; }
     public string? ImageUrl { get; set; }
+    public required GeoLocationDto GeoLocation { get; set; }
     public List<PlaceDto> Places { get; set; } = new();
 }
 
@@ -98,4 +140,36 @@ public class PlaceDto
     public string? ImageUrl { get; set; }
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
+}
+
+public record GeoLocationDto(double Latitude, double Longitude);
+
+public class HotelDto
+{
+    public required string Id { get; set; }
+    public required string CityId { get; set; }
+    public string? CityName { get; set; }
+    public required string Name { get; set; }
+    public required string NameArabic { get; set; }
+    public required string Description { get; set; }
+    public required int StarRating { get; set; }
+    public required string Address { get; set; }
+    public required string PhoneNumber { get; set; }
+    public required decimal PricePerNight { get; set; }
+    public required GeoLocationDto GeoLocation { get; set; }
+}
+
+public class CarRentalDto
+{
+    public required string Id { get; set; }
+    public required string CityId { get; set; }
+    public string? CityName { get; set; }
+    public required string CompanyName { get; set; }
+    public required string CompanyNameArabic { get; set; }
+    public required string Description { get; set; }
+    public required string Address { get; set; }
+    public required string PhoneNumber { get; set; }
+    public required decimal DailyRateStartingFrom { get; set; }
+    public required bool HasDriverOption { get; set; }
+    public required GeoLocationDto GeoLocation { get; set; }
 }

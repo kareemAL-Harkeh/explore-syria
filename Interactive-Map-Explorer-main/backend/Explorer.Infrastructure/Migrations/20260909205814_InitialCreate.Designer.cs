@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Explorer.Infrastructure.Migrations
 {
     [DbContext(typeof(ExplorerDbContext))]
-    [Migration("20260902204206_InitialCreate")]
+    [Migration("20260909205814_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -636,6 +636,12 @@ namespace Explorer.Infrastructure.Migrations
                     b.Property<string>("ImageUrl")
                         .HasColumnType("text");
 
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("double precision");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
@@ -645,6 +651,8 @@ namespace Explorer.Infrastructure.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Category");
 
                     b.HasIndex("CityId");
 
@@ -1432,7 +1440,7 @@ namespace Explorer.Infrastructure.Migrations
                             CityId = "quneitra-banyas",
                             Description = "Natural spring emerging from a mountain cave into lush waterfalls.",
                             Name = "Banias Springs & Waterfalls",
-                            NameArabic = "نبع وشلالات بانيas"
+                            NameArabic = "نبع وشلالات بانياس"
                         },
                         new
                         {
@@ -1495,17 +1503,6 @@ namespace Explorer.Infrastructure.Migrations
                     b.HasIndex("PostId");
 
                     b.ToTable("Comments");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("00000000-0000-0000-0000-100000000001"),
-                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PostId = new Guid("00000000-0000-0000-0000-000000000001"),
-                            Text = "مكان ساحر جداً، تصوير رائع كوتش!",
-                            UserId = "user-standard-002",
-                            UserName = "Kareem Firas"
-                        });
                 });
 
             modelBuilder.Entity("Explorer.Domain.Posts.Entities.Post", b =>
@@ -1555,32 +1552,6 @@ namespace Explorer.Infrastructure.Migrations
                     b.HasIndex("RegionId");
 
                     b.ToTable("Posts");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("00000000-0000-0000-0000-000000000001"),
-                            AuthorId = "user-influencer-003",
-                            AuthorName = "Syrian Explorer Influencer",
-                            Category = "تاريخية",
-                            Content = "الجامع الأموي، الشوارع المرصوفة بالحصى، ورائحة الياسمين الدمشقي التي تفوح من بيوتها الأثرية. جولة لا تُنسى في أقدم عاصمة مأهولة في التاريخ.",
-                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            ImageUrl = "/umayyad.jpg",
-                            RegionId = "damascus",
-                            Title = "سحر دمشق القديمة وحاراتها التاريخية"
-                        },
-                        new
-                        {
-                            Id = new Guid("00000000-0000-0000-0000-000000000002"),
-                            AuthorId = "user-admin-001",
-                            AuthorName = "System Administrator",
-                            Category = "قلاع",
-                            Content = "تعتبر قلعة حلب إحدى أقدم وأكبر القلاع في العالم. صمدت عبر العصور لتشهد على عظمة الحضارات التي مرت على هذه المدينة العريقة.",
-                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            ImageUrl = "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800",
-                            RegionId = "aleppo",
-                            Title = "شموخ قلعة حلب التاريخية"
-                        });
                 });
 
             modelBuilder.Entity("Explorer.Domain.Posts.Entities.PostLike", b =>
@@ -1826,71 +1797,6 @@ namespace Explorer.Infrastructure.Migrations
                         .HasDatabaseName("UserNameIndex");
 
                     b.ToTable("AspNetUsers", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            Id = "user-admin-001",
-                            AccessFailedCount = 0,
-                            Address = "Damascus Head Office",
-                            ConcurrencyStamp = "STATIC-CONCURRENCY-FOR-ADMIN-USER-001",
-                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DateOfBirth = new DateTime(1995, 5, 15, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Email = "admin@interactive-map.local",
-                            EmailConfirmed = true,
-                            FullName = "System Administrator",
-                            LockoutEnabled = false,
-                            NormalizedEmail = "ADMIN@INTERACTIVE-MAP.LOCAL",
-                            NormalizedUserName = "ADMIN@INTERACTIVE-MAP.LOCAL",
-                            PasswordHash = "AQAAAAIAAYagAAAAELuvQDGH4tqeR0LFRU1aermZZkUqopeCUW0SDB3eUTykeiG6I7pVnC81saaAN1+Z5A==",
-                            PhoneNumberConfirmed = false,
-                            SecurityStamp = "STATIC-STAMP-FOR-ADMIN-USER-001",
-                            TwoFactorEnabled = false,
-                            UserName = "admin@interactive-map.local",
-                            UserRole = "Admin"
-                        },
-                        new
-                        {
-                            Id = "user-standard-002",
-                            AccessFailedCount = 0,
-                            Address = "Aleppo, Syria",
-                            ConcurrencyStamp = "STATIC-CONCURRENCY-FOR-STANDARD-USER-002",
-                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DateOfBirth = new DateTime(2001, 8, 20, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Email = "kareem@explorer.local",
-                            EmailConfirmed = true,
-                            FullName = "Kareem Firas",
-                            LockoutEnabled = false,
-                            NormalizedEmail = "KAREEM@EXPLORER.LOCAL",
-                            NormalizedUserName = "KAREEM@EXPLORER.LOCAL",
-                            PasswordHash = "AQAAAAIAAYagAAAAEH0JC18OZVOmGUdWejhxMvA4u8Dnn3Iut6jA8sQnGhHqGkXfZJf5D0NuoR7kWKPDSw==",
-                            PhoneNumberConfirmed = false,
-                            SecurityStamp = "STATIC-STAMP-FOR-STANDARD-USER-002",
-                            TwoFactorEnabled = false,
-                            UserName = "kareem@explorer.local",
-                            UserRole = "User"
-                        },
-                        new
-                        {
-                            Id = "user-influencer-003",
-                            AccessFailedCount = 0,
-                            Address = "Latakia, Syria",
-                            ConcurrencyStamp = "STATIC-CONCURRENCY-FOR-INFLUENCER-USER-003",
-                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DateOfBirth = new DateTime(1998, 3, 10, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Email = "traveler.syria@influencers.local",
-                            EmailConfirmed = true,
-                            FullName = "Syrian Explorer Influencer",
-                            LockoutEnabled = false,
-                            NormalizedEmail = "TRAVELER.SYRIA@INFLUENCERS.LOCAL",
-                            NormalizedUserName = "TRAVELER.SYRIA@INFLUENCERS.LOCAL",
-                            PasswordHash = "AQAAAAIAAYagAAAAEIxUZyA0Mm7cGxUVIcZ4xxT7MSEQ0podGdcRjNacYeVMNBA/nH53iGv6YP9CSvXobg==",
-                            PhoneNumberConfirmed = false,
-                            SecurityStamp = "STATIC-STAMP-FOR-INFLUENCER-USER-003",
-                            TwoFactorEnabled = false,
-                            UserName = "traveler.syria@influencers.local",
-                            UserRole = "Influencer"
-                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -1917,29 +1823,6 @@ namespace Explorer.Infrastructure.Migrations
                         .HasDatabaseName("RoleNameIndex");
 
                     b.ToTable("AspNetRoles", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            Id = "roles-admin-guid-001",
-                            ConcurrencyStamp = "f622fb39-fd6e-48cc-b89a-bbbb52ad8b85",
-                            Name = "Admin",
-                            NormalizedName = "ADMIN"
-                        },
-                        new
-                        {
-                            Id = "roles-user-guid-002",
-                            ConcurrencyStamp = "5934747d-46b1-43a8-81e8-2f2eaeda315d",
-                            Name = "User",
-                            NormalizedName = "USER"
-                        },
-                        new
-                        {
-                            Id = "roles-influencer-guid-003",
-                            ConcurrencyStamp = "7f396dce-d716-4f96-9fc7-7277bf551dce",
-                            Name = "Influencer",
-                            NormalizedName = "INFLUENCER"
-                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -2027,23 +1910,6 @@ namespace Explorer.Infrastructure.Migrations
                     b.HasIndex("RoleId");
 
                     b.ToTable("AspNetUserRoles", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            UserId = "user-admin-001",
-                            RoleId = "roles-admin-guid-001"
-                        },
-                        new
-                        {
-                            UserId = "user-standard-002",
-                            RoleId = "roles-user-guid-002"
-                        },
-                        new
-                        {
-                            UserId = "user-influencer-003",
-                            RoleId = "roles-influencer-guid-003"
-                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>

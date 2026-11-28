@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Explorer.Infrastructure.Migrations
 {
     [DbContext(typeof(ExplorerDbContext))]
-    [Migration("20260908201005_AddLocationToPlaces")]
-    partial class AddLocationToPlaces
+    [Migration("20260909212929_AddHotelsAndCarRentals")]
+    partial class AddHotelsAndCarRentals
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -24,6 +24,48 @@ namespace Explorer.Infrastructure.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+            modelBuilder.Entity("Explorer.Domain.CarRentals.Entities.CarRental", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("CityId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("CompanyName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("CompanyNameArabic")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("DailyRateStartingFrom")
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("HasDriverOption")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CityId");
+
+                    b.ToTable("CarRentals");
+                });
 
             modelBuilder.Entity("Explorer.Domain.Cities.Entities.City", b =>
                 {
@@ -614,6 +656,48 @@ namespace Explorer.Infrastructure.Migrations
                             NameArabic = "خان أرنبة / الفوار",
                             RegionId = "quneitra"
                         });
+                });
+
+            modelBuilder.Entity("Explorer.Domain.Hotels.Entities.Hotel", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("CityId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("NameArabic")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("PricePerNight")
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int>("StarRating")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CityId");
+
+                    b.ToTable("Hotels");
                 });
 
             modelBuilder.Entity("Explorer.Domain.Places.Entities.Place", b =>
@@ -1931,6 +2015,41 @@ namespace Explorer.Infrastructure.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Explorer.Domain.CarRentals.Entities.CarRental", b =>
+                {
+                    b.HasOne("Explorer.Domain.Cities.Entities.City", "City")
+                        .WithMany("CarRentals")
+                        .HasForeignKey("CityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("Explorer.Domain.Common.ValueObjects.GeoLocation", "GeoLocation", b1 =>
+                        {
+                            b1.Property<string>("CarRentalId")
+                                .HasColumnType("text");
+
+                            b1.Property<double>("Latitude")
+                                .HasColumnType("double precision")
+                                .HasColumnName("Latitude");
+
+                            b1.Property<double>("Longitude")
+                                .HasColumnType("double precision")
+                                .HasColumnName("Longitude");
+
+                            b1.HasKey("CarRentalId");
+
+                            b1.ToTable("CarRentals");
+
+                            b1.WithOwner()
+                                .HasForeignKey("CarRentalId");
+                        });
+
+                    b.Navigation("City");
+
+                    b.Navigation("GeoLocation")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Explorer.Domain.Cities.Entities.City", b =>
                 {
                     b.HasOne("Explorer.Domain.Regions.Entities.Region", "Region")
@@ -1940,6 +2059,41 @@ namespace Explorer.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Region");
+                });
+
+            modelBuilder.Entity("Explorer.Domain.Hotels.Entities.Hotel", b =>
+                {
+                    b.HasOne("Explorer.Domain.Cities.Entities.City", "City")
+                        .WithMany("Hotels")
+                        .HasForeignKey("CityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("Explorer.Domain.Common.ValueObjects.GeoLocation", "GeoLocation", b1 =>
+                        {
+                            b1.Property<string>("HotelId")
+                                .HasColumnType("text");
+
+                            b1.Property<double>("Latitude")
+                                .HasColumnType("double precision")
+                                .HasColumnName("Latitude");
+
+                            b1.Property<double>("Longitude")
+                                .HasColumnType("double precision")
+                                .HasColumnName("Longitude");
+
+                            b1.HasKey("HotelId");
+
+                            b1.ToTable("Hotels");
+
+                            b1.WithOwner()
+                                .HasForeignKey("HotelId");
+                        });
+
+                    b.Navigation("City");
+
+                    b.Navigation("GeoLocation")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Explorer.Domain.Places.Entities.Place", b =>
@@ -2034,6 +2188,10 @@ namespace Explorer.Infrastructure.Migrations
 
             modelBuilder.Entity("Explorer.Domain.Cities.Entities.City", b =>
                 {
+                    b.Navigation("CarRentals");
+
+                    b.Navigation("Hotels");
+
                     b.Navigation("Places");
                 });
 

@@ -3,14 +3,21 @@ import { useEffect, useMemo } from "react";
 import { Link, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { ArrowRight, Compass, MapPin, Navigation } from "lucide-react";
+import {
+  ArrowRight,
+  Compass,
+  MapPin,
+  Navigation,
+  Hotel,
+  CarFront,
+} from "lucide-react";
 
 import { CityImageCarousel } from "@/components/CityImageCarousel";
 import { CityMap } from "@/components/CityMap";
 import { FlipCard } from "@/components/FlipCard";
 import { MotifDivider, OrnamentalMotif } from "@/components/OrnamentalMotif";
 import { resolveImage, placeImages } from "@/data/localImages";
-import type { PlaceDto } from "@/types/dtos";
+import type { PlaceDto, HotelDto, CarRentalDto } from "@/types/dtos";
 
 interface CityDetailData {
   id: string;
@@ -101,6 +108,30 @@ export default function CityDetail() {
       if (!res.ok) return null;
       const payload = (await res.json()) as CityDetailData;
       return payload;
+    },
+  });
+
+  const { data: hotels = [], isLoading: isHotelsLoading } = useQuery<
+    HotelDto[]
+  >({
+    queryKey: ["city", cityId, "hotels"],
+    enabled: !!cityId,
+    queryFn: async () => {
+      const res = await fetch(`/api/cities/${cityId}/hotels`);
+      if (!res.ok) return [];
+      return (await res.json()) as HotelDto[];
+    },
+  });
+
+  const { data: carRentals = [], isLoading: isCarRentalsLoading } = useQuery<
+    CarRentalDto[]
+  >({
+    queryKey: ["city", cityId, "car-rentals"],
+    enabled: !!cityId,
+    queryFn: async () => {
+      const res = await fetch(`/api/cities/${cityId}/car-rentals`);
+      if (!res.ok) return [];
+      return (await res.json()) as CarRentalDto[];
     },
   });
 
@@ -273,7 +304,7 @@ export default function CityDetail() {
           />
         </section>
 
-        <section>
+        <section className="mb-16">
           <div className="mb-8 flex items-center justify-between gap-3">
             <div>
               <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-[#C79A3E]">
@@ -281,7 +312,9 @@ export default function CityDetail() {
                 highlights
               </div>
               <h2 className="font-heading text-3xl text-[#2B1D14]">
-                {cityPlaces.length > 0 ? "أبرز الأماكن والتجارب" : "أماكن قادمة"}
+                {cityPlaces.length > 0
+                  ? "أبرز الأماكن والتجارب"
+                  : "أماكن قادمة"}
               </h2>
             </div>
           </div>
@@ -292,7 +325,8 @@ export default function CityDetail() {
                 ستضاف أماكن جديدة قريبًا
               </p>
               <p className="mt-3 text-sm text-[#2B1D14]/70">
-                لا توجد أماكن مخصصة لهذه المدينة الآن، وسنضيف محتوى جديد في أقرب تحديث.
+                لا توجد أماكن مخصصة لهذه المدينة الآن، وسنضيف محتوى جديد في أقرب
+                تحديث.
               </p>
             </div>
           )}
@@ -319,8 +353,103 @@ export default function CityDetail() {
             </div>
           )}
         </section>
+
+        <section className="mb-16 grid gap-8 lg:grid-cols-2">
+          <div className="rounded-[1.75rem] border border-[#2B1D14]/10 bg-white/35 p-6 shadow-sm">
+            <div className="mb-6 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-[#C79A3E]">
+              <Hotel size={14} />
+              hotels
+            </div>
+            {isHotelsLoading ? (
+              <div className="text-sm text-[#2B1D14]/70">
+                جاري تحميل الفنادق...
+              </div>
+            ) : hotels.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-[#2B1D14]/20 p-5 text-sm text-[#2B1D14]/70">
+                لا توجد فنادق مضافة لهذه المدينة بعد.
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {hotels.map((hotel) => (
+                  <div
+                    key={hotel.id}
+                    className="rounded-2xl border border-[#2B1D14]/10 bg-[#F9F4ED] p-4"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h3 className="font-heading text-2xl text-[#2B1D14]">
+                          {hotel.nameArabic || hotel.name}
+                        </h3>
+                        <p className="mt-1 text-sm text-[#2B1D14]/70">
+                          {hotel.name}
+                        </p>
+                      </div>
+                      <span className="rounded-full bg-[#C79A3E]/15 px-2 py-1 text-xs font-semibold text-[#A6432E]">
+                        {hotel.starRating} ★
+                      </span>
+                    </div>
+                    <p className="mt-3 text-sm leading-7 text-[#2B1D14]/80">
+                      {hotel.description}
+                    </p>
+                    <div className="mt-4 grid gap-2 text-sm text-[#2B1D14]/80 sm:grid-cols-2">
+                      <span>{hotel.address}</span>
+                      <span>{hotel.phoneNumber}</span>
+                      <span>{hotel.pricePerNight} SYP / ليلة</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-[1.75rem] border border-[#2B1D14]/10 bg-white/35 p-6 shadow-sm">
+            <div className="mb-6 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-[#C79A3E]">
+              <CarFront size={14} />
+              car rentals
+            </div>
+            {isCarRentalsLoading ? (
+              <div className="text-sm text-[#2B1D14]/70">
+                جاري تحميل شركات التأجير...
+              </div>
+            ) : carRentals.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-[#2B1D14]/20 p-5 text-sm text-[#2B1D14]/70">
+                لا توجد شركات تأجير سيارات لهذه المدينة بعد.
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {carRentals.map((car) => (
+                  <div
+                    key={car.id}
+                    className="rounded-2xl border border-[#2B1D14]/10 bg-[#F9F4ED] p-4"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h3 className="font-heading text-2xl text-[#2B1D14]">
+                          {car.companyNameArabic || car.companyName}
+                        </h3>
+                        <p className="mt-1 text-sm text-[#2B1D14]/70">
+                          {car.companyName}
+                        </p>
+                      </div>
+                      <span className="rounded-full bg-[#A6432E]/10 px-2 py-1 text-xs font-semibold text-[#A6432E]">
+                        {car.hasDriverOption ? "سائق" : "بدون سائق"}
+                      </span>
+                    </div>
+                    <p className="mt-3 text-sm leading-7 text-[#2B1D14]/80">
+                      {car.description}
+                    </p>
+                    <div className="mt-4 grid gap-2 text-sm text-[#2B1D14]/80 sm:grid-cols-2">
+                      <span>{car.address}</span>
+                      <span>{car.phoneNumber}</span>
+                      <span>{car.dailyRateStartingFrom} SYP / يوم</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
       </main>
     </div>
   );
 }
-

@@ -99,6 +99,39 @@ export interface PlaceDto {
   longitude?: number;
 }
 
+export interface GeoLocationDto {
+  latitude: number;
+  longitude: number;
+}
+
+export interface HotelDto {
+  id: string;
+  cityId: string;
+  cityName?: string;
+  name: string;
+  nameArabic: string;
+  description: string;
+  starRating: number;
+  address: string;
+  phoneNumber: string;
+  pricePerNight: number;
+  geoLocation: GeoLocationDto;
+}
+
+export interface CarRentalDto {
+  id: string;
+  cityId: string;
+  cityName?: string;
+  companyName: string;
+  companyNameArabic: string;
+  description: string;
+  address: string;
+  phoneNumber: string;
+  dailyRateStartingFrom: number;
+  hasDriverOption: boolean;
+  geoLocation: GeoLocationDto;
+}
+
 export interface PagedResult<T> {
   items: T[];
   pageNumber: number;

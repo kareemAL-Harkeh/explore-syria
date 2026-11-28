@@ -1,7 +1,15 @@
 // useAdminData.ts
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { adminService } from "@/services/admin.service";
-import type { PagedResult, RegionDto, CityDto, PlaceDto, UserManagementDto } from "@/types/dtos";
+import type {
+  PagedResult,
+  RegionDto,
+  CityDto,
+  PlaceDto,
+  UserManagementDto,
+  HotelDto,
+  CarRentalDto,
+} from "@/types/dtos";
 
 export interface AdminPlacesFilters {
   searchTerm: string;
@@ -16,7 +24,6 @@ export interface AdminPlacesFilters {
 export function useAdminData(placeFilters: AdminPlacesFilters) {
   const queryClient = useQueryClient();
 
-  // Queries
   const regionsQuery = useQuery<RegionDto[]>({
     queryKey: ["admin", "regions"],
     queryFn: async () => {
@@ -45,6 +52,42 @@ export function useAdminData(placeFilters: AdminPlacesFilters) {
     placeholderData: (previousData) => previousData,
   });
 
+  const hotelsQuery = useQuery<HotelDto[]>({
+    queryKey: ["admin", "hotels"],
+    queryFn: async () => {
+      const cityIds = (citiesQuery.data ?? []).map((city) => city.id);
+      if (cityIds.length === 0) return [];
+
+      const results = await Promise.all(
+        cityIds.map(async (cityId) => {
+          const response = await adminService.getHotelsByCity(cityId);
+          return response.data;
+        }),
+      );
+
+      return results.flat();
+    },
+    enabled: !!citiesQuery.data && citiesQuery.data.length >= 0,
+  });
+
+  const carRentalsQuery = useQuery<CarRentalDto[]>({
+    queryKey: ["admin", "car-rentals"],
+    queryFn: async () => {
+      const cityIds = (citiesQuery.data ?? []).map((city) => city.id);
+      if (cityIds.length === 0) return [];
+
+      const results = await Promise.all(
+        cityIds.map(async (cityId) => {
+          const response = await adminService.getCarRentalsByCity(cityId);
+          return response.data;
+        }),
+      );
+
+      return results.flat();
+    },
+    enabled: !!citiesQuery.data && citiesQuery.data.length >= 0,
+  });
+
   const usersQuery = useQuery<UserManagementDto[]>({
     queryKey: ["admin", "users"],
     queryFn: async () => {
@@ -53,52 +96,82 @@ export function useAdminData(placeFilters: AdminPlacesFilters) {
     },
   });
 
-  // Region Mutations
   const saveRegion = useMutation({
     mutationFn: ({ id, data }: { id?: string; data: Partial<RegionDto> }) =>
-      id ? adminService.updateRegion(id, data) : adminService.createRegion(data),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin", "regions"] }),
+      id
+        ? adminService.updateRegion(id, data)
+        : adminService.createRegion(data),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["admin", "regions"] }),
   });
 
   const deleteRegion = useMutation({
     mutationFn: adminService.deleteRegion,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin", "regions"] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["admin", "regions"] }),
   });
 
-  // City Mutations
   const saveCity = useMutation({
     mutationFn: ({ id, data }: { id?: string; data: Partial<CityDto> }) =>
       id ? adminService.updateCity(id, data) : adminService.createCity(data),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin", "cities"] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["admin", "cities"] }),
   });
 
   const deleteCity = useMutation({
     mutationFn: adminService.deleteCity,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin", "cities"] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["admin", "cities"] }),
   });
 
-  // Place Mutations
   const savePlace = useMutation({
     mutationFn: ({ id, data }: { id?: string; data: Partial<PlaceDto> }) =>
       id ? adminService.updatePlace(id, data) : adminService.createPlace(data),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin", "places"] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["admin", "places"] }),
   });
 
   const deletePlace = useMutation({
     mutationFn: adminService.deletePlace,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin", "places"] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["admin", "places"] }),
   });
 
-  // User Mutations
+  const saveHotel = useMutation({
+    mutationFn: ({
+      cityId,
+      data,
+    }: {
+      cityId: string;
+      data: Partial<HotelDto>;
+    }) => adminService.createHotel({ ...data, cityId }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["admin", "hotels"] }),
+  });
+
+  const saveCarRental = useMutation({
+    mutationFn: ({
+      cityId,
+      data,
+    }: {
+      cityId: string;
+      data: Partial<CarRentalDto>;
+    }) => adminService.createCarRental({ ...data, cityId }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["admin", "car-rentals"] }),
+  });
+
   const updateUserRole = useMutation({
     mutationFn: ({ userId, role }: { userId: string; role: string }) =>
       adminService.updateUserRole(userId, role),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin", "users"] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["admin", "users"] }),
   });
 
   const deleteUser = useMutation({
     mutationFn: adminService.deleteUser,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin", "users"] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["admin", "users"] }),
   });
 
   return {
@@ -106,11 +179,15 @@ export function useAdminData(placeFilters: AdminPlacesFilters) {
     cities: citiesQuery.data || [],
     places: placesQuery.data?.items || [],
     placesPage: placesQuery.data,
+    hotels: hotelsQuery.data || [],
+    carRentals: carRentalsQuery.data || [],
     users: usersQuery.data || [],
     isLoading:
       regionsQuery.isLoading ||
       citiesQuery.isLoading ||
       placesQuery.isLoading ||
+      hotelsQuery.isLoading ||
+      carRentalsQuery.isLoading ||
       usersQuery.isLoading,
     saveRegion,
     deleteRegion,
@@ -119,6 +196,8 @@ export function useAdminData(placeFilters: AdminPlacesFilters) {
     placesIsLoading: placesQuery.isLoading,
     savePlace,
     deletePlace,
+    saveHotel,
+    saveCarRental,
     updateUserRole,
     deleteUser,
   };

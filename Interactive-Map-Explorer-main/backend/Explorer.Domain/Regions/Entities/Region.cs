@@ -1,4 +1,5 @@
 using Explorer.Domain.Cities.Entities;
+using Explorer.Domain.Common.ValueObjects;
 
 namespace Explorer.Domain.Regions.Entities;
 
@@ -10,23 +11,24 @@ public class Region
     public string Description { get; private set; } = null!;
     public string[] Highlights { get; private set; } = Array.Empty<string>();
     public string? ImageUrl { get; private set; }
+    public GeoLocation GeoLocation { get; private set; } = null!;
 
     private readonly List<City> _cities = new();
     public virtual IReadOnlyCollection<City> Cities => _cities.AsReadOnly();
 
     private Region() { } // EF Core
 
-    public Region(string id, string name, string nameArabic, string description, string[] highlights, string? imageUrl = null)
+    public Region(string id, string name, string nameArabic, string description, string[] highlights, string? imageUrl = null, GeoLocation? geoLocation = null)
     {
-        UpdateDetails(id, name, nameArabic, description, highlights, imageUrl);
+        UpdateDetails(id, name, nameArabic, description, highlights, imageUrl, geoLocation);
     }
 
-    public static Region Create(string id, string name, string nameArabic, string description, string[] highlights, string? imageUrl = null)
+    public static Region Create(string id, string name, string nameArabic, string description, string[] highlights, string? imageUrl = null, GeoLocation? geoLocation = null)
     {
-        return new Region(id, name, nameArabic, description, highlights, imageUrl);
+        return new Region(id, name, nameArabic, description, highlights, imageUrl, geoLocation);
     }
 
-    public void UpdateDetails(string id, string name, string nameArabic, string description, string[] highlights, string? imageUrl = null)
+    public void UpdateDetails(string id, string name, string nameArabic, string description, string[] highlights, string? imageUrl = null, GeoLocation? geoLocation = null)
     {
         if (string.IsNullOrWhiteSpace(id)) throw new ArgumentException("Region Id is required", nameof(id));
         if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("Region Name is required", nameof(name));
@@ -40,5 +42,6 @@ public class Region
         Description = description;
         Highlights = highlights;
         ImageUrl = imageUrl;
+        GeoLocation = geoLocation ?? GeoLocation ?? new GeoLocation(0, 0);
     }
 }

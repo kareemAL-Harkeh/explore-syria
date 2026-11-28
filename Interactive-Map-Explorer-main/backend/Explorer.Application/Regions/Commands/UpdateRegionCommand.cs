@@ -1,5 +1,6 @@
 using Explorer.Application.Mappings;
 using Explorer.Domain.Common.Interfaces;
+using Explorer.Domain.Common.ValueObjects;
 using Explorer.Domain.Regions.Entities;
 using Explorer.Domain.Regions.Repositories;
 using MediatR;
@@ -12,7 +13,9 @@ public record UpdateRegionCommand(
     string NameArabic,
     string Description,
     string[] Highlights,
-    string? ImageUrl
+    string? ImageUrl,
+    double Latitude,
+    double Longitude
 ) : IRequest<RegionDto?>;
 
 public class UpdateRegionCommandHandler : IRequestHandler<UpdateRegionCommand, RegionDto?>
@@ -31,13 +34,16 @@ public class UpdateRegionCommandHandler : IRequestHandler<UpdateRegionCommand, R
         var existing = await _regionRepository.GetByIdAsync(request.Id, cancellationToken);
         if (existing is null) return null;
 
+        var geoLocation = new GeoLocation(request.Latitude, request.Longitude);
+
         existing.UpdateDetails(
             existing.Id,
             request.Name,
             request.NameArabic,
             request.Description,
             request.Highlights,
-            request.ImageUrl
+            request.ImageUrl,
+            geoLocation
         );
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);

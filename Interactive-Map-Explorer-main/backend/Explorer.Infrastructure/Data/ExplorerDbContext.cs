@@ -1,4 +1,6 @@
+using Explorer.Domain.CarRentals.Entities;
 using Explorer.Domain.Cities.Entities;
+using Explorer.Domain.Hotels.Entities;
 using Explorer.Domain.Places.Entities;
 using Explorer.Domain.Posts.Entities;
 using Explorer.Domain.Regions.Entities;
@@ -18,6 +20,8 @@ public class ExplorerDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Region> Regions => Set<Region>();
     public DbSet<City> Cities => Set<City>();
     public DbSet<Place> Places => Set<Place>();
+    public DbSet<Hotel> Hotels => Set<Hotel>();
+    public DbSet<CarRental> CarRentals => Set<CarRental>();
     public DbSet<Post> Posts => Set<Post>();
     public DbSet<Comment> Comments => Set<Comment>();
     public DbSet<PostLike> PostLikes => Set<PostLike>();
@@ -31,6 +35,8 @@ public class ExplorerDbContext : IdentityDbContext<ApplicationUser>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(ExplorerDbContext).Assembly);
 
         // 1. ApplicationUser Config
         modelBuilder.Entity<ApplicationUser>(entity =>
@@ -52,6 +58,19 @@ public class ExplorerDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(e => e.Highlights).HasColumnType("text[]").IsRequired();
             entity.Property(e => e.ImageUrl).HasColumnType("text");
 
+            entity.OwnsOne(e => e.GeoLocation, geo =>
+            {
+                geo.Property(g => g.Latitude)
+                    .HasColumnName("Latitude")
+                    .HasColumnType("double precision")
+                    .IsRequired();
+
+                geo.Property(g => g.Longitude)
+                    .HasColumnName("Longitude")
+                    .HasColumnType("double precision")
+                    .IsRequired();
+            });
+
             entity.HasMany(r => r.Cities)
                 .WithOne(c => c.Region)
                 .HasForeignKey(c => c.RegionId)
@@ -68,6 +87,19 @@ public class ExplorerDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(e => e.NameArabic).HasColumnType("text").IsRequired();
             entity.Property(e => e.Description).HasColumnType("text").IsRequired();
             entity.Property(e => e.ImageUrl).HasColumnType("text");
+
+            entity.OwnsOne(e => e.GeoLocation, geo =>
+            {
+                geo.Property(g => g.Latitude)
+                    .HasColumnName("Latitude")
+                    .HasColumnType("double precision")
+                    .IsRequired();
+
+                geo.Property(g => g.Longitude)
+                    .HasColumnName("Longitude")
+                    .HasColumnType("double precision")
+                    .IsRequired();
+            });
 
             entity.HasIndex(e => e.RegionId);
             entity.HasOne(e => e.Region)
@@ -385,8 +417,46 @@ public class ExplorerDbContext : IdentityDbContext<ApplicationUser>
             Place.Create("quneitra-birket-ram", "quneitra-city", "Birket Ram (Lake Ram)", "بحيرة مسعدة (بركة رام)", "Natural circular crater lake surrounded by apple and cherry orchards.", "nature")
         };
 
-        modelBuilder.Entity<Region>().HasData(seedRegions);
-        modelBuilder.Entity<City>().HasData(seedCities);
+        var regionSeedData = seedRegions.Select(r => new
+        {
+            r.Id,
+            r.Name,
+            r.NameArabic,
+            r.Description,
+            r.Highlights,
+            r.ImageUrl
+        }).ToArray();
+
+        var citySeedData = seedCities.Select(c => new
+        {
+            c.Id,
+            c.RegionId,
+            c.Name,
+            c.NameArabic,
+            c.Description,
+            c.ImageUrl
+        }).ToArray();
+
+        modelBuilder.Entity<Region>().HasData(regionSeedData);
+        modelBuilder.Entity<City>().HasData(citySeedData);
         modelBuilder.Entity<Place>().HasData(seedPlaces);
+
+        modelBuilder.Entity<Region>().OwnsOne(r => r.GeoLocation).HasData(
+            seedRegions.Select(r => new
+            {
+                RegionId = r.Id,
+                Latitude = r.GeoLocation.Latitude,
+                Longitude = r.GeoLocation.Longitude
+            }).ToArray()
+        );
+
+        modelBuilder.Entity<City>().OwnsOne(c => c.GeoLocation).HasData(
+            seedCities.Select(c => new
+            {
+                CityId = c.Id,
+                Latitude = c.GeoLocation.Latitude,
+                Longitude = c.GeoLocation.Longitude
+            }).ToArray()
+        );
     }
 }

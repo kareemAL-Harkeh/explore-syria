@@ -2,6 +2,7 @@ using Explorer.Application.Mappings;
 using Explorer.Domain.Cities.Entities;
 using Explorer.Domain.Cities.Repositories;
 using Explorer.Domain.Common.Interfaces;
+using Explorer.Domain.Common.ValueObjects;
 using MediatR;
 
 namespace Explorer.Application.Cities.Commands;
@@ -12,7 +13,9 @@ public record UpdateCityCommand(
     string Name,
     string NameArabic,
     string Description,
-    string? ImageUrl
+    string? ImageUrl,
+    double Latitude,
+    double Longitude
 ) : IRequest<CityDto?>;
 
 public class UpdateCityCommandHandler : IRequestHandler<UpdateCityCommand, CityDto?>
@@ -31,13 +34,16 @@ public class UpdateCityCommandHandler : IRequestHandler<UpdateCityCommand, CityD
         var existingCity = await _cityRepository.GetByIdAsync(request.Id, cancellationToken);
         if (existingCity is null) return null;
 
+        var geoLocation = new GeoLocation(request.Latitude, request.Longitude);
+
         existingCity.UpdateDetails(
             existingCity.Id,
             request.RegionId,
             request.Name,
             request.NameArabic,
             request.Description,
-            request.ImageUrl
+            request.ImageUrl,
+            geoLocation
         );
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);

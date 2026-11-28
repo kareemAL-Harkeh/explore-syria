@@ -22,6 +22,48 @@ namespace Explorer.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Explorer.Domain.CarRentals.Entities.CarRental", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("CityId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("CompanyName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("CompanyNameArabic")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("DailyRateStartingFrom")
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("HasDriverOption")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CityId");
+
+                    b.ToTable("CarRentals");
+                });
+
             modelBuilder.Entity("Explorer.Domain.Cities.Entities.City", b =>
                 {
                     b.Property<string>("Id")
@@ -611,6 +653,48 @@ namespace Explorer.Infrastructure.Migrations
                             NameArabic = "خان أرنبة / الفوار",
                             RegionId = "quneitra"
                         });
+                });
+
+            modelBuilder.Entity("Explorer.Domain.Hotels.Entities.Hotel", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("CityId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("NameArabic")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("PricePerNight")
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int>("StarRating")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CityId");
+
+                    b.ToTable("Hotels");
                 });
 
             modelBuilder.Entity("Explorer.Domain.Places.Entities.Place", b =>
@@ -1928,6 +2012,41 @@ namespace Explorer.Infrastructure.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Explorer.Domain.CarRentals.Entities.CarRental", b =>
+                {
+                    b.HasOne("Explorer.Domain.Cities.Entities.City", "City")
+                        .WithMany("CarRentals")
+                        .HasForeignKey("CityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("Explorer.Domain.Common.ValueObjects.GeoLocation", "GeoLocation", b1 =>
+                        {
+                            b1.Property<string>("CarRentalId")
+                                .HasColumnType("text");
+
+                            b1.Property<double>("Latitude")
+                                .HasColumnType("double precision")
+                                .HasColumnName("Latitude");
+
+                            b1.Property<double>("Longitude")
+                                .HasColumnType("double precision")
+                                .HasColumnName("Longitude");
+
+                            b1.HasKey("CarRentalId");
+
+                            b1.ToTable("CarRentals");
+
+                            b1.WithOwner()
+                                .HasForeignKey("CarRentalId");
+                        });
+
+                    b.Navigation("City");
+
+                    b.Navigation("GeoLocation")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Explorer.Domain.Cities.Entities.City", b =>
                 {
                     b.HasOne("Explorer.Domain.Regions.Entities.Region", "Region")
@@ -1936,7 +2055,440 @@ namespace Explorer.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.OwnsOne("Explorer.Domain.Common.ValueObjects.GeoLocation", "GeoLocation", b1 =>
+                        {
+                            b1.Property<string>("CityId")
+                                .HasColumnType("text");
+
+                            b1.Property<double>("Latitude")
+                                .HasColumnType("double precision")
+                                .HasColumnName("Latitude");
+
+                            b1.Property<double>("Longitude")
+                                .HasColumnType("double precision")
+                                .HasColumnName("Longitude");
+
+                            b1.HasKey("CityId");
+
+                            b1.ToTable("Cities");
+
+                            b1.WithOwner()
+                                .HasForeignKey("CityId");
+
+                            b1.HasData(
+                                new
+                                {
+                                    CityId = "damascus-city",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "aleppo-city",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "homs-city",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "latakia-city",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "tartus-city",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "hama-city",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "idlib-city",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "raqqa-city",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "deir-ez-zor-city",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "hasakah-city",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "daraa-city",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "suwayda-city",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "quneitra-city",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "latakia-ras-shamra",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "latakia-jableh",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "latakia-al-haffa",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "latakia-salnfa",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "latakia-kessab",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "latakia-mashqita",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "latakia-ras-al-basit",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "tartus-arwad",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "tartus-baniyas",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "tartus-safita",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "tartus-mishta-al-halo",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "tartus-dreikish",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "tartus-al-qadmus",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "idlib-saraqib",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "idlib-jabal-al-zawiya",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "idlib-harem",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "idlib-ariha",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "hama-al-ghab",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "hama-masyaf",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "hama-al-hamraa",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "hama-wadi-al-uyoun",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "hama-taybat-al-imam",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "aleppo-darat-izza",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "aleppo-afrin",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "aleppo-azaz",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "raqqa-al-tabqa",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "raqqa-rasafa",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "hasakah-ras-al-ain",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "hasakah-amuda",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "hasakah-al-malikiyah",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "deir-ez-zor-al-bukamal",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "deir-ez-zor-al-mayadin",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "homs-talkalakh",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "homs-palmyra",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "rif-dimashq-maalula",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "rif-dimashq-saidnaya",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "rif-dimashq-sayyida-zeinab",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "rif-dimashq-bloudan",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "rif-dimashq-wadi-barada",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "as-suwayda-shahba",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "as-suwayda-salkhad",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "as-suwayda-qanawat",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "as-suwayda-al-qurya",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "daraa-busra-al-sham",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "daraa-izra",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "daraa-tell-shehab",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "daraa-muzeirib",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "quneitra-banyas",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    CityId = "quneitra-khan-arnabah",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                });
+                        });
+
+                    b.Navigation("GeoLocation")
+                        .IsRequired();
+
                     b.Navigation("Region");
+                });
+
+            modelBuilder.Entity("Explorer.Domain.Hotels.Entities.Hotel", b =>
+                {
+                    b.HasOne("Explorer.Domain.Cities.Entities.City", "City")
+                        .WithMany("Hotels")
+                        .HasForeignKey("CityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("Explorer.Domain.Common.ValueObjects.GeoLocation", "GeoLocation", b1 =>
+                        {
+                            b1.Property<string>("HotelId")
+                                .HasColumnType("text");
+
+                            b1.Property<double>("Latitude")
+                                .HasColumnType("double precision")
+                                .HasColumnName("Latitude");
+
+                            b1.Property<double>("Longitude")
+                                .HasColumnType("double precision")
+                                .HasColumnName("Longitude");
+
+                            b1.HasKey("HotelId");
+
+                            b1.ToTable("Hotels");
+
+                            b1.WithOwner()
+                                .HasForeignKey("HotelId");
+                        });
+
+                    b.Navigation("City");
+
+                    b.Navigation("GeoLocation")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Explorer.Domain.Places.Entities.Place", b =>
@@ -1975,6 +2527,119 @@ namespace Explorer.Infrastructure.Migrations
                         .WithMany("Likes")
                         .HasForeignKey("PostId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Explorer.Domain.Regions.Entities.Region", b =>
+                {
+                    b.OwnsOne("Explorer.Domain.Common.ValueObjects.GeoLocation", "GeoLocation", b1 =>
+                        {
+                            b1.Property<string>("RegionId")
+                                .HasColumnType("text");
+
+                            b1.Property<double>("Latitude")
+                                .HasColumnType("double precision")
+                                .HasColumnName("Latitude");
+
+                            b1.Property<double>("Longitude")
+                                .HasColumnType("double precision")
+                                .HasColumnName("Longitude");
+
+                            b1.HasKey("RegionId");
+
+                            b1.ToTable("Regions");
+
+                            b1.WithOwner()
+                                .HasForeignKey("RegionId");
+
+                            b1.HasData(
+                                new
+                                {
+                                    RegionId = "damascus",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    RegionId = "aleppo",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    RegionId = "homs",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    RegionId = "latakia",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    RegionId = "tartus",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    RegionId = "hama",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    RegionId = "idlib",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    RegionId = "ar-raqqah",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    RegionId = "deir-ez-zor",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    RegionId = "al-hasakah",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    RegionId = "rif-dimashq",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    RegionId = "daraa",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    RegionId = "as-suwayda",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                },
+                                new
+                                {
+                                    RegionId = "quneitra",
+                                    Latitude = 0.0,
+                                    Longitude = 0.0
+                                });
+                        });
+
+                    b.Navigation("GeoLocation")
                         .IsRequired();
                 });
 
@@ -2031,6 +2696,10 @@ namespace Explorer.Infrastructure.Migrations
 
             modelBuilder.Entity("Explorer.Domain.Cities.Entities.City", b =>
                 {
+                    b.Navigation("CarRentals");
+
+                    b.Navigation("Hotels");
+
                     b.Navigation("Places");
                 });
 

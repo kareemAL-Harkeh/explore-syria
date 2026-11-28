@@ -2,6 +2,7 @@ using Explorer.Application.Mappings;
 using Explorer.Domain.Cities.Entities;
 using Explorer.Domain.Cities.Repositories;
 using Explorer.Domain.Common.Interfaces;
+using Explorer.Domain.Common.ValueObjects;
 using MediatR;
 
 namespace Explorer.Application.Cities.Commands;
@@ -12,7 +13,9 @@ public record CreateCityCommand(
     string Name,
     string NameArabic,
     string Description,
-    string? ImageUrl
+    string? ImageUrl,
+    double Latitude,
+    double Longitude
 ) : IRequest<CityDto>;
 
 public class CreateCityCommandHandler : IRequestHandler<CreateCityCommand, CityDto>
@@ -30,13 +33,16 @@ public class CreateCityCommandHandler : IRequestHandler<CreateCityCommand, CityD
     {
         var cityId = string.IsNullOrWhiteSpace(request.Id) ? Guid.NewGuid().ToString() : request.Id;
         
+        var geoLocation = new GeoLocation(request.Latitude, request.Longitude);
+
         var city = City.Create(
-            cityId, 
-            request.RegionId, 
-            request.Name, 
-            request.NameArabic, 
-            request.Description, 
-            request.ImageUrl
+            cityId,
+            request.RegionId,
+            request.Name,
+            request.NameArabic,
+            request.Description,
+            request.ImageUrl,
+            geoLocation
         );
 
         await _cityRepository.AddAsync(city, cancellationToken);
