@@ -6,7 +6,7 @@ import { MapPin, Lock, Mail, FileText, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
-import { apiClient } from "@/lib/apiClient";
+import { apiClient, type AppApiError } from "@/lib/apiClient";
 
 export default function Register() {
   const [, setLocation] = useLocation();
@@ -30,12 +30,11 @@ export default function Register() {
     setLoading(true);
 
     try {
-      // المطابقة التامة مع RegisterCommand: email, password, fullName, userRole
+      // RegisterCommand: email, password, fullName. The role is always "User" - decided by the server.
       await apiClient.post("/auth/register", {
         email,
         password,
         fullName,
-        userRole: "User", // القيمة الافتراضية للـ Role
       });
 
       toast({
@@ -43,19 +42,14 @@ export default function Register() {
         description: "تم إنشاء حسابك بنجاح، يمكنك الآن تسجيل الدخول.",
       });
       setLocation("/login");
-    } catch (error: any) {
-      let errorMessage = "فشلت عملية التسجيل.";
-      
-      if (error.response?.data?.errors) {
-        const errors = error.response.data.errors;
-        errorMessage = Array.isArray(errors) ? errors.join(" ") : String(errors);
-      } else if (error.response?.data?.message) {
-        errorMessage = error.response.data.message;
-      }
+    } catch (error) {
+      // apiClient rejects with AppApiError; `detail` already contains the server's messages
+      // (e.g. "password too short", "e-mail already used").
+      const apiError = error as AppApiError;
 
       toast({
         title: "فشل إنشاء الحساب",
-        description: errorMessage,
+        description: apiError?.detail || "فشلت عملية التسجيل.",
         variant: "destructive",
       });
     } finally {

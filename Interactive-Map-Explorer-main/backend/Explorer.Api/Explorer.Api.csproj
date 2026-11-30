@@ -4,6 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>explorer-syria-api-7c1f2b3e</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

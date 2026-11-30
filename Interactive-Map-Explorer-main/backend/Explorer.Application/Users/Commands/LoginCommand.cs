@@ -1,5 +1,6 @@
 using Explorer.Application.Common.Interfaces;
 using Explorer.Domain.Users.Entities;
+using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 
@@ -19,8 +20,20 @@ public record LoginResultDto(
     string? ErrorMessage
 );
 
+public class LoginCommandValidator : AbstractValidator<LoginCommand>
+{
+    public LoginCommandValidator()
+    {
+        RuleFor(x => x.Email).NotEmpty().WithMessage("البريد الإلكتروني مطلوب.").MaximumLength(256);
+        RuleFor(x => x.Password).NotEmpty().WithMessage("كلمة المرور مطلوبة.").MaximumLength(100);
+    }
+}
+
 public class LoginCommandHandler : IRequestHandler<LoginCommand, LoginResultDto>
 {
+    private const string InvalidCredentials = "اسم المستخدم أو كلمة المرور غير صحيحة.";
+    private const string LockedOut = "تم قفل الحساب مؤقتاً بسبب محاولات تسجيل دخول فاشلة كثيرة. حاول لاحقاً.";
+
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly ITokenService _tokenService;
 
@@ -32,27 +45,31 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, LoginResultDto>
 
     public async Task<LoginResultDto> Handle(LoginCommand request, CancellationToken cancellationToken)
     {
-        var user = await _userManager.FindByEmailAsync(request.Email);
+        var user = await _userManager.FindByEmailAsync(request.Email.Trim());
         if (user is null)
         {
-            return new LoginResultDto(false, null, null, null, null, "اسم المستخدم أو كلمة المرور غير صحيحة.");
+            return Fail(InvalidCredentials);
         }
 
-        var isPasswordValid = await _userManager.CheckPasswordAsync(user, request.Password);
-        if (!isPasswordValid)
+        if (await _userManager.IsLockedOutAsync(user))
         {
-            return new LoginResultDto(false, null, null, null, null, "اسم المستخدم أو كلمة المرور غير صحيحة.");
+            return Fail(LockedOut);
         }
+
+        if (!await _userManager.CheckPasswordAsync(user, request.Password))
+        {
+            // Counts the failure; after MaxFailedAccessAttempts the account is locked (see Identity options).
+            await _userManager.AccessFailedAsync(user);
+            return Fail(await _userManager.IsLockedOutAsync(user) ? LockedOut : InvalidCredentials);
+        }
+
+        await _userManager.ResetAccessFailedCountAsync(user);
 
         var token = await _tokenService.GenerateJwtTokenAsync(user);
 
-        return new LoginResultDto(
-            true, 
-            token, 
-            user.Id, 
-            user.FullName, 
-            user.UserRole, 
-            null
-        );
+        return new LoginResultDto(true, token, user.Id, user.FullName, user.UserRole, null);
     }
+
+    private static LoginResultDto Fail(string message) =>
+        new(false, null, null, null, null, message);
 }

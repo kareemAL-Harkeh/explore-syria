@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
-import { jwtDecode } from "jwt-decode";
 import {
   Plus,
   Edit,
@@ -36,7 +35,7 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 
-import { getToken, isAuthenticated } from "@/lib/auth";
+import { getToken, getUserFromToken, isAuthenticated } from "@/lib/auth";
 import { useAdminData } from "@/hooks/useAdminData";
 import {
   RegionModal,
@@ -54,18 +53,8 @@ import type {
 } from "@/types/dtos";
 
 function getUserRole(): string | null {
-  const token = getToken();
-  if (!token) return null;
-  try {
-    const decoded: Record<string, any> = jwtDecode(token);
-    return (
-      decoded["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] ||
-      decoded.role ||
-      null
-    );
-  } catch {
-    return null;
-  }
+  // Expiry-aware: returns null for a missing, malformed or expired token.
+  return getUserFromToken(getToken())?.role ?? null;
 }
 
 export default function AdminPage() {

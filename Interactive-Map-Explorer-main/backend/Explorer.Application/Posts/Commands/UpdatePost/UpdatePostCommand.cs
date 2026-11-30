@@ -1,5 +1,7 @@
 using Explorer.Domain.Common.Interfaces;
 using Explorer.Domain.Posts.Repositories;
+using Explorer.Domain.Regions.Repositories;
+using FluentValidation;
 using MediatR;
 
 namespace Explorer.Application.Posts.Commands.UpdatePost;
@@ -15,14 +17,39 @@ public record UpdatePostCommand(
     string CurrentUserRole
 ) : IRequest<bool>;
 
+public class UpdatePostCommandValidator : AbstractValidator<UpdatePostCommand>
+{
+    public UpdatePostCommandValidator()
+    {
+        RuleFor(x => x.Title)
+            .NotEmpty().WithMessage("عنوان المنشور مطلوب.")
+            .MaximumLength(200).WithMessage("العنوان يجب ألا يتجاوز 200 حرف.");
+
+        RuleFor(x => x.Content)
+            .NotEmpty().WithMessage("محتوى المنشور مطلوب.");
+
+        RuleFor(x => x.ImageUrl)
+            .NotNull().WithMessage("رابط الصورة غير صالح.")
+            .MaximumLength(500).WithMessage("رابط الصورة يجب ألا يتجاوز 500 حرف.");
+
+        RuleFor(x => x.Category)
+            .MaximumLength(50).WithMessage("التصنيف يجب ألا يتجاوز 50 حرفاً.");
+    }
+}
+
 public class UpdatePostCommandHandler : IRequestHandler<UpdatePostCommand, bool>
 {
     private readonly IPostRepository _postRepository;
+    private readonly IRegionRepository _regionRepository;
     private readonly IUnitOfWork _unitOfWork;
 
-    public UpdatePostCommandHandler(IPostRepository postRepository, IUnitOfWork unitOfWork)
+    public UpdatePostCommandHandler(
+        IPostRepository postRepository,
+        IRegionRepository regionRepository,
+        IUnitOfWork unitOfWork)
     {
         _postRepository = postRepository;
+        _regionRepository = regionRepository;
         _unitOfWork = unitOfWork;
     }
 
@@ -33,6 +60,12 @@ public class UpdatePostCommandHandler : IRequestHandler<UpdatePostCommand, bool>
 
         if (post.AuthorId != request.CurrentUserId && request.CurrentUserRole != "Admin")
             throw new UnauthorizedAccessException("ليس لديك صلاحية لتعديل هذا المنشور.");
+
+        if (!string.IsNullOrWhiteSpace(request.RegionId))
+        {
+            var region = await _regionRepository.GetByIdAsync(request.RegionId, cancellationToken);
+            if (region is null) throw new KeyNotFoundException("Region not found.");
+        }
 
         post.UpdateDetails(request.Title, request.Content, request.ImageUrl, request.RegionId, request.Category);
 

@@ -28,7 +28,7 @@ export function clearToken(): void {
 }
 
 export function isAuthenticated(): boolean {
-  return Boolean(getToken());
+  return getUserFromToken(getToken()) !== null;
 }
 
 export function subscribeAuth(listener: () => void): () => void {
@@ -52,6 +52,9 @@ export function getUserFromToken(token: string | null): AuthUser | null {
         .join("")
     );
     const payload = JSON.parse(jsonPayload);
+
+    // An expired token is treated as "not logged in" (the server would reject it anyway).
+    if (typeof payload.exp === "number" && payload.exp * 1000 <= Date.now()) return null;
 
     // Extraction matching .NET Claims
     const id =
@@ -113,7 +116,7 @@ export function useAuth() {
   return {
     token,
     user,
-    isAuthenticated: Boolean(token),
+    isAuthenticated: Boolean(user),
     login: (newToken: string) => setToken(newToken),
     logout: () => clearToken(),
   };

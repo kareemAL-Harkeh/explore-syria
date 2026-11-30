@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
-import { apiClient } from "@/lib/apiClient";
+import { apiClient, type AppApiError } from "@/lib/apiClient";
 
 export default function Login() {
   const [, setLocation] = useLocation();
@@ -43,13 +43,12 @@ export default function Login() {
         description: "تم تسجيل دخولك بنجاح لاستكشاف الخريطة.",
       });
       setLocation("/");
-    } catch (error: any) {
-      const errorMessage =
-        error.response?.data?.message ||
-        "اسم المستخدم أو كلمة المرور غير صحيحة.";
+    } catch (error) {
+      // apiClient rejects with AppApiError ({ status, title, detail, errors }).
+      const apiError = error as AppApiError;
       toast({
         title: "فشل تسجيل الدخول",
-        description: errorMessage,
+        description: apiError?.detail || "اسم المستخدم أو كلمة المرور غير صحيحة.",
         variant: "destructive",
       });
     } finally {

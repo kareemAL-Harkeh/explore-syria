@@ -1,10 +1,21 @@
 using Explorer.Domain.Common.Interfaces;
 using Explorer.Domain.Posts.Repositories;
+using FluentValidation;
 using MediatR;
 
 namespace Explorer.Application.Posts.Commands.AddComment;
 
 public record AddCommentCommand(Guid PostId, string UserId, string UserName, string Text) : IRequest<bool>;
+
+public class AddCommentCommandValidator : AbstractValidator<AddCommentCommand>
+{
+    public AddCommentCommandValidator()
+    {
+        RuleFor(x => x.Text)
+            .NotEmpty().WithMessage("نص التعليق مطلوب.")
+            .MaximumLength(1000).WithMessage("التعليق يجب ألا يتجاوز 1000 حرف.");
+    }
+}
 
 public class AddCommentCommandHandler : IRequestHandler<AddCommentCommand, bool>
 {

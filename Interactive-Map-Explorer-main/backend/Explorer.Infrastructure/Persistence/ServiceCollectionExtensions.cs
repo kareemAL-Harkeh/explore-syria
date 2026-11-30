@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text;
 using Explorer.Domain.CarRentals.Repositories;
 using Explorer.Domain.Cities.Repositories;
@@ -24,13 +25,24 @@ namespace Explorer.Infrastructure.Persistence;
 
 public static class ServiceCollectionExtensions
 {
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString, IConfiguration configuration)
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services,
+        string connectionString,
+        IConfiguration configuration,
+        bool isDevelopment = false)
     {
         services.AddDbContext<ExplorerDbContext>(options =>
-            options.UseNpgsql(connectionString, b => b.MigrationsAssembly("Explorer.Infrastructure"))
-                   .LogTo(Console.WriteLine, LogLevel.Information)
-                   .EnableSensitiveDataLogging()
-                   .EnableDetailedErrors());
+        {
+            options.UseNpgsql(connectionString, b => b.MigrationsAssembly("Explorer.Infrastructure"));
+
+            // Verbose / sensitive logging prints SQL parameter values (emails, ...) - development only.
+            if (isDevelopment)
+            {
+                options.LogTo(Console.WriteLine, LogLevel.Information)
+                       .EnableSensitiveDataLogging()
+                       .EnableDetailedErrors();
+            }
+        });
 
         services.AddIdentity<ApplicationUser, IdentityRole>(options =>
         {
@@ -38,13 +50,20 @@ public static class ServiceCollectionExtensions
             options.Password.RequireLowercase = false;
             options.Password.RequireUppercase = false;
             options.Password.RequireNonAlphanumeric = false;
-            options.Password.RequiredLength = 6;
+            options.Password.RequiredLength = 8;
+
+            options.User.RequireUniqueEmail = true;
+
+            // Brute-force protection: 5 wrong passwords => locked for 15 minutes.
+            options.Lockout.AllowedForNewUsers = true;
+            options.Lockout.MaxFailedAccessAttempts = 5;
+            options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
         })
         .AddEntityFrameworkStores<ExplorerDbContext>()
         .AddDefaultTokenProviders();
 
-        var jwtSettings = configuration.GetSection("Jwt");
-        var key = jwtSettings.GetValue<string>("Key") ?? throw new InvalidOperationException("Jwt:Key is required.");
+        var jwt = JwtOptions.FromConfiguration(configuration, isDevelopment);
+        services.AddSingleton(jwt);
 
         services.AddAuthentication(options =>
         {
@@ -61,9 +80,33 @@ public static class ServiceCollectionExtensions
                 ValidateAudience = true,
                 ValidateLifetime = true,
                 ValidateIssuerSigningKey = true,
-                ValidIssuer = jwtSettings.GetValue<string>("Issuer"),
-                ValidAudience = jwtSettings.GetValue<string>("Audience"),
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key)),
+                ValidIssuer = jwt.Issuer,
+                ValidAudience = jwt.Audience,
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key)),
+                ClockSkew = TimeSpan.FromMinutes(1)
+            };
+
+            options.Events = new JwtBearerEvents
+            {
+                // Reject tokens of deleted users, locked-out users, and users whose role changed
+                // after the token was issued (so demotions / deletions apply immediately).
+                OnTokenValidated = async context =>
+                {
+                    var userManager = context.HttpContext.RequestServices
+                        .GetRequiredService<UserManager<ApplicationUser>>();
+
+                    var userId = context.Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                    var tokenRole = context.Principal?.FindFirst(ClaimTypes.Role)?.Value;
+
+                    var user = string.IsNullOrEmpty(userId) ? null : await userManager.FindByIdAsync(userId);
+
+                    if (user is null
+                        || !string.Equals(user.UserRole, tokenRole, StringComparison.Ordinal)
+                        || await userManager.IsLockedOutAsync(user))
+                    {
+                        context.Fail("Token is no longer valid.");
+                    }
+                }
             };
         });
 

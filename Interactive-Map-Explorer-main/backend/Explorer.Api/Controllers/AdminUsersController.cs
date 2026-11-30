@@ -48,15 +48,7 @@ public class AdminUsersController : ControllerBase
             return NotFound(new { message = "User not found." });
         }
 
-        return Ok(new UserManagementDto(
-            user.Id,
-            user.UserName ?? string.Empty,
-            user.FullName,
-            user.Email ?? string.Empty,
-            user.Address,
-            string.IsNullOrWhiteSpace(user.UserRole) ? ApplicationRoles.User : user.UserRole,
-            user.CreatedAt
-        ));
+        return Ok(ToDto(user));
     }
 
     [HttpPatch("{id}")]
@@ -68,28 +60,31 @@ public class AdminUsersController : ControllerBase
             return NotFound(new { message = "User not found." });
         }
 
-        if (!string.IsNullOrWhiteSpace(request.FullName)) user.FullName = request.FullName;
-        if (!string.IsNullOrWhiteSpace(request.Address)) user.Address = request.Address;
+        if (!string.IsNullOrWhiteSpace(request.FullName)) user.FullName = request.FullName.Trim();
+        if (!string.IsNullOrWhiteSpace(request.Address)) user.Address = request.Address.Trim();
 
-        if (!string.IsNullOrWhiteSpace(request.Email))
+        if (!string.IsNullOrWhiteSpace(request.Email) &&
+            !string.Equals(request.Email.Trim(), user.Email, StringComparison.OrdinalIgnoreCase))
         {
-            user.Email = request.Email;
-            user.UserName = request.Email;
-            user.NormalizedUserName = request.Email.ToUpperInvariant();
-            user.NormalizedEmail = request.Email.ToUpperInvariant();
+            var newEmail = request.Email.Trim();
+
+            var existing = await _userManager.FindByEmailAsync(newEmail);
+            if (existing is not null && existing.Id != user.Id)
+            {
+                return Conflict(new { message = "البريد الإلكتروني مستخدم مسبقاً." });
+            }
+
+            var emailResult = await _userManager.SetEmailAsync(user, newEmail);
+            if (!emailResult.Succeeded) return BadRequest(new { message = Describe(emailResult) });
+
+            var userNameResult = await _userManager.SetUserNameAsync(user, newEmail);
+            if (!userNameResult.Succeeded) return BadRequest(new { message = Describe(userNameResult) });
         }
 
-        await _userManager.UpdateAsync(user);
+        var updateResult = await _userManager.UpdateAsync(user);
+        if (!updateResult.Succeeded) return BadRequest(new { message = Describe(updateResult) });
 
-        return Ok(new UserManagementDto(
-            user.Id,
-            user.UserName ?? string.Empty,
-            user.FullName,
-            user.Email ?? string.Empty,
-            user.Address,
-            string.IsNullOrWhiteSpace(user.UserRole) ? ApplicationRoles.User : user.UserRole,
-            user.CreatedAt
-        ));
+        return Ok(ToDto(user));
     }
 
     [HttpPatch("{id}/role")]
@@ -100,8 +95,10 @@ public class AdminUsersController : ControllerBase
             return BadRequest(new { message = "Role is required." });
         }
 
-        var normalizedRole = request.Role.Trim();
-        if (!ApplicationRoles.AllRoles.Contains(normalizedRole, StringComparer.OrdinalIgnoreCase))
+        // Canonical spelling ("Admin", not "admin"): [Authorize(Roles=...)] is case-sensitive.
+        var role = ApplicationRoles.AllRoles.FirstOrDefault(r =>
+            string.Equals(r, request.Role.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (role is null)
         {
             return BadRequest(new { message = "Unsupported role." });
         }
@@ -112,14 +109,35 @@ public class AdminUsersController : ControllerBase
             return NotFound(new { message = "User not found." });
         }
 
+        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (currentUserId == id && !string.Equals(user.UserRole, role, StringComparison.Ordinal))
+        {
+            return BadRequest(new { message = "لا يمكنك تغيير دورك بنفسك." });
+        }
+
         var currentRoles = await _userManager.GetRolesAsync(user);
-        await _userManager.RemoveFromRolesAsync(user, currentRoles);
-        await _userManager.AddToRoleAsync(user, normalizedRole);
+        var isTargetAdmin = string.Equals(user.UserRole, ApplicationRoles.Admin, StringComparison.Ordinal)
+                            || currentRoles.Contains(ApplicationRoles.Admin);
 
-        user.UserRole = normalizedRole;
-        await _userManager.UpdateAsync(user);
+        if (isTargetAdmin && role != ApplicationRoles.Admin && !await HasAnotherAdminAsync(user.Id))
+        {
+            return BadRequest(new { message = "لا يمكن إزالة آخر مسؤول في النظام." });
+        }
 
-        return Ok(new { id = user.Id, role = normalizedRole });
+        if (currentRoles.Count > 0)
+        {
+            var removeResult = await _userManager.RemoveFromRolesAsync(user, currentRoles);
+            if (!removeResult.Succeeded) return BadRequest(new { message = Describe(removeResult) });
+        }
+
+        var addResult = await _userManager.AddToRoleAsync(user, role);
+        if (!addResult.Succeeded) return BadRequest(new { message = Describe(addResult) });
+
+        user.UserRole = role;
+        var updateResult = await _userManager.UpdateAsync(user);
+        if (!updateResult.Succeeded) return BadRequest(new { message = Describe(updateResult) });
+
+        return Ok(new { id = user.Id, role });
     }
 
     [HttpDelete("{id}")]
@@ -137,14 +155,41 @@ public class AdminUsersController : ControllerBase
             return NotFound(new { message = "User not found." });
         }
 
+        var isTargetAdmin = string.Equals(user.UserRole, ApplicationRoles.Admin, StringComparison.Ordinal)
+                            || await _userManager.IsInRoleAsync(user, ApplicationRoles.Admin);
+
+        if (isTargetAdmin && !await HasAnotherAdminAsync(user.Id))
+        {
+            return BadRequest(new { message = "لا يمكن حذف آخر مسؤول في النظام." });
+        }
+
         var result = await _userManager.DeleteAsync(user);
         if (!result.Succeeded)
         {
-            return BadRequest(new { message = string.Join("; ", result.Errors.Select(e => e.Description)) });
+            return BadRequest(new { message = Describe(result) });
         }
 
         return NoContent();
     }
+
+    private async Task<bool> HasAnotherAdminAsync(string excludingUserId)
+    {
+        var admins = await _userManager.GetUsersInRoleAsync(ApplicationRoles.Admin);
+        return admins.Any(a => a.Id != excludingUserId);
+    }
+
+    private static string Describe(IdentityResult result) =>
+        string.Join(" ", result.Errors.Select(e => e.Description));
+
+    private static UserManagementDto ToDto(ApplicationUser user) => new(
+        user.Id,
+        user.UserName ?? string.Empty,
+        user.FullName,
+        user.Email ?? string.Empty,
+        user.Address,
+        string.IsNullOrWhiteSpace(user.UserRole) ? ApplicationRoles.User : user.UserRole,
+        user.CreatedAt
+    );
 }
 
 public record UpdateUserRoleRequest(string Role);

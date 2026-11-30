@@ -3,18 +3,17 @@ using System.Security.Claims;
 using System.Text;
 using Explorer.Application.Common.Interfaces;
 using Explorer.Domain.Users.Entities;
-using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Explorer.Infrastructure.Services;
 
 public class TokenService : ITokenService
 {
-    private readonly IConfiguration _configuration;
+    private readonly JwtOptions _options;
 
-    public TokenService(IConfiguration configuration)
+    public TokenService(JwtOptions options)
     {
-        _configuration = configuration;
+        _options = options;
     }
 
     public Task<string> GenerateJwtTokenAsync(ApplicationUser user)
@@ -27,27 +26,17 @@ public class TokenService : ITokenService
             new(ClaimTypes.Role, user.UserRole)
         };
 
-        // دعم القراءتين "JwtSettings:SecretKey" و "Jwt:Key" مع قيمة افتراضية لتجنب الـ Exception
-        var secretKey = _configuration["JwtSettings:SecretKey"] 
-            ?? _configuration["Jwt:Key"] 
-            ?? "ChangeThisSecureKeyForProd2026!InteractiveMapDefaultSecret";
-
-        var issuer = _configuration["JwtSettings:Issuer"] ?? _configuration["Jwt:Issuer"] ?? "InteractiveMap";
-        var audience = _configuration["JwtSettings:Audience"] ?? _configuration["Jwt:Audience"] ?? "InteractiveMapUsers";
-
-        var keyBytes = Encoding.UTF8.GetBytes(secretKey);
-        var key = new SymmetricSecurityKey(keyBytes);
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.Key));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-        var tokenDescriptor = new JwtSecurityToken(
-            issuer: issuer,
-            audience: audience,
+        var jwt = new JwtSecurityToken(
+            issuer: _options.Issuer,
+            audience: _options.Audience,
             claims: claims,
-            expires: DateTime.UtcNow.AddDays(7),
+            expires: DateTime.UtcNow.AddMinutes(_options.ExpiryMinutes),
             signingCredentials: creds
         );
 
-        var token = new JwtSecurityTokenHandler().WriteToken(tokenDescriptor);
-        return Task.FromResult(token);
+        return Task.FromResult(new JwtSecurityTokenHandler().WriteToken(jwt));
     }
 }

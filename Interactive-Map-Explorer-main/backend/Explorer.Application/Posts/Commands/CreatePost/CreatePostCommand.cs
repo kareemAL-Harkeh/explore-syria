@@ -2,6 +2,7 @@ using Explorer.Domain.Common.Interfaces;
 using Explorer.Domain.Posts.Entities;
 using Explorer.Domain.Posts.Repositories;
 using Explorer.Domain.Regions.Repositories;
+using FluentValidation;
 using MediatR;
 
 namespace Explorer.Application.Posts.Commands.CreatePost;
@@ -15,6 +16,26 @@ public record CreatePostCommand(
     string? RegionId,
     string? Category
 ) : IRequest<Guid>;
+
+public class CreatePostCommandValidator : AbstractValidator<CreatePostCommand>
+{
+    public CreatePostCommandValidator()
+    {
+        RuleFor(x => x.Title)
+            .NotEmpty().WithMessage("عنوان المنشور مطلوب.")
+            .MaximumLength(200).WithMessage("العنوان يجب ألا يتجاوز 200 حرف.");
+
+        RuleFor(x => x.Content)
+            .NotEmpty().WithMessage("محتوى المنشور مطلوب.");
+
+        RuleFor(x => x.ImageUrl)
+            .NotNull().WithMessage("رابط الصورة غير صالح.")
+            .MaximumLength(500).WithMessage("رابط الصورة يجب ألا يتجاوز 500 حرف.");
+
+        RuleFor(x => x.Category)
+            .MaximumLength(50).WithMessage("التصنيف يجب ألا يتجاوز 50 حرفاً.");
+    }
+}
 
 public class CreatePostCommandHandler : IRequestHandler<CreatePostCommand, Guid>
 {

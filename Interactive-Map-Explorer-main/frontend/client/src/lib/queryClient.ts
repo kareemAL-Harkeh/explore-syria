@@ -1,36 +1,25 @@
 // client/src/lib/queryClient.ts
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
-import { getToken } from "./auth";
+import { apiClient, type AppApiError } from "./apiClient";
 
+/**
+ * Default query function: the queryKey is a path such as ["/api/regions"] or ["api", "regions", id].
+ * Requests go through apiClient so the base URL, auth header and error handling are the same as everywhere else.
+ */
 export const defaultQueryFn: QueryFunction = async ({ queryKey }) => {
-  // تحويل عناصر queryKey إلى مسار نصي صريح لتجنب خطأ Overload في fetch
-  const path = queryKey.map((key) => String(key)).join("/");
-  const url = path.startsWith("http") || path.startsWith("/") ? path : `/${path}`;
-  
-  const token = getToken();
+  const rawPath = queryKey.map((key) => String(key)).join("/");
+  const path = rawPath.startsWith("/") ? rawPath : `/${rawPath}`;
 
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-  };
+  // apiClient already has "/api" as its baseURL, so strip it from the key to avoid "/api/api/...".
+  const relativePath = path.replace(/^\/api(?=\/|$)/, "") || "/";
 
-  if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
+  try {
+    const response = await apiClient.get(relativePath);
+    return response.data;
+  } catch (error) {
+    const apiError = error as AppApiError;
+    throw new Error(apiError?.detail || "حدث خطأ أثناء معالجة الطلب.");
   }
-
-  const res = await fetch(url, { headers });
-
-  if (!res.ok) {
-    let errorMessage = `HTTP Error: ${res.status}`;
-    try {
-      const errorData = await res.json();
-      errorMessage = errorData.detail || errorData.message || errorMessage;
-    } catch {
-      // التجاهل في حال لم تكن الاستجابة JSON
-    }
-    throw new Error(errorMessage);
-  }
-
-  return res.json();
 };
 
 export const queryClient = new QueryClient({

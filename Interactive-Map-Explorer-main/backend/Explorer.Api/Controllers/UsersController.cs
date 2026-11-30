@@ -39,6 +39,14 @@ public class UsersController : ControllerBase
             return NotFound(new { message = "User not found." });
         }
 
+        // Other people's profiles are visible (influencer pages), but their e-mail address is private.
+        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var isAdmin = User.IsInRole(ApplicationRoles.Admin);
+        if (!isAdmin && !string.Equals(currentUserId, user.Id, StringComparison.Ordinal))
+        {
+            user = user with { Email = string.Empty };
+        }
+
         return Ok(user);
     }
 
@@ -56,8 +64,7 @@ public class UsersController : ControllerBase
         }
 
         var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        var currentUserRole = User.FindFirstValue(ClaimTypes.Role);
-        var isAdmin = string.Equals(currentUserRole, ApplicationRoles.Admin, StringComparison.OrdinalIgnoreCase);
+        var isAdmin = User.IsInRole(ApplicationRoles.Admin);
 
         if (!isAdmin && !string.Equals(currentUserId, id, StringComparison.Ordinal))
         {

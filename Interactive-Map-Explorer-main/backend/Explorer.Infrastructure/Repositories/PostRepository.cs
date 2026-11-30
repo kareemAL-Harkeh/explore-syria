@@ -21,7 +21,24 @@ public class PostRepository : IPostRepository
             .Include(p => p.Comments)
             .Include(p => p.Likes)
             .Include(p => p.Region)
+            .AsSplitQuery()
             .OrderByDescending(p => p.CreatedAt)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Post>> GetPagedAsync(int skip, int take, CancellationToken cancellationToken = default)
+    {
+        // AsSplitQuery avoids the Comments x Likes cartesian explosion of a single joined query.
+        return await _context.Posts
+            .AsNoTracking()
+            .Include(p => p.Comments)
+            .Include(p => p.Likes)
+            .Include(p => p.Region)
+            .AsSplitQuery()
+            .OrderByDescending(p => p.CreatedAt)
+            .ThenBy(p => p.Id)
+            .Skip(skip)
+            .Take(take)
             .ToListAsync(cancellationToken);
     }
 

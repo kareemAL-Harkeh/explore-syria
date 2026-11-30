@@ -1,5 +1,5 @@
 import { Switch, Route, useLocation } from "wouter";
-import { useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -7,20 +7,32 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Navbar } from "@/components/Navbar";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
-import Posts from "@/pages/posts";
-import Admin from "@/pages/admin";
-import RegionDetail from "@/pages/region-detail";
-import CityDetail from "@/pages/city-detail";
-import AboutUs from "./pages/about";
-import Login from "./pages/login";
-import Register from "./pages/Register";
-import InfluencerProfile from "./pages/influencer-profile";
-import CraftDetailPage from "./pages/craft-detail";
-import Places from "./pages/places";
 import { Footer } from "./components/Footer";
+
+// Every other page is loaded on demand, so the first visit downloads far less JavaScript.
+const Posts = lazy(() => import("@/pages/posts"));
+const Admin = lazy(() => import("@/pages/admin"));
+const RegionDetail = lazy(() => import("@/pages/region-detail"));
+const CityDetail = lazy(() => import("@/pages/city-detail"));
+const AboutUs = lazy(() => import("./pages/about"));
+const Login = lazy(() => import("./pages/login"));
+const Register = lazy(() => import("./pages/Register"));
+const InfluencerProfile = lazy(() => import("./pages/influencer-profile"));
+const CraftDetailPage = lazy(() => import("./pages/craft-detail"));
+const Places = lazy(() => import("./pages/places"));
+
+function PageLoader() {
+  return (
+    <div className="min-h-[60vh] flex items-center justify-center" role="status" aria-label="جارٍ التحميل">
+      <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+    </div>
+  );
+}
+
 
 function Router() {
   return (
+    <Suspense fallback={<PageLoader />}>
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/about" component={AboutUs} />
@@ -35,6 +47,7 @@ function Router() {
       <Route path="/Register" component={Register} />
       <Route component={NotFound} />
     </Switch>
+    </Suspense>
   );
 }
 

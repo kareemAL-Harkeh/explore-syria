@@ -4,7 +4,7 @@ using MediatR;
 
 namespace Explorer.Application.Posts.Queries.GetPosts;
 
-public record GetPostsQuery(string? CurrentUserId) : IRequest<IReadOnlyList<PostDto>>;
+public record GetPostsQuery(string? CurrentUserId, int Page = 1, int PageSize = 50) : IRequest<IReadOnlyList<PostDto>>;
 
 public class GetPostsQueryHandler : IRequestHandler<GetPostsQuery, IReadOnlyList<PostDto>>
 {
@@ -17,7 +17,10 @@ public class GetPostsQueryHandler : IRequestHandler<GetPostsQuery, IReadOnlyList
 
     public async Task<IReadOnlyList<PostDto>> Handle(GetPostsQuery request, CancellationToken cancellationToken)
     {
-        var posts = await _postRepository.GetAllAsync(cancellationToken);
+        var page = Math.Max(1, request.Page);
+        var pageSize = Math.Clamp(request.PageSize, 1, 100);
+
+        var posts = await _postRepository.GetPagedAsync((page - 1) * pageSize, pageSize, cancellationToken);
         return posts.Select(p => p.ToDto(request.CurrentUserId)).ToList();
     }
 }

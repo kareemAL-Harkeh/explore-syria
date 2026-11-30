@@ -1,4 +1,5 @@
 ﻿// src/pages/CityDetail.tsx
+import { apiClient } from "@/lib/apiClient";
 import { useEffect, useMemo } from "react";
 import { Link, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -104,10 +105,12 @@ export default function CityDetail() {
     queryKey: ["/api/cities", cityId],
     enabled: !!cityId,
     queryFn: async () => {
-      const res = await fetch(`/api/cities/${cityId}`);
-      if (!res.ok) return null;
-      const payload = (await res.json()) as CityDetailData;
-      return payload;
+      try {
+        const res = await apiClient.get<CityDetailData>(`/cities/${cityId}`);
+        return res.data;
+      } catch {
+        return null;
+      }
     },
   });
 
@@ -117,9 +120,12 @@ export default function CityDetail() {
     queryKey: ["city", cityId, "hotels"],
     enabled: !!cityId,
     queryFn: async () => {
-      const res = await fetch(`/api/cities/${cityId}/hotels`);
-      if (!res.ok) return [];
-      return (await res.json()) as HotelDto[];
+      try {
+        const res = await apiClient.get<HotelDto[]>(`/cities/${cityId}/hotels`);
+        return res.data;
+      } catch {
+        return [];
+      }
     },
   });
 
@@ -129,9 +135,12 @@ export default function CityDetail() {
     queryKey: ["city", cityId, "car-rentals"],
     enabled: !!cityId,
     queryFn: async () => {
-      const res = await fetch(`/api/cities/${cityId}/car-rentals`);
-      if (!res.ok) return [];
-      return (await res.json()) as CarRentalDto[];
+      try {
+        const res = await apiClient.get<CarRentalDto[]>(`/cities/${cityId}/car-rentals`);
+        return res.data;
+      } catch {
+        return [];
+      }
     },
   });
 

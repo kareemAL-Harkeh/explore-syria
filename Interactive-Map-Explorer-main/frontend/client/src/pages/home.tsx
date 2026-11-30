@@ -57,9 +57,9 @@ export default function Home() {
     
     // Fallback static assets array mapped conditionally to preserve visual identity
     const staticFallbackImages = [
-      "/assets/111.jfif",
-      "/assets/22.jfif",
-      "/assets/33.jfif",
+      "/assets/111.webp",
+      "/assets/22.webp",
+      "/assets/33.webp",
     ];
 
     const resolved = resolveImages(featuredRegion.imageUrl, regionImages, featuredRegion.id);

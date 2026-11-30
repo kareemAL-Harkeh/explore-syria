@@ -10,7 +10,7 @@ using Explorer.Application.Posts.Commands.AddComment;
 using Explorer.Application.Posts.Commands.ToggleLike;
 using Explorer.Application.Posts.Commands.DeleteComment;
 
-namespace Explorer.API.Controllers;
+namespace Explorer.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
@@ -26,10 +26,13 @@ public class PostsController : ControllerBase
 
     [HttpGet]
     [AllowAnonymous]
-    public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
+    public async Task<IActionResult> GetAll(
+        CancellationToken cancellationToken,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 50)
     {
         var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        var query = new GetPostsQuery(currentUserId);
+        var query = new GetPostsQuery(currentUserId, page, pageSize);
         var result = await _mediator.Send(query, cancellationToken);
         return Ok(result);
     }

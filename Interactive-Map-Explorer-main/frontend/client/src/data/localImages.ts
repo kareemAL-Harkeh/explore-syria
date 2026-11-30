@@ -14,7 +14,7 @@
 export const regionImages: Record<string, string[]> = {
   damascus: [],
   aleppo: [],
-  homs: ["/assets/homs.jfif", "/assets/homs1.jfif"],
+  homs: ["/assets/homs.webp", "/assets/homs1.webp"],
   latakia: [],
   tartus: [],
   hama: [],
