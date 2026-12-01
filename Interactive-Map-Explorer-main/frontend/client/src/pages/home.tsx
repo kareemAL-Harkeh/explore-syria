@@ -26,32 +26,44 @@ import { resolveImages, regionImages } from "@/data/localImages";
 import { Link, useLocation } from "wouter";
 import type { RegionDto } from "@/types/dtos";
 
-
 export default function Home() {
   const [, setLocation] = useLocation();
   const [selectedRegion] = useState<string | null>(null);
   const [featuredIndex, setFeaturedIndex] = useState<number>(0);
 
   // Fetching regions from API with TanStack Query
-  const { data: regions = [], isLoading: regionsLoading } = useQuery<RegionDto[]>({
+  const { data: regions = [], isLoading: regionsLoading } = useQuery<
+    RegionDto[]
+  >({
     queryKey: ["/api/regions"],
   });
 
   const { data: heroStories = [] } = useQuery<HeroStoryDto[]>({
     queryKey: ["api", "content", "hero-stories"],
   });
-  const { data: summerRecommendations = [] } = useQuery<SeasonalRecommendationDto[]>({
+  const { data: summerRecommendations = [] } = useQuery<
+    SeasonalRecommendationDto[]
+  >({
     queryKey: ["api", "content", "seasonal-recommendations", "summer"],
-    queryFn: async () => (await apiClient.get("/content/seasonal-recommendations?season=summer")).data,
+    queryFn: async () =>
+      (await apiClient.get("/content/seasonal-recommendations?season=summer"))
+        .data,
   });
-  const { data: winterRecommendations = [] } = useQuery<SeasonalRecommendationDto[]>({
+  const { data: winterRecommendations = [] } = useQuery<
+    SeasonalRecommendationDto[]
+  >({
     queryKey: ["api", "content", "seasonal-recommendations", "winter"],
-    queryFn: async () => (await apiClient.get("/content/seasonal-recommendations?season=winter")).data,
+    queryFn: async () =>
+      (await apiClient.get("/content/seasonal-recommendations?season=winter"))
+        .data,
   });
 
-  const handleRegionClick = useCallback((regionId: string) => {
-    setLocation(`/regions/${regionId}`);
-  }, [setLocation]);
+  const handleRegionClick = useCallback(
+    (regionId: string) => {
+      setLocation(`/regions/${regionId}`);
+    },
+    [setLocation],
+  );
 
   // Derived memoized states for computational performance
   const featuredRegions = useMemo(() => regions.slice(0, 4), [regions]);
@@ -63,7 +75,7 @@ export default function Home() {
 
   const featuredImage = useMemo(() => {
     if (!featuredRegion) return undefined;
-    
+
     // Fallback static assets array mapped conditionally to preserve visual identity
     const staticFallbackImages = [
       "/assets/111.webp",
@@ -71,29 +83,50 @@ export default function Home() {
       "/assets/33.webp",
     ];
 
-    const resolved = resolveImages(featuredRegion.imageUrl, regionImages, featuredRegion.id);
-    return staticFallbackImages[featuredIndex] || (resolved && resolved.length > 0 ? resolved[0] : undefined);
+    const resolved = resolveImages(
+      featuredRegion.imageUrl,
+      regionImages,
+      featuredRegion.id,
+    );
+    return (
+      staticFallbackImages[featuredIndex] ||
+      (resolved && resolved.length > 0 ? resolved[0] : undefined)
+    );
   }, [featuredRegion, featuredIndex]);
 
-  const showPreviousFeatured = useCallback((e?: React.MouseEvent) => {
-    e?.stopPropagation();
-    if (!featuredRegions.length) return;
-    setFeaturedIndex((current) =>
-      (current - 1 + featuredRegions.length) % featuredRegions.length,
-    );
-  }, [featuredRegions.length]);
+  const showPreviousFeatured = useCallback(
+    (e?: React.MouseEvent) => {
+      e?.stopPropagation();
+      if (!featuredRegions.length) return;
+      setFeaturedIndex(
+        (current) =>
+          (current - 1 + featuredRegions.length) % featuredRegions.length,
+      );
+    },
+    [featuredRegions.length],
+  );
 
-  const showNextFeatured = useCallback((e?: React.MouseEvent) => {
-    e?.stopPropagation();
-    if (!featuredRegions.length) return;
-    setFeaturedIndex((current) => (current + 1) % featuredRegions.length);
-  }, [featuredRegions.length]);
+  const showNextFeatured = useCallback(
+    (e?: React.MouseEvent) => {
+      e?.stopPropagation();
+      if (!featuredRegions.length) return;
+      setFeaturedIndex((current) => (current + 1) % featuredRegions.length);
+    },
+    [featuredRegions.length],
+  );
 
   return (
     <div className="min-h-screen bg-[#F1E7D5]" dir="rtl">
       <main>
         {/* ---------- NEW: GSAP scrollytelling intro — sits above the original hero, nothing removed below ---------- */}
-        {heroStories.length > 0 && <ScrollytellingSection stories={heroStories} />}
+        {heroStories.length > 0 && (
+          <ScrollytellingSection
+            stories={heroStories.map((story) => ({
+              ...story,
+              imageUrl: story.imageUrl ?? undefined,
+            }))}
+          />
+        )}
 
         {/* ---------- HERO — a courtyard, not a banner ---------- */}
         <section className="relative -mt-px overflow-hidden bg-[#2B1D14] py-16 lg:py-24">
@@ -326,4 +359,3 @@ export default function Home() {
     </div>
   );
 }
-
