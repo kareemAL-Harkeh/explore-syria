@@ -8,6 +8,7 @@ public interface IPlaceRepository
     Task<(List<Place> Items, int TotalCount)> GetFilteredAsync(
         string? searchTerm,
         string? cityId,
+        string? regionId,
         string? category,
         string? sortBy,
         bool sortDescending,

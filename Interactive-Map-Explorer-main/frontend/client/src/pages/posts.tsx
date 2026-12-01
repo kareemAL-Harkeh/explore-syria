@@ -1,5 +1,6 @@
-﻿// src/pages/Posts.tsx
+// src/pages/Posts.tsx
 import { useMemo, useState } from "react";
+import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Heart,
@@ -19,6 +20,7 @@ import { useAuth } from "@/lib/auth";
 import { apiClient } from "@/lib/apiClient";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { OrnamentalMotif } from "@/components/OrnamentalMotif";
+import { resolveImage } from "@/data/localImages";
 import type {
   PostDto,
   RegionDto,
@@ -66,12 +68,12 @@ export default function Posts() {
 
   // Filter States
   const [showFilters, setShowFilters] = useState(false);
-  const [cityFilter, setCityFilter] = useState("");
+  const [regionFilter, setRegionFilter] = useState("");
   const [authorFilter, setAuthorFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
 
   // 1. Fetch Posts via apiClient
-  const { data: posts = [], isLoading: postsLoading } = useQuery<PostDto[]>({
+  const { data: posts = [], isLoading: postsLoading, isError: postsError, error: postsErrorDetails, refetch: refetchPosts } = useQuery<PostDto[]>({
     queryKey: ["api", "posts"],
     queryFn: async () => {
       const res = await apiClient.get<PostDto[]>("/posts");
@@ -95,19 +97,19 @@ export default function Posts() {
 
   const filteredPosts = useMemo(() => {
     return posts.filter((p) => {
-      if (cityFilter && p.regionId !== cityFilter) return false;
+      if (regionFilter && p.regionId !== regionFilter) return false;
       if (authorFilter && p.authorName !== authorFilter) return false;
       if (categoryFilter && p.category !== categoryFilter) return false;
       return true;
     });
-  }, [posts, cityFilter, authorFilter, categoryFilter]);
+  }, [posts, regionFilter, authorFilter, categoryFilter]);
 
-  const activeFilterCount = [cityFilter, authorFilter, categoryFilter].filter(
+  const activeFilterCount = [regionFilter, authorFilter, categoryFilter].filter(
     Boolean,
   ).length;
 
   const resetFilters = () => {
-    setCityFilter("");
+    setRegionFilter("");
     setAuthorFilter("");
     setCategoryFilter("");
   };
@@ -297,8 +299,8 @@ export default function Posts() {
                       المحافظة
                     </label>
                     <select
-                      value={cityFilter}
-                      onChange={(e) => setCityFilter(e.target.value)}
+                      value={regionFilter}
+                      onChange={(e) => setRegionFilter(e.target.value)}
                       className="w-full bg-[#F1E7D5]/60 border border-[#2B1D14]/10 rounded-xl px-3 py-2 text-sm text-[#2B1D14] focus:ring-2 focus:ring-[#0F6E68]/30 focus:outline-none font-sans"
                     >
                       <option value="">كل المحافظات</option>
@@ -365,8 +367,14 @@ export default function Posts() {
 
         {/* Posts List */}
         {postsLoading ? (
-          <div className="flex justify-center py-20">
+          <div className="flex justify-center py-20" role="status">
             <Loader2 className="animate-spin text-[#A6432E] w-10 h-10" />
+          </div>
+        ) : postsError ? (
+          <div role="alert" className="rounded-2xl border border-[#A6432E]/20 bg-white p-8 text-center">
+            <p className="font-bold text-[#A6432E]">تعذر تحميل القصص والمنشورات</p>
+            <p className="mt-2 text-sm text-[#2B1D14]/65">{(postsErrorDetails as { detail?: string; message?: string })?.detail || (postsErrorDetails as { message?: string })?.message || "تحقق من اتصالك بالخادم ثم حاول مجدداً."}</p>
+            <button onClick={() => refetchPosts()} className="mt-4 rounded-full bg-[#A6432E] px-5 py-2.5 text-sm font-semibold text-white">إعادة المحاولة</button>
           </div>
         ) : filteredPosts.length === 0 ? (
           <div className="text-center py-20 bg-white rounded-2xl border-2 border-dashed border-[#2B1D14]/15">
@@ -437,9 +445,15 @@ export default function Posts() {
                     </p>
                     <div className="flex flex-wrap items-center gap-2 mt-4 font-sans">
                       {post.regionName && (
-                        <div className="flex items-center gap-1.5 text-[#0F6E68] text-xs font-bold bg-[#0F6E68]/8 w-fit px-3 py-1 rounded-full">
-                          <MapPin size={12} /> {post.regionName}
-                        </div>
+                        post.regionId ? (
+                          <Link href={`/regions/${encodeURIComponent(post.regionId)}`} className="flex items-center gap-1.5 text-[#0F6E68] text-xs font-bold bg-[#0F6E68]/8 w-fit px-3 py-1 rounded-full hover:bg-[#0F6E68]/15">
+                            <MapPin size={12} /> {post.regionName} · استكشف المحافظة
+                          </Link>
+                        ) : (
+                          <div className="flex items-center gap-1.5 text-[#0F6E68] text-xs font-bold bg-[#0F6E68]/8 w-fit px-3 py-1 rounded-full">
+                            <MapPin size={12} /> {post.regionName}
+                          </div>
+                        )
                       )}
                       {post.category && (
                         <div className="flex items-center gap-1.5 text-[#C79A3E] text-xs font-bold bg-[#C79A3E]/10 w-fit px-3 py-1 rounded-full">
@@ -451,11 +465,18 @@ export default function Posts() {
 
                   {/* Image */}
                   <div className="aspect-[16/10] overflow-hidden bg-[#F1E7D5]">
-                    <img
-                      src={post.imageUrl}
-                      alt={post.title}
-                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-                    />
+                    {resolveImage(post.imageUrl, {}, post.id) ? (
+                      <img
+                        src={resolveImage(post.imageUrl, {}, post.id)}
+                        alt={post.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center bg-[#2B1D14]">
+                        <OrnamentalMotif size={64} color="#C79A3E" />
+                      </div>
+                    )}
                   </div>
 
                   {/* Action Bar */}

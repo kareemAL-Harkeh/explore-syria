@@ -1,4 +1,4 @@
-﻿// src/pages/CityDetail.tsx
+// src/pages/CityDetail.tsx
 import { apiClient } from "@/lib/apiClient";
 import { useEffect, useMemo } from "react";
 import { Link, useParams } from "wouter";
@@ -16,8 +16,9 @@ import {
 import { CityImageCarousel } from "@/components/CityImageCarousel";
 import { CityMap } from "@/components/CityMap";
 import { FlipCard } from "@/components/FlipCard";
+import { ServiceContactActions } from "@/components/ServiceContactActions";
 import { MotifDivider, OrnamentalMotif } from "@/components/OrnamentalMotif";
-import { resolveImage, placeImages } from "@/data/localImages";
+import { resolveImage, resolveImages, placeImages } from "@/data/localImages";
 import type { PlaceDto, HotelDto, CarRentalDto } from "@/types/dtos";
 
 interface CityDetailData {
@@ -101,46 +102,40 @@ export default function CityDetail() {
   const params = useParams<{ id: string }>();
   const cityId = params.id;
 
-  const { data: city, isLoading } = useQuery<CityDetailData | null>({
+  const { data: city, isLoading, isError, error, refetch } = useQuery<CityDetailData>({
     queryKey: ["/api/cities", cityId],
     enabled: !!cityId,
     queryFn: async () => {
-      try {
-        const res = await apiClient.get<CityDetailData>(`/cities/${cityId}`);
-        return res.data;
-      } catch {
-        return null;
-      }
+      const res = await apiClient.get<CityDetailData>(`/cities/${cityId}`);
+      return res.data;
     },
   });
 
-  const { data: hotels = [], isLoading: isHotelsLoading } = useQuery<
-    HotelDto[]
-  >({
+  const {
+    data: hotels = [],
+    isLoading: isHotelsLoading,
+    isError: isHotelsError,
+    refetch: refetchHotels,
+  } = useQuery<HotelDto[]>({
     queryKey: ["city", cityId, "hotels"],
     enabled: !!cityId,
     queryFn: async () => {
-      try {
-        const res = await apiClient.get<HotelDto[]>(`/cities/${cityId}/hotels`);
-        return res.data;
-      } catch {
-        return [];
-      }
+      const res = await apiClient.get<HotelDto[]>(`/cities/${cityId}/hotels`);
+      return res.data;
     },
   });
 
-  const { data: carRentals = [], isLoading: isCarRentalsLoading } = useQuery<
-    CarRentalDto[]
-  >({
+  const {
+    data: carRentals = [],
+    isLoading: isCarRentalsLoading,
+    isError: isCarRentalsError,
+    refetch: refetchCarRentals,
+  } = useQuery<CarRentalDto[]>({
     queryKey: ["city", cityId, "car-rentals"],
     enabled: !!cityId,
     queryFn: async () => {
-      try {
-        const res = await apiClient.get<CarRentalDto[]>(`/cities/${cityId}/car-rentals`);
-        return res.data;
-      } catch {
-        return [];
-      }
+      const res = await apiClient.get<CarRentalDto[]>(`/cities/${cityId}/car-rentals`);
+      return res.data;
     },
   });
 
@@ -155,12 +150,11 @@ export default function CityDetail() {
 
   const cityImages = useMemo(() => {
     if (!city) return fallbackCityImages.default;
-    const primary = city.imageUrl ? [city.imageUrl] : [];
     const localSet =
       fallbackCityImages[city.id] ??
       fallbackCityImages[city.regionId] ??
       fallbackCityImages.default;
-    return Array.from(new Set([...primary, ...localSet]));
+    return resolveImages(city.imageUrl, { [city.id]: localSet }, city.id);
   }, [city]);
 
   const coordinates = useMemo(() => {
@@ -207,6 +201,24 @@ export default function CityDetail() {
           <div className="h-8 w-56 rounded bg-[#2B1D14]/10" />
           <div className="h-5 w-full rounded bg-[#2B1D14]/10" />
           <div className="h-5 w-5/6 rounded bg-[#2B1D14]/10" />
+        </div>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="min-h-screen bg-[#F1E7D5] px-4 py-20" dir="rtl">
+        <div className="mx-auto max-w-xl rounded-[1.5rem] border border-[#A6432E]/20 bg-white/50 p-8 text-center shadow-sm">
+          <OrnamentalMotif size={56} color="#A6432E" className="mx-auto mb-4" />
+          <h1 className="font-heading text-3xl text-[#2B1D14]">تعذر تحميل بيانات المدينة</h1>
+          <p className="mt-3 text-sm leading-7 text-[#2B1D14]/70">
+            {(error as { detail?: string; message?: string })?.detail || (error as { message?: string })?.message || "حدث خطأ أثناء الاتصال بالخادم. تحقق من اتصالك ثم حاول مجدداً."}
+          </p>
+          <button onClick={() => refetch()} className="mt-6 rounded-full bg-[#A6432E] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#873523]">
+            إعادة المحاولة
+          </button>
+          <Link href="/places" className="mr-3 mt-6 inline-flex text-sm text-[#A6432E]">استكشاف الأماكن</Link>
         </div>
       </div>
     );
@@ -357,6 +369,14 @@ export default function CityDetail() {
                     tag={card.tag}
                     accent="#A6432E"
                   />
+                  {card.id !== "coming-soon" && (
+                    <Link
+                      href={`/places/${encodeURIComponent(card.id)}`}
+                      className="mt-3 inline-flex w-full items-center justify-center rounded-full border border-[#A6432E]/35 px-4 py-2.5 text-sm font-semibold text-[#A6432E] transition hover:bg-[#A6432E]/5"
+                    >
+                      عرض تفاصيل المكان
+                    </Link>
+                  )}
                 </motion.div>
               ))}
             </div>
@@ -370,8 +390,11 @@ export default function CityDetail() {
               hotels
             </div>
             {isHotelsLoading ? (
-              <div className="text-sm text-[#2B1D14]/70">
-                جاري تحميل الفنادق...
+              <div className="text-sm text-[#2B1D14]/70">جاري تحميل الفنادق...</div>
+            ) : isHotelsError ? (
+              <div className="rounded-2xl border border-[#A6432E]/20 p-5 text-sm text-[#A6432E]">
+                <p>تعذر تحميل الفنادق. لم نعتبر الخطأ قائمة فارغة.</p>
+                <button onClick={() => refetchHotels()} className="mt-3 rounded-full border border-[#A6432E] px-4 py-2 font-semibold">إعادة المحاولة</button>
               </div>
             ) : hotels.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-[#2B1D14]/20 p-5 text-sm text-[#2B1D14]/70">
@@ -403,8 +426,14 @@ export default function CityDetail() {
                     <div className="mt-4 grid gap-2 text-sm text-[#2B1D14]/80 sm:grid-cols-2">
                       <span>{hotel.address}</span>
                       <span>{hotel.phoneNumber}</span>
-                      <span>{hotel.pricePerNight} SYP / ليلة</span>
+                      <span>{hotel.pricePerNight.toLocaleString("en-US")} ل.س / ليلة</span>
                     </div>
+                    <ServiceContactActions
+                      phoneNumber={hotel.phoneNumber}
+                      latitude={hotel.geoLocation?.latitude}
+                      longitude={hotel.geoLocation?.longitude}
+                      address={hotel.address}
+                    />
                   </div>
                 ))}
               </div>
@@ -417,8 +446,11 @@ export default function CityDetail() {
               car rentals
             </div>
             {isCarRentalsLoading ? (
-              <div className="text-sm text-[#2B1D14]/70">
-                جاري تحميل شركات التأجير...
+              <div className="text-sm text-[#2B1D14]/70">جاري تحميل شركات التأجير...</div>
+            ) : isCarRentalsError ? (
+              <div className="rounded-2xl border border-[#A6432E]/20 p-5 text-sm text-[#A6432E]">
+                <p>تعذر تحميل شركات التأجير. لم نعتبر الخطأ قائمة فارغة.</p>
+                <button onClick={() => refetchCarRentals()} className="mt-3 rounded-full border border-[#A6432E] px-4 py-2 font-semibold">إعادة المحاولة</button>
               </div>
             ) : carRentals.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-[#2B1D14]/20 p-5 text-sm text-[#2B1D14]/70">
@@ -450,8 +482,14 @@ export default function CityDetail() {
                     <div className="mt-4 grid gap-2 text-sm text-[#2B1D14]/80 sm:grid-cols-2">
                       <span>{car.address}</span>
                       <span>{car.phoneNumber}</span>
-                      <span>{car.dailyRateStartingFrom} SYP / يوم</span>
+                      <span>{car.dailyRateStartingFrom.toLocaleString("en-US")} ل.س / يوم</span>
                     </div>
+                    <ServiceContactActions
+                      phoneNumber={car.phoneNumber}
+                      latitude={car.geoLocation?.latitude}
+                      longitude={car.geoLocation?.longitude}
+                      address={car.address}
+                    />
                   </div>
                 ))}
               </div>

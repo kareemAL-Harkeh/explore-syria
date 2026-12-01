@@ -12,6 +12,10 @@ export interface AuthUser {
 }
 
 // 1. Storage Operations
+// NOTE: JWTs are currently stored in localStorage for compatibility with the existing
+// synchronous auth UI. This is NOT an HttpOnly session and remains readable by same-origin
+// JavaScript. See docs/SECURITY-REVIEW.md for the planned cookie + CSRF migration.
+
 export function getToken(): string | null {
   if (typeof window === "undefined") return null;
   return localStorage.getItem(TOKEN_STORAGE_KEY);
@@ -27,6 +31,8 @@ export function clearToken(): void {
   listeners.forEach((listener) => listener());
 }
 
+/** UI-only convenience check. The API remains the authority for token signature,
+ * expiry, roles and resource permissions; never use this function to secure an endpoint. */
 export function isAuthenticated(): boolean {
   return getUserFromToken(getToken()) !== null;
 }

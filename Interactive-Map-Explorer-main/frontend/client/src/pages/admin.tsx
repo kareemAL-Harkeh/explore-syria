@@ -2,23 +2,17 @@ import React, { useState } from "react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 import {
-  Plus,
   Edit,
   Trash2,
-  MapPin,
-  Map,
   AlertCircle,
   Loader2,
-  UserCog,
-  Building2,
-  ShieldCheck,
   Search,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import {
   Card,
   CardContent,
@@ -37,6 +31,8 @@ import { Input } from "@/components/ui/input";
 
 import { getToken, getUserFromToken, isAuthenticated } from "@/lib/auth";
 import { useAdminData } from "@/hooks/useAdminData";
+import { AdminDataError } from "@/components/admin/AdminDataError";
+import { AdminTabsToolbar } from "@/components/admin/AdminTabsToolbar";
 import {
   RegionModal,
   CityModal,
@@ -376,83 +372,16 @@ export default function AdminPage() {
           </div>
         </div>
 
-        <Tabs defaultValue="regions" className="space-y-6">
-          <div className="flex items-center justify-between border-b pb-3">
-            <TabsList className="grid grid-cols-6 w-[760px]">
-              <TabsTrigger value="regions" className="flex items-center gap-2">
-                <Map className="h-4 w-4" /> Regions
-              </TabsTrigger>
-              <TabsTrigger value="cities" className="flex items-center gap-2">
-                <Building2 className="h-4 w-4" /> Cities
-              </TabsTrigger>
-              <TabsTrigger value="places" className="flex items-center gap-2">
-                <MapPin className="h-4 w-4" /> Places
-              </TabsTrigger>
-              <TabsTrigger value="hotels" className="flex items-center gap-2">
-                <Building2 className="h-4 w-4" /> Hotels
-              </TabsTrigger>
-              <TabsTrigger
-                value="car-rentals"
-                className="flex items-center gap-2"
-              >
-                <Map className="h-4 w-4" /> Cars
-              </TabsTrigger>
-              <TabsTrigger value="users" className="flex items-center gap-2">
-                <UserCog className="h-4 w-4" /> Users
-              </TabsTrigger>
-            </TabsList>
+        {adminData.hasError && <AdminDataError onRetry={() => void adminData.refetchAll()} />}
 
-            <TabsContent value="regions" className="m-0">
-              <Button
-                size="sm"
-                onClick={() => openRegionModal("add")}
-                className="gap-2"
-              >
-                <Plus className="h-4 w-4" /> Add Region
-              </Button>
-            </TabsContent>
-            <TabsContent value="cities" className="m-0">
-              <Button
-                size="sm"
-                onClick={() => openCityModal("add")}
-                className="gap-2"
-              >
-                <Plus className="h-4 w-4" /> Add City
-              </Button>
-            </TabsContent>
-            <TabsContent value="places" className="m-0">
-              <Button
-                size="sm"
-                onClick={() => openPlaceModal("add")}
-                className="gap-2"
-              >
-                <Plus className="h-4 w-4" /> Add Place
-              </Button>
-            </TabsContent>
-            <TabsContent value="hotels" className="m-0">
-              <Button
-                size="sm"
-                onClick={() => openHotelModal("add")}
-                className="gap-2"
-              >
-                <Plus className="h-4 w-4" /> Add Hotel
-              </Button>
-            </TabsContent>
-            <TabsContent value="car-rentals" className="m-0">
-              <Button
-                size="sm"
-                onClick={() => openCarRentalModal("add")}
-                className="gap-2"
-              >
-                <Plus className="h-4 w-4" /> Add Car
-              </Button>
-            </TabsContent>
-            <TabsContent value="users" className="m-0">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <ShieldCheck className="h-4 w-4 text-primary" /> User management
-              </div>
-            </TabsContent>
-          </div>
+        <Tabs defaultValue="regions" className="space-y-6">
+          <AdminTabsToolbar
+            onAddRegion={() => openRegionModal("add")}
+            onAddCity={() => openCityModal("add")}
+            onAddPlace={() => openPlaceModal("add")}
+            onAddHotel={() => openHotelModal("add")}
+            onAddCarRental={() => openCarRentalModal("add")}
+          />
 
           {/* Regions Tab */}
           <TabsContent value="regions">

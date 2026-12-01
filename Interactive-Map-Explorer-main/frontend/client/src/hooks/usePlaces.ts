@@ -5,6 +5,7 @@ import type { PagedResult, PlaceDto } from "@/types/dtos";
 export interface PlacesFilters {
   searchTerm?: string;
   cityId?: string;
+  regionId?: string;
   category?: string;
   sortBy?: "name" | "category";
   sortOrder?: "asc" | "desc";

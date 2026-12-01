@@ -189,6 +189,19 @@ export function useAdminData(placeFilters: AdminPlacesFilters) {
       hotelsQuery.isLoading ||
       carRentalsQuery.isLoading ||
       usersQuery.isLoading,
+    hasError:
+      regionsQuery.isError ||
+      citiesQuery.isError ||
+      placesQuery.isError ||
+      hotelsQuery.isError ||
+      carRentalsQuery.isError ||
+      usersQuery.isError,
+    refetchAll: async () => {
+      await Promise.all([
+        regionsQuery.refetch(), citiesQuery.refetch(), placesQuery.refetch(),
+        hotelsQuery.refetch(), carRentalsQuery.refetch(), usersQuery.refetch(),
+      ]);
+    },
     saveRegion,
     deleteRegion,
     saveCity,

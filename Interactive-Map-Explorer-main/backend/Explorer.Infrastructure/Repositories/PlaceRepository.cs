@@ -26,6 +26,7 @@ public class PlaceRepository : IPlaceRepository
     public async Task<(List<Place> Items, int TotalCount)> GetFilteredAsync(
         string? searchTerm,
         string? cityId,
+        string? regionId,
         string? category,
         string? sortBy,
         bool sortDescending,
@@ -49,6 +50,9 @@ public class PlaceRepository : IPlaceRepository
 
         if (!string.IsNullOrWhiteSpace(cityId))
             query = query.Where(p => p.CityId == cityId.Trim());
+
+        if (!string.IsNullOrWhiteSpace(regionId))
+            query = query.Where(p => p.City != null && p.City.RegionId == regionId.Trim());
 
         if (!string.IsNullOrWhiteSpace(category))
             query = query.Where(p => p.Category == category.Trim());

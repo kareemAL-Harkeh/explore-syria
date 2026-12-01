@@ -8,6 +8,7 @@ namespace Explorer.Application.Places.Queries;
 public record GetPlacesQuery(
     string? SearchTerm = null,
     string? CityId = null,
+    string? RegionId = null,
     string? Category = null,
     string? SortBy = null,
     string? SortOrder = null,
@@ -34,6 +35,7 @@ public class GetPlacesQueryHandler : IRequestHandler<GetPlacesQuery, PagedResult
         var (places, totalCount) = await _placeRepository.GetFilteredAsync(
             request.SearchTerm,
             request.CityId,
+            request.RegionId,
             request.Category,
             request.SortBy,
             sortDescending,

@@ -104,8 +104,9 @@ if (forwardedHeadersEnabled)
     app.UseForwardedHeaders();
 }
 
-// ==================== 2. Global Exception Handling ====================
+// ==================== 2. Global Exception Handling & Browser Security ====================
 app.UseExceptionHandler();
+app.UseMiddleware<SecurityHeadersMiddleware>();
 
 // ==================== 3. Roles & first admin ====================
 if (!args.Contains("--ef-design-time"))

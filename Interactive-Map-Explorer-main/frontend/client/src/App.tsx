@@ -20,6 +20,7 @@ const Register = lazy(() => import("./pages/Register"));
 const InfluencerProfile = lazy(() => import("./pages/influencer-profile"));
 const CraftDetailPage = lazy(() => import("./pages/craft-detail"));
 const Places = lazy(() => import("./pages/places"));
+const PlaceDetail = lazy(() => import("./pages/place-detail"));
 
 function PageLoader() {
   return (
@@ -38,6 +39,7 @@ function Router() {
       <Route path="/about" component={AboutUs} />
       <Route path="/posts" component={Posts} />
       <Route path="/places" component={Places} />
+      <Route path="/places/:id" component={PlaceDetail} />
       <Route path="/admin" component={Admin} />
       <Route path="/profile/:id" component={InfluencerProfile} />
       <Route path="/crafts/:slug" component={CraftDetailPage} />

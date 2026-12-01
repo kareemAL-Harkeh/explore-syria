@@ -57,9 +57,12 @@ export function resolveImage(
   localMap: Record<string, string>,
   id: string,
 ): string | undefined {
-  if (backendUrl) return backendUrl;
+  const isSafeImageSource = (value: string) =>
+    (value.startsWith("/") && !value.startsWith("//")) || /^https:\/\//i.test(value) || /^http:\/\/localhost(?::\d+)?\//i.test(value);
+
+  if (backendUrl && isSafeImageSource(backendUrl)) return backendUrl;
   const local = localMap[id];
-  return local ? local : undefined;
+  return local && isSafeImageSource(local) ? local : undefined;
 }
 
 export function resolveImages(
@@ -67,6 +70,9 @@ export function resolveImages(
   localMap: Record<string, string[]>,
   id: string,
 ): string[] {
-  if (backendUrl) return [backendUrl];
-  return localMap[id] ?? [];
+  const isSafeImageSource = (value: string) =>
+    (value.startsWith("/") && !value.startsWith("//")) || /^https:\/\//i.test(value) || /^http:\/\/localhost(?::\d+)?\//i.test(value);
+
+  if (backendUrl && isSafeImageSource(backendUrl)) return [backendUrl];
+  return (localMap[id] ?? []).filter(isSafeImageSource);
 }

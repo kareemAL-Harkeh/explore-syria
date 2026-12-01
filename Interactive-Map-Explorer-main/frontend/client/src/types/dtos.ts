@@ -67,6 +67,7 @@ export interface RegionDto {
   description: string;
   highlights: string[];
   imageUrl?: string;
+  geoLocation: GeoLocationDto;
   cities?: CityDto[];
 }
 
@@ -79,6 +80,7 @@ export interface CityDto {
   nameArabic: string;
   description: string;
   imageUrl?: string;
+  geoLocation: GeoLocationDto;
   places?: PlaceDto[];
 }
 
