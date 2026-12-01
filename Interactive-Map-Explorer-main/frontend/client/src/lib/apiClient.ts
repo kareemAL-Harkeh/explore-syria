@@ -1,6 +1,8 @@
 // client/src/lib/apiClient.ts
 import axios, { AxiosError, InternalAxiosRequestConfig, AxiosResponse } from "axios";
-import { getToken, clearToken } from "./auth";
+import { setAuthUser } from "./auth";
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api";
 
 export interface AppApiError {
   status: number;
@@ -16,18 +18,37 @@ type ServerErrorBody = {
   errors?: Record<string, string[]> | string[];
 } | string | undefined;
 
+let csrfInitialization: Promise<void> | null = null;
+
+async function ensureCsrfCookie(): Promise<void> {
+  if (typeof document === "undefined" || document.cookie.includes("XSRF-TOKEN=")) return;
+  if (!csrfInitialization) {
+    csrfInitialization = axios.get(`${API_BASE}/auth/csrf`, { withCredentials: true })
+      .then(() => undefined)
+      .finally(() => { csrfInitialization = null; });
+  }
+  await csrfInitialization;
+}
+
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || "/api",
+  baseURL: API_BASE,
+  withCredentials: true,
+  xsrfCookieName: "XSRF-TOKEN",
+  xsrfHeaderName: "X-XSRF-TOKEN",
+  withXSRFToken: true,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
 apiClient.interceptors.request.use(
-  (config: InternalAxiosRequestConfig): InternalAxiosRequestConfig => {
-    const token = getToken();
-    if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`;
+  async (config: InternalAxiosRequestConfig): Promise<InternalAxiosRequestConfig> => {
+    const method = (config.method || "get").toUpperCase();
+    const safeMethod = ["GET", "HEAD", "OPTIONS"].includes(method);
+    if (!safeMethod) await ensureCsrfCookie();
+    if (!safeMethod && typeof document !== "undefined") {
+      const cookie = document.cookie.split(";").map((part) => part.trim()).find((part) => part.startsWith("XSRF-TOKEN="));
+      if (cookie) config.headers.set("X-XSRF-TOKEN", decodeURIComponent(cookie.slice("XSRF-TOKEN=".length)));
     }
     return config;
   },
@@ -83,13 +104,10 @@ apiClient.interceptors.response.use(
   (error: AxiosError<ServerErrorBody>): Promise<never> => {
     const formatted = toAppApiError(error);
 
-    // Expired / revoked token: log out. A wrong password on /auth/login also returns 401
-    // but there is no stored token to clear and the user is already on the login page.
-    if (formatted.status === 401 && getToken()) {
-      clearToken();
-      if (typeof window !== "undefined" && window.location.pathname !== "/login") {
-        window.location.href = "/login";
-      }
+    // A 401 from a protected endpoint means the cookie session is no longer valid.
+    if (formatted.status === 401 && typeof window !== "undefined" && window.location.pathname !== "/login" && !window.location.pathname.startsWith("/register")) {
+      setAuthUser(null);
+      if (!error.config?.url?.includes("/auth/me")) window.location.href = "/login";
     }
 
     return Promise.reject(formatted);

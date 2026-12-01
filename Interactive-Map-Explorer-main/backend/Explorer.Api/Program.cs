@@ -24,6 +24,10 @@ catch (Exception)
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Ensure the web root exists before the static-file provider is created.
+var configuredWebRoot = builder.Environment.WebRootPath ?? Path.Combine(builder.Environment.ContentRootPath, "wwwroot");
+Directory.CreateDirectory(configuredWebRoot);
+
 // ==================== 1. Core Services Setup ====================
 var connectionString = builder.Configuration.GetConnectionString("Default");
 if (string.IsNullOrWhiteSpace(connectionString))
@@ -57,7 +61,7 @@ builder.Services.AddCors(options =>
     {
         if (allowedOrigins.Length > 0)
         {
-            policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod();
+            policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod().AllowCredentials();
         }
     });
 });
@@ -117,11 +121,15 @@ if (!args.Contains("--ef-design-time"))
 
         // Apply pending EF Core migrations. On by default in Development; in production opt in with Database__AutoMigrate=true.
         var autoMigrate = app.Configuration.GetValue<bool?>("Database:AutoMigrate") ?? app.Environment.IsDevelopment();
+        var db = scope.ServiceProvider.GetRequiredService<ExplorerDbContext>();
         if (autoMigrate)
         {
-            var db = scope.ServiceProvider.GetRequiredService<ExplorerDbContext>();
             await db.Database.MigrateAsync();
         }
+
+        // Seed homepage editorial content once; all future edits are managed from the admin panel.
+        try { await SiteContentSeeder.SeedAsync(db); }
+        catch (Exception seedException) { app.Logger.LogWarning(seedException, "Homepage content seed was skipped; apply the latest database migration first."); }
 
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
@@ -139,6 +147,7 @@ if (!args.Contains("--ef-design-time"))
 
 // ==================== 4. HTTP Request Pipeline ====================
 app.UseCors("Frontend");
+app.UseMiddleware<CsrfProtectionMiddleware>();
 app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())
@@ -151,6 +160,8 @@ else
     app.UseHttpsRedirection();
 }
 
+// User-uploaded images are served from the API's wwwroot/uploads directory.
+app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 

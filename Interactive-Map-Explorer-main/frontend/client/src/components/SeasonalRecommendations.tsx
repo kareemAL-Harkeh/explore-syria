@@ -2,13 +2,14 @@
 import { Sun, Snowflake } from "lucide-react";
 import { motion } from "framer-motion";
 import { OrnamentalMotif } from "@/components/OrnamentalMotif";
-import type { RecommendationItem } from "@/data/seasonalRecommendations";
+import type { SeasonalRecommendationDto } from "@/types/dtos";
+import { Link } from "wouter";
 
 interface SeasonalRecommendationsProps {
   season: "summer" | "winter";
   title: string;
   subtitle: string;
-  items: RecommendationItem[];
+  items: SeasonalRecommendationDto[];
 }
 
 const seasonTheme = {
@@ -57,7 +58,7 @@ export function SeasonalRecommendations({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {items.map((item, i) => (
             <motion.div
-              key={item.name}
+              key={item.id}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.4 }}
@@ -66,16 +67,12 @@ export function SeasonalRecommendations({
             >
               {/* بديل بصري مؤقت — بدّلوه بصورة حقيقية للمكان لما تجهز */}
               <div
-                className="aspect-[4/3] flex items-center justify-center relative"
-                style={{
-                  background: `linear-gradient(155deg, ${theme.accent}33, ${theme.accent}0d)`,
-                }}
+                className="aspect-[4/3] flex items-center justify-center relative overflow-hidden"
+                style={{ background: `linear-gradient(155deg, ${theme.accent}33, ${theme.accent}0d)` }}
               >
-                <OrnamentalMotif
-                  size={44}
-                  color={theme.accent}
-                  className="opacity-60 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500"
-                />
+                {item.imageUrl ? <img src={item.imageUrl} alt={item.name} loading="lazy" className="h-full w-full object-cover" /> : (
+                  <OrnamentalMotif size={44} color={theme.accent} className="opacity-60 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500" />
+                )}
               </div>
               <div className="p-4">
                 <span
@@ -87,9 +84,13 @@ export function SeasonalRecommendations({
                 >
                   {item.tag}
                 </span>
-                <h4 className="font-bold text-[#2B1D14] font-heading mb-1">
-                  {item.name}
-                </h4>
+                {item.regionId ? (
+                  <Link href={`/regions/${encodeURIComponent(item.regionId)}`} className="font-bold text-[#2B1D14] font-heading mb-1 block hover:text-[#A6432E]">
+                    {item.name}
+                  </Link>
+                ) : (
+                  <h4 className="font-bold text-[#2B1D14] font-heading mb-1">{item.name}</h4>
+                )}
                 <p className="text-xs text-[#2B1D14]/60 leading-relaxed">
                   {item.description}
                 </p>

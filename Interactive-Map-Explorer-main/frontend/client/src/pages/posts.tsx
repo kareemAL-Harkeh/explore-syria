@@ -15,12 +15,15 @@ import {
   SlidersHorizontal,
   Search,
   RotateCcw,
+  Flag,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { apiClient } from "@/lib/apiClient";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { OrnamentalMotif } from "@/components/OrnamentalMotif";
 import { resolveImage } from "@/data/localImages";
+import { PostImageUploader } from "@/components/PostImageUploader";
+import { toast } from "@/hooks/use-toast";
 import type {
   PostDto,
   RegionDto,
@@ -172,6 +175,15 @@ export default function Posts() {
       queryClient.invalidateQueries({ queryKey: ["api", "posts"] });
       closeModal();
     },
+  });
+
+  // Report a post. One report per user/post is enforced by the API and database.
+  const reportMutation = useMutation({
+    mutationFn: async ({ postId, reason, details }: { postId: string; reason: string; details?: string }) => {
+      await apiClient.post(`/posts/${postId}/reports`, { reason, details });
+    },
+    onSuccess: () => toast({ title: "تم إرسال البلاغ", description: "سيقوم فريق الإدارة بمراجعته." }),
+    onError: (error) => toast({ title: "تعذر إرسال البلاغ", description: (error as { detail?: string })?.detail || "حاول مرة أخرى لاحقاً.", variant: "destructive" }),
   });
 
   // Delete Post
@@ -413,6 +425,22 @@ export default function Posts() {
                         </span>
                       </div>
                     </div>
+                    <div className="flex items-center gap-1">
+                    {isAuthenticated && post.authorId !== currentUserId && (
+                      <button
+                        title="الإبلاغ عن المنشور"
+                        onClick={() => {
+                          const selected = window.prompt("اختر سبب البلاغ برقم:\n1- إعلانات مزعجة أو Spam\n2- إساءة أو تحرش\n3- معلومات مضللة\n4- محتوى غير مناسب\n5- انتهاك حقوق ملكية\n6- أخرى", "6");
+                          if (!selected) return;
+                          const reasonByChoice: Record<string, string> = { "1": "Spam", "2": "Harassment", "3": "FalseInformation", "4": "InappropriateContent", "5": "Copyright", "6": "Other" };
+                          const reason = reasonByChoice[selected.trim()];
+                          if (!reason) { toast({ title: "اختيار غير صالح", description: "اختر رقماً من 1 إلى 6.", variant: "destructive" }); return; }
+                          const details = window.prompt("تفاصيل إضافية (اختياري)") || undefined;
+                          reportMutation.mutate({ postId: post.id, reason, details });
+                        }}
+                        className="p-2 text-[#2B1D14]/30 hover:text-[#A6432E] transition-colors"
+                      ><Flag size={17} /></button>
+                    )}
                     {(post.authorId === currentUserId ||
                       userRole === "Admin") && (
                       <div className="flex gap-1">
@@ -433,6 +461,7 @@ export default function Posts() {
                         </button>
                       </div>
                     )}
+                    </div>
                   </div>
 
                   {/* Content */}
@@ -598,15 +627,10 @@ export default function Posts() {
                     }
                   />
                   <div className="grid grid-cols-2 gap-4">
-                    <input
-                      required
-                      placeholder="رابط الصورة..."
-                      className="w-full bg-white border border-[#2B1D14]/10 rounded-2xl px-5 py-3 text-sm focus:ring-2 focus:ring-[#0F6E68]/20 focus:outline-none text-[#2B1D14]"
-                      value={formData.imageUrl}
-                      onChange={(e) =>
-                        setFormData({ ...formData, imageUrl: e.target.value })
-                      }
-                    />
+                    <div className="space-y-2">
+                      <PostImageUploader value={formData.imageUrl} onChange={(imageUrl) => setFormData({ ...formData, imageUrl })} />
+                      <input type="url" placeholder="أو ضع رابط صورة مباشر (اختياري)" className="w-full bg-white border border-[#2B1D14]/10 rounded-2xl px-5 py-3 text-sm text-[#2B1D14]" value={formData.imageUrl.startsWith("/uploads/") ? "" : formData.imageUrl} onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })} />
+                    </div>
                     <select
                       className="w-full bg-white border border-[#2B1D14]/10 rounded-2xl px-5 py-3 text-sm focus:ring-2 focus:ring-[#0F6E68]/20 focus:outline-none text-[#2B1D14]"
                       value={formData.regionId}

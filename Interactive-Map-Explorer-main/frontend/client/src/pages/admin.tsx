@@ -29,10 +29,19 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 
-import { getToken, getUserFromToken, isAuthenticated } from "@/lib/auth";
+import { useAuth } from "@/lib/auth";
 import { useAdminData } from "@/hooks/useAdminData";
 import { AdminDataError } from "@/components/admin/AdminDataError";
 import { AdminTabsToolbar } from "@/components/admin/AdminTabsToolbar";
+import { AdminSiteContent } from "@/components/admin/AdminSiteContent";
+import { AdminReportsPanel } from "@/components/admin/AdminReportsPanel";
+import { RegionsTab } from "@/components/admin/RegionsTab";
+import { CitiesTab } from "@/components/admin/CitiesTab";
+import { PlacesTab } from "@/components/admin/PlacesTab";
+import { HotelsTab } from "@/components/admin/HotelsTab";
+import { CarRentalsTab } from "@/components/admin/CarRentalsTab";
+import { UsersTab } from "@/components/admin/UsersTab";
+
 import {
   RegionModal,
   CityModal,
@@ -48,14 +57,9 @@ import type {
   CarRentalDto,
 } from "@/types/dtos";
 
-function getUserRole(): string | null {
-  // Expiry-aware: returns null for a missing, malformed or expired token.
-  return getUserFromToken(getToken())?.role ?? null;
-}
-
 export default function AdminPage() {
-  const isAuth = isAuthenticated();
-  const userRole = getUserRole();
+  const { user, isAuthenticated: isAuth, loading: authLoading } = useAuth();
+  const userRole = user?.role ?? null;
   const [placeFilters, setPlaceFilters] = useState({
     searchTerm: "",
     cityId: "",
@@ -331,6 +335,10 @@ export default function AdminPage() {
     setCarRentalModal({ open: false, mode: "add" });
   };
 
+  if (authLoading) {
+    return <div className="min-h-screen flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+  }
+
   if (!isAuth || userRole !== "Admin") {
     return (
       <div className="min-h-screen bg-slate-50/50 flex items-center justify-center p-4 dark:bg-zinc-950">
@@ -384,427 +392,30 @@ export default function AdminPage() {
           />
 
           {/* Regions Tab */}
-          <TabsContent value="regions">
-            {adminData.isLoading ? (
-              <Loader2 className="h-8 w-8 animate-spin mx-auto my-20 text-primary" />
-            ) : (
-              <div className="grid gap-4 sm:grid-cols-2">
-                {adminData.regions.map((r) => (
-                  <Card key={r.id} className="border-muted/70">
-                    <CardHeader className="p-5 pb-3 flex flex-row items-start justify-between">
-                      <div>
-                        <CardTitle className="text-lg font-bold flex items-center gap-2">
-                          {r.name}{" "}
-                          <span className="text-xs font-normal text-muted-foreground bg-muted px-2 py-0.5 rounded-md">
-                            {r.id}
-                          </span>
-                        </CardTitle>
-                        <CardDescription
-                          className="text-primary/80 font-medium text-xs"
-                          dir="rtl"
-                        >
-                          {r.nameArabic}
-                        </CardDescription>
-                      </div>
-                      <div className="flex gap-1">
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          onClick={() => openRegionModal("edit", r)}
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="text-destructive"
-                          onClick={() =>
-                            confirm("Delete region?") &&
-                            adminData.deleteRegion.mutate(r.id)
-                          }
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="p-5 pt-0">
-                      <p className="text-sm text-muted-foreground line-clamp-2">
-                        {r.description}
-                      </p>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </TabsContent>
+          <RegionsTab adminData={adminData} openRegionModal={openRegionModal} />
 
           {/* Cities Tab */}
-          <TabsContent value="cities">
-            {adminData.isLoading ? (
-              <Loader2 className="h-8 w-8 animate-spin mx-auto my-20 text-primary" />
-            ) : (
-              <div className="grid gap-4 sm:grid-cols-2">
-                {adminData.cities.map((city) => (
-                  <Card key={city.id} className="border-muted/70">
-                    <CardHeader className="p-5 pb-2 flex flex-row items-start justify-between">
-                      <div>
-                        <CardTitle className="text-lg font-bold">
-                          {city.name}
-                        </CardTitle>
-                        <CardDescription
-                          className="text-primary/80 text-xs"
-                          dir="rtl"
-                        >
-                          {city.nameArabic}
-                        </CardDescription>
-                      </div>
-                      <div className="flex gap-1">
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          onClick={() => openCityModal("edit", city)}
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="text-destructive"
-                          onClick={() =>
-                            confirm("Delete city?") &&
-                            adminData.deleteCity.mutate(city.id)
-                          }
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="p-5 pt-0">
-                      <p className="text-sm text-muted-foreground line-clamp-2">
-                        {city.description}
-                      </p>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </TabsContent>
+          <CitiesTab adminData={adminData} openCityModal={openCityModal} />
 
           {/* Places Tab */}
-          <TabsContent value="places">
-            <div className="mb-5 grid gap-3 rounded-lg border bg-card p-4 md:grid-cols-[2fr_1fr_1fr_1fr]">
-              <div className="relative">
-                <Search className="absolute right-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                  value={placeFilters.searchTerm}
-                  onChange={(event) =>
-                    updatePlaceFilter({ searchTerm: event.target.value })
-                  }
-                  placeholder="Search name, Arabic name, or description"
-                  className="pr-9"
-                />
-              </div>
-              <Select
-                value={placeFilters.cityId || "all"}
-                onValueChange={(value) =>
-                  updatePlaceFilter({ cityId: value === "all" ? "" : value })
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="All cities" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All cities</SelectItem>
-                  {adminData.cities.map((city) => (
-                    <SelectItem key={city.id} value={city.id}>
-                      {city.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select
-                value={placeFilters.category || "all"}
-                onValueChange={(value) =>
-                  updatePlaceFilter({ category: value === "all" ? "" : value })
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="All categories" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All categories</SelectItem>
-                  <SelectItem value="historical">Historical</SelectItem>
-                  <SelectItem value="archaeological">Archaeological</SelectItem>
-                  <SelectItem value="nature">Nature</SelectItem>
-                  <SelectItem value="cultural">Cultural</SelectItem>
-                  <SelectItem value="religious">Religious</SelectItem>
-                  <SelectItem value="museum">Museum</SelectItem>
-                </SelectContent>
-              </Select>
-              <Select
-                value={`${placeFilters.sortBy}-${placeFilters.sortOrder}`}
-                onValueChange={(value) => {
-                  const [sortBy, sortOrder] = value.split("-") as [
-                    "name" | "category",
-                    "asc" | "desc",
-                  ];
-                  updatePlaceFilter({ sortBy, sortOrder });
-                }}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="name-asc">Name: A-Z</SelectItem>
-                  <SelectItem value="name-desc">Name: Z-A</SelectItem>
-                  <SelectItem value="category-asc">Category: A-Z</SelectItem>
-                  <SelectItem value="category-desc">Category: Z-A</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            {adminData.placesIsLoading ? (
-              <Loader2 className="h-8 w-8 animate-spin mx-auto my-20 text-primary" />
-            ) : adminData.places.length === 0 ? (
-              <p className="py-16 text-center text-muted-foreground">
-                No places match these filters.
-              </p>
-            ) : (
-              <>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {adminData.places.map((p) => (
-                    <Card key={p.id} className="border-muted/70">
-                      <CardHeader className="p-5 pb-2 flex flex-row items-start justify-between">
-                        <div>
-                          <CardTitle className="text-lg font-bold">
-                            {p.name}
-                          </CardTitle>
-                          <CardDescription
-                            className="text-primary/80 text-xs"
-                            dir="rtl"
-                          >
-                            {p.nameArabic}
-                          </CardDescription>
-                        </div>
-                        <div className="flex gap-1">
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            onClick={() => openPlaceModal("edit", p)}
-                          >
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            className="text-destructive"
-                            onClick={() =>
-                              confirm("Delete place?") &&
-                              adminData.deletePlace.mutate(p.id)
-                            }
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </CardHeader>
-                      <CardContent className="p-5 pt-0">
-                        <p className="text-sm text-muted-foreground line-clamp-2">
-                          {p.description}
-                        </p>
-                        <p className="mt-2 text-xs text-primary">
-                          {p.category} {p.cityName ? `· ${p.cityName}` : ""}
-                        </p>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-                {adminData.placesPage &&
-                  adminData.placesPage.totalPages > 1 && (
-                    <div className="mt-6 flex items-center justify-center gap-4">
-                      <Button
-                        size="icon"
-                        variant="outline"
-                        onClick={() =>
-                          setPlaceFilters((current) => ({
-                            ...current,
-                            pageNumber: current.pageNumber - 1,
-                          }))
-                        }
-                        disabled={!adminData.placesPage.hasPreviousPage}
-                        aria-label="Previous page"
-                      >
-                        <ChevronRight className="h-4 w-4" />
-                      </Button>
-                      <span className="text-sm text-muted-foreground">
-                        Page {adminData.placesPage.pageNumber} of{" "}
-                        {adminData.placesPage.totalPages}
-                      </span>
-                      <Button
-                        size="icon"
-                        variant="outline"
-                        onClick={() =>
-                          setPlaceFilters((current) => ({
-                            ...current,
-                            pageNumber: current.pageNumber + 1,
-                          }))
-                        }
-                        disabled={!adminData.placesPage.hasNextPage}
-                        aria-label="Next page"
-                      >
-                        <ChevronLeft className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  )}
-              </>
-            )}
-          </TabsContent>
+          <PlacesTab adminData={adminData} openPlaceModal={openPlaceModal} placeFilters={placeFilters} updatePlaceFilter={updatePlaceFilter} setPlaceFilters={setPlaceFilters} />
 
           {/* Hotels Tab */}
-          <TabsContent value="hotels">
-            {adminData.isLoading ? (
-              <Loader2 className="h-8 w-8 animate-spin mx-auto my-20 text-primary" />
-            ) : (
-              <div className="grid gap-4 sm:grid-cols-2">
-                {adminData.hotels.map((hotel) => (
-                  <Card key={hotel.id} className="border-muted/70">
-                    <CardHeader className="p-5 pb-2 flex flex-row items-start justify-between">
-                      <div>
-                        <CardTitle className="text-lg font-bold">
-                          {hotel.name}
-                        </CardTitle>
-                        <CardDescription
-                          className="text-primary/80 text-xs"
-                          dir="rtl"
-                        >
-                          {hotel.nameArabic}
-                        </CardDescription>
-                      </div>
-                      <div className="flex gap-1">
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          onClick={() => openHotelModal("edit", hotel)}
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="p-5 pt-0 space-y-2 text-sm text-muted-foreground">
-                      <p>{hotel.description}</p>
-                      <p className="font-medium text-foreground">
-                        ⭐ {hotel.starRating} / 5
-                      </p>
-                      <p>{hotel.address}</p>
-                      <p>{hotel.phoneNumber}</p>
-                      <p>{hotel.pricePerNight} SYP / night</p>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </TabsContent>
+          <HotelsTab adminData={adminData} openHotelModal={openHotelModal} />
 
           {/* Car Rentals Tab */}
-          <TabsContent value="car-rentals">
-            {adminData.isLoading ? (
-              <Loader2 className="h-8 w-8 animate-spin mx-auto my-20 text-primary" />
-            ) : (
-              <div className="grid gap-4 sm:grid-cols-2">
-                {adminData.carRentals.map((car) => (
-                  <Card key={car.id} className="border-muted/70">
-                    <CardHeader className="p-5 pb-2 flex flex-row items-start justify-between">
-                      <div>
-                        <CardTitle className="text-lg font-bold">
-                          {car.companyName}
-                        </CardTitle>
-                        <CardDescription
-                          className="text-primary/80 text-xs"
-                          dir="rtl"
-                        >
-                          {car.companyNameArabic}
-                        </CardDescription>
-                      </div>
-                      <div className="flex gap-1">
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          onClick={() => openCarRentalModal("edit", car)}
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="p-5 pt-0 space-y-2 text-sm text-muted-foreground">
-                      <p>{car.description}</p>
-                      <p>{car.address}</p>
-                      <p>{car.phoneNumber}</p>
-                      <p>{car.dailyRateStartingFrom} SYP / day</p>
-                      <p>
-                        {car.hasDriverOption
-                          ? "Includes driver option"
-                          : "Self-drive only"}
-                      </p>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
+          <CarRentalsTab adminData={adminData} openCarRentalModal={openCarRentalModal} />
+
+          <TabsContent value="site-content">
+            <AdminSiteContent />
+          </TabsContent>
+
+          <TabsContent value="reports">
+            <AdminReportsPanel />
           </TabsContent>
 
           {/* Users Tab */}
-          <TabsContent value="users">
-            {adminData.isLoading ? (
-              <Loader2 className="h-8 w-8 animate-spin mx-auto my-20 text-primary" />
-            ) : (
-              <div className="grid gap-4">
-                {adminData.users.map((user) => (
-                  <Card key={user.id} className="border-muted/70">
-                    <CardContent className="p-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                      <div>
-                        <h3 className="font-semibold">
-                          {user.fullName || user.username}
-                        </h3>
-                        <p className="text-sm text-muted-foreground">
-                          {user.email}
-                        </p>
-                      </div>
-                      <div className="flex flex-col gap-2 md:min-w-[200px]">
-                        <Select
-                          value={user.userRole}
-                          onValueChange={(role) =>
-                            adminData.updateUserRole.mutate({
-                              userId: user.id,
-                              role,
-                            })
-                          }
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Role" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="User">User</SelectItem>
-                            <SelectItem value="Admin">Admin</SelectItem>
-                            <SelectItem value="Influencer">
-                              Influencer
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={() =>
-                            confirm("Delete user?") &&
-                            adminData.deleteUser.mutate(user.id)
-                          }
-                        >
-                          Delete User
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </TabsContent>
+          <UsersTab adminData={adminData} />
         </Tabs>
 
         {/* Modals Component Placement */}

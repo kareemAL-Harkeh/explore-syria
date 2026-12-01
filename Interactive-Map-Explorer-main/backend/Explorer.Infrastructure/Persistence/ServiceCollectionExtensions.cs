@@ -88,6 +88,17 @@ public static class ServiceCollectionExtensions
 
             options.Events = new JwtBearerEvents
             {
+                // The browser receives the JWT only in an HttpOnly cookie. Authorization: Bearer
+                // remains supported for trusted non-browser clients during the transition.
+                OnMessageReceived = context =>
+                {
+                    if (context.Request.Cookies.TryGetValue("explore_syria_auth", out var cookieToken)
+                        && !string.IsNullOrWhiteSpace(cookieToken))
+                    {
+                        context.Token = cookieToken;
+                    }
+                    return Task.CompletedTask;
+                },
                 // Reject tokens of deleted users, locked-out users, and users whose role changed
                 // after the token was issued (so demotions / deletions apply immediately).
                 OnTokenValidated = async context =>

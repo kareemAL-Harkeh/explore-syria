@@ -25,7 +25,7 @@ This patch keeps the existing React + ASP.NET Core architecture and extends it r
 
 ## Not fully completed in this pass
 - JWTs are still stored in `localStorage`. The security review documents why and describes the complete HttpOnly-cookie + CSRF migration needed; it was not partially implemented because the current frontend auth state is synchronously derived from the bearer token.
-- Editorial content in `heroStories.ts`, `seasonalRecommendations.ts` and city copy is still local. The database entities, migrations, endpoints and Admin screens need a coordinated CMS change; a migration plan is included.
+- Homepage editorial content from `heroStories.ts` and `seasonalRecommendations.ts` has since moved to the database and Admin → Content. City copy and other heritage content remain candidates for a later CMS pass.
 - `pages/admin.tsx` is smaller and has extracted shared pieces, but each entity tab still needs its own component.
 - Post image upload, user following, saved posts, and content reporting need storage/schema/API work and are not represented as complete features here.
 

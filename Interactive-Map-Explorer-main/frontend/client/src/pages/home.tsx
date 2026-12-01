@@ -20,13 +20,10 @@ import { CraftShowcase } from "@/components/CraftShowcase";
 import { TravelerVoices } from "@/components/TravelerVoices";
 import { ScrollytellingSection } from "@/components/scrollytelling/ScrollytellingSection";
 import { SeasonalRecommendations } from "@/components/SeasonalRecommendations";
-import { heroStories } from "@/data/heroStories";
+import type { HeroStoryDto, SeasonalRecommendationDto } from "@/types/dtos";
+import { apiClient } from "@/lib/apiClient";
 import { resolveImages, regionImages } from "@/data/localImages";
 import { Link, useLocation } from "wouter";
-import {
-  summerRecommendations,
-  winterRecommendations,
-} from "@/data/seasonalRecommendations";
 import type { RegionDto } from "@/types/dtos";
 
 
@@ -38,6 +35,18 @@ export default function Home() {
   // Fetching regions from API with TanStack Query
   const { data: regions = [], isLoading: regionsLoading } = useQuery<RegionDto[]>({
     queryKey: ["/api/regions"],
+  });
+
+  const { data: heroStories = [] } = useQuery<HeroStoryDto[]>({
+    queryKey: ["api", "content", "hero-stories"],
+  });
+  const { data: summerRecommendations = [] } = useQuery<SeasonalRecommendationDto[]>({
+    queryKey: ["api", "content", "seasonal-recommendations", "summer"],
+    queryFn: async () => (await apiClient.get("/content/seasonal-recommendations?season=summer")).data,
+  });
+  const { data: winterRecommendations = [] } = useQuery<SeasonalRecommendationDto[]>({
+    queryKey: ["api", "content", "seasonal-recommendations", "winter"],
+    queryFn: async () => (await apiClient.get("/content/seasonal-recommendations?season=winter")).data,
   });
 
   const handleRegionClick = useCallback((regionId: string) => {
@@ -84,7 +93,7 @@ export default function Home() {
     <div className="min-h-screen bg-[#F1E7D5]" dir="rtl">
       <main>
         {/* ---------- NEW: GSAP scrollytelling intro — sits above the original hero, nothing removed below ---------- */}
-        <ScrollytellingSection stories={heroStories} />
+        {heroStories.length > 0 && <ScrollytellingSection stories={heroStories} />}
 
         {/* ---------- HERO — a courtyard, not a banner ---------- */}
         <section className="relative -mt-px overflow-hidden bg-[#2B1D14] py-16 lg:py-24">

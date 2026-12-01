@@ -31,10 +31,19 @@ public class UpdatePostCommandValidator : AbstractValidator<UpdatePostCommand>
 
         RuleFor(x => x.ImageUrl)
             .NotNull().WithMessage("رابط الصورة غير صالح.")
-            .MaximumLength(500).WithMessage("رابط الصورة يجب ألا يتجاوز 500 حرف.");
+            .MaximumLength(500).WithMessage("رابط الصورة يجب ألا يتجاوز 500 حرف.")
+            .Must(IsSafeImageUrl).WithMessage("يجب أن يكون رابط الصورة HTTPS أو مساراً محلياً آمناً.");
 
         RuleFor(x => x.Category)
             .MaximumLength(50).WithMessage("التصنيف يجب ألا يتجاوز 50 حرفاً.");
+    }
+
+    private static bool IsSafeImageUrl(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return true;
+        if (value.StartsWith("/", StringComparison.Ordinal) && !value.StartsWith("//", StringComparison.Ordinal)
+            && !value.Contains("..", StringComparison.Ordinal)) return true;
+        return Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps;
     }
 }
 

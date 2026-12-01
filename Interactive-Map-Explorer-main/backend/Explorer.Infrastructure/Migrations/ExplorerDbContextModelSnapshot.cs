@@ -1652,6 +1652,53 @@ namespace Explorer.Infrastructure.Migrations
                     b.ToTable("PostLikes");
                 });
 
+            modelBuilder.Entity("Explorer.Domain.Social.Entities.UserFollow", b =>
+                {
+                    b.Property<string>("FollowerId").HasMaxLength(450).HasColumnType("character varying(450)");
+                    b.Property<string>("FollowedId").HasMaxLength(450).HasColumnType("character varying(450)");
+                    b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.HasKey("FollowerId", "FollowedId");
+                    b.HasIndex("FollowedId");
+                    b.ToTable("UserFollows");
+                });
+
+            modelBuilder.Entity("Explorer.Domain.Social.Entities.PostReport", b =>
+                {
+                    b.Property<Guid>("Id").HasColumnType("uuid");
+                    b.Property<Guid>("PostId").HasColumnType("uuid");
+                    b.Property<string>("ReporterId").IsRequired().HasMaxLength(450).HasColumnType("character varying(450)");
+                    b.Property<string>("Reason").IsRequired().HasMaxLength(80).HasColumnType("character varying(80)");
+                    b.Property<string>("Details").HasMaxLength(1000).HasColumnType("character varying(1000)");
+                    b.Property<string>("Status").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
+                    b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<DateTime?>("ReviewedAt").HasColumnType("timestamp with time zone");
+                    b.Property<string>("ReviewedBy").HasMaxLength(450).HasColumnType("character varying(450)");
+                    b.HasKey("Id");
+                    b.HasIndex("PostId", "ReporterId").IsUnique();
+                    b.HasIndex("Status");
+                    b.ToTable("PostReports");
+                });
+
+            modelBuilder.Entity("Explorer.Domain.Content.Entities.SiteContent", b =>
+                {
+                    b.Property<Guid>("Id").HasColumnType("uuid");
+                    b.Property<string>("ContentType").IsRequired().HasMaxLength(40).HasColumnType("character varying(40)");
+                    b.Property<string>("Title").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("Description").IsRequired().HasColumnType("text");
+                    b.Property<string>("Tag").HasMaxLength(80).HasColumnType("character varying(80)");
+                    b.Property<string>("Accent").HasMaxLength(20).HasColumnType("character varying(20)");
+                    b.Property<string>("ImageUrl").HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<string>("Season").HasMaxLength(20).HasColumnType("character varying(20)");
+                    b.Property<string>("RegionId").HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<int>("SortOrder").HasColumnType("integer");
+                    b.Property<bool>("IsPublished").HasColumnType("boolean");
+                    b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<DateTime>("UpdatedAt").HasColumnType("timestamp with time zone");
+                    b.HasKey("Id");
+                    b.HasIndex("ContentType", "Season", "IsPublished", "SortOrder");
+                    b.ToTable("SiteContents");
+                });
+
             modelBuilder.Entity("Explorer.Domain.Regions.Entities.Region", b =>
                 {
                     b.Property<string>("Id")
@@ -2528,6 +2575,41 @@ namespace Explorer.Infrastructure.Migrations
                         .HasForeignKey("PostId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Explorer.Domain.Social.Entities.UserFollow", b =>
+                {
+                    b.HasOne("Explorer.Domain.Users.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("FollowerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Explorer.Domain.Users.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("FollowedId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Explorer.Domain.Social.Entities.PostReport", b =>
+                {
+                    b.HasOne("Explorer.Domain.Posts.Entities.Post", null)
+                        .WithMany()
+                        .HasForeignKey("PostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Explorer.Domain.Users.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("ReporterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Explorer.Domain.Users.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("ReviewedBy")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("Explorer.Domain.Regions.Entities.Region", b =>

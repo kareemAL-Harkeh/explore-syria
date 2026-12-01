@@ -1,4 +1,6 @@
 using Explorer.Domain.CarRentals.Entities;
+using Explorer.Domain.Content.Entities;
+using Explorer.Domain.Social.Entities;
 using Explorer.Domain.Cities.Entities;
 using Explorer.Domain.Hotels.Entities;
 using Explorer.Domain.Places.Entities;
@@ -25,6 +27,9 @@ public class ExplorerDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Post> Posts => Set<Post>();
     public DbSet<Comment> Comments => Set<Comment>();
     public DbSet<PostLike> PostLikes => Set<PostLike>();
+    public DbSet<UserFollow> UserFollows => Set<UserFollow>();
+    public DbSet<PostReport> PostReports => Set<PostReport>();
+    public DbSet<SiteContent> SiteContents => Set<SiteContent>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
@@ -177,6 +182,49 @@ public class ExplorerDbContext : IdentityDbContext<ApplicationUser>
             entity.HasKey(l => new { l.PostId, l.UserId });
             entity.Property(l => l.UserId).HasMaxLength(50).IsRequired();
             entity.Property(l => l.LikedAt).IsRequired();
+        });
+
+        modelBuilder.Entity<UserFollow>(entity =>
+        {
+            entity.ToTable("UserFollows");
+            entity.HasKey(x => new { x.FollowerId, x.FollowedId });
+            entity.Property(x => x.FollowerId).HasMaxLength(450).IsRequired();
+            entity.Property(x => x.FollowedId).HasMaxLength(450).IsRequired();
+            entity.Property(x => x.CreatedAt).IsRequired();
+            entity.HasIndex(x => x.FollowedId);
+            entity.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.FollowerId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.FollowedId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<PostReport>(entity =>
+        {
+            entity.ToTable("PostReports");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.ReporterId).HasMaxLength(450).IsRequired();
+            entity.Property(x => x.Reason).HasMaxLength(80).IsRequired();
+            entity.Property(x => x.Details).HasMaxLength(1000);
+            entity.Property(x => x.Status).HasMaxLength(20).IsRequired();
+            entity.Property(x => x.ReviewedBy).HasMaxLength(450);
+            entity.HasIndex(x => new { x.PostId, x.ReporterId }).IsUnique();
+            entity.HasIndex(x => x.Status);
+            entity.HasOne<Post>().WithMany().HasForeignKey(x => x.PostId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.ReporterId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.ReviewedBy).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<SiteContent>(entity =>
+        {
+            entity.ToTable("SiteContents");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.ContentType).HasMaxLength(40).IsRequired();
+            entity.Property(x => x.Title).HasMaxLength(200).IsRequired();
+            entity.Property(x => x.Description).HasColumnType("text").IsRequired();
+            entity.Property(x => x.Tag).HasMaxLength(80);
+            entity.Property(x => x.Accent).HasMaxLength(20);
+            entity.Property(x => x.ImageUrl).HasMaxLength(500);
+            entity.Property(x => x.Season).HasMaxLength(20);
+            entity.Property(x => x.RegionId).HasMaxLength(100);
+            entity.HasIndex(x => new { x.ContentType, x.Season, x.IsPublished, x.SortOrder });
         });
 
         // Static Seed Data Initialization

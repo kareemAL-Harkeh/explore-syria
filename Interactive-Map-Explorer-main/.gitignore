@@ -36,3 +36,5 @@ appsettings.Local.json
 # ==========================================
 .DS_Store
 Thumbs.db
+# User-uploaded media (keep user content out of Git)
+backend/Explorer.Api/wwwroot/uploads/

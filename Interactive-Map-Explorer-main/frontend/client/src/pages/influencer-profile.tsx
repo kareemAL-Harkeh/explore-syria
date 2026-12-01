@@ -16,9 +16,12 @@ import {
   Calendar,
   Mail,
   Compass,
+  UserPlus,
+  UserCheck,
 } from "lucide-react";
-import { setToken, useAuth } from "@/lib/auth";
+import { refreshAuth, useAuth } from "@/lib/auth";
 import { apiClient } from "@/lib/apiClient";
+import { PostImageUploader } from "@/components/PostImageUploader";
 import { OrnamentalMotif, MotifDivider } from "@/components/OrnamentalMotif";
 import { Button } from "@/components/ui/button";
 import type {
@@ -86,6 +89,21 @@ export default function InfluencerProfile() {
       enabled: Boolean(profileId),
     });
 
+  const { data: followStatus, refetch: refetchFollowStatus } = useQuery({
+    queryKey: ["api", "users", profileId, "follow"],
+    queryFn: async () => (await apiClient.get(`/users/${profileId}/follow`)).data as { isFollowing: boolean; followers: number; following: number },
+    enabled: Boolean(profileId && currentUserId),
+  });
+
+  const followMutation = useMutation({
+    mutationFn: async () => {
+      if (!profileId) return;
+      if (followStatus?.isFollowing) await apiClient.delete(`/users/${profileId}/follow`);
+      else await apiClient.post(`/users/${profileId}/follow`);
+    },
+    onSuccess: () => { void refetchFollowStatus(); },
+  });
+
   // Fetching all posts
   const { data: posts = [], isLoading: postsLoading } = useQuery<PostDto[]>({
     queryKey: ["api", "posts"],
@@ -98,12 +116,8 @@ export default function InfluencerProfile() {
   // Mutation: Update User Profile
   const updateProfileMutation = useMutation({
     mutationFn: async (payload: UpdateProfileRequest) => {
-      const res = await apiClient.patch<{ token?: string | null }>(
-        `/users/${profileId}`,
-        payload
-      );
-      // Editing your own profile returns a fresh token, so the name / e-mail inside it stay current.
-      if (res.data?.token) setToken(res.data.token);
+      await apiClient.patch(`/users/${profileId}`, payload);
+      if (profileId === currentUserId || profileId === "me") await refreshAuth();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["api", "users", profileId] });
@@ -255,10 +269,22 @@ export default function InfluencerProfile() {
                 <strong>الموقع:</strong> {profileUser?.address || "غير محدد"}
               </p>
               <p className="flex items-center gap-2">
+                <UserCheck className="h-4 w-4 text-[#A6432E]" />
+                <strong>المتابعون:</strong> {followStatus?.followers ?? 0} · <strong>يتابع:</strong> {followStatus?.following ?? 0}
+              </p>
+              <p className="flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-[#A6432E]" />
                 <strong>تاريخ الانضمام:</strong>{" "}
                 {profileUser ? new Date(profileUser.createdAt).toLocaleDateString("ar-SY") : "-"}
               </p>
+              {currentUserId && resolvedProfileId && currentUserId !== resolvedProfileId && (
+                <div className="mt-3 space-y-1">
+                  <Button onClick={() => followMutation.mutate()} disabled={followMutation.isPending} size="sm" className="w-full bg-[#0F6E68] text-white hover:bg-[#0F6E68]/90">
+                    {followStatus?.isFollowing ? <UserCheck className="h-3.5 w-3.5 ml-1.5" /> : <UserPlus className="h-3.5 w-3.5 ml-1.5" />}
+                    {followStatus?.isFollowing ? "إلغاء المتابعة" : "متابعة"}
+                  </Button>
+                </div>
+              )}
               {isOwner && (
                 <Button
                   onClick={openProfileModal}
@@ -488,14 +514,13 @@ export default function InfluencerProfile() {
                   setFormData({ ...formData, title: e.target.value })
                 }
               />
+              <PostImageUploader value={formData.imageUrl} onChange={(imageUrl) => setFormData({ ...formData, imageUrl })} />
               <input
-                required
-                placeholder="رابط الصورة"
-                className="w-full rounded-xl border border-[#2B1D14]/20 bg-white/80 px-4 py-2.5 text-sm text-[#2B1D14] focus:outline-none focus:ring-2 focus:ring-[#A6432E]"
-                value={formData.imageUrl}
-                onChange={(e) =>
-                  setFormData({ ...formData, imageUrl: e.target.value })
-                }
+                type="url"
+                placeholder="أو ضع رابط صورة مباشر (اختياري)"
+                className="w-full rounded-xl border border-[#2B1D14]/20 bg-white/80 px-4 py-2.5 text-sm text-[#2B1D14]"
+                value={formData.imageUrl.startsWith("/uploads/") ? "" : formData.imageUrl}
+                onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
               />
               <div className="grid grid-cols-2 gap-3">
                 <input

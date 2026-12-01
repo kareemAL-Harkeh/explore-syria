@@ -32,12 +32,13 @@ export default function Login() {
 
     try {
       // إرسال email و password ليتوافق تماماً مع LoginCommand في الباك إند
-      const response = await apiClient.post<{ token: string }>("/auth/login", {
+      await apiClient.post("/auth/login", {
         email,
         password,
       });
 
-      login(response.data.token);
+      const authenticatedUser = await login();
+      if (!authenticatedUser) throw new Error("تم قبول بيانات الدخول لكن تعذر إنشاء جلسة آمنة. تحقق من إعدادات Cookies ثم حاول مجدداً.");
       toast({
         title: "مرحباً بك مجدداً!",
         description: "تم تسجيل دخولك بنجاح لاستكشاف الخريطة.",
@@ -48,7 +49,7 @@ export default function Login() {
       const apiError = error as AppApiError;
       toast({
         title: "فشل تسجيل الدخول",
-        description: apiError?.detail || "اسم المستخدم أو كلمة المرور غير صحيحة.",
+        description: apiError?.detail || (error instanceof Error ? error.message : "اسم المستخدم أو كلمة المرور غير صحيحة."),
         variant: "destructive",
       });
     } finally {

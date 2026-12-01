@@ -16,7 +16,6 @@ export interface LoginCommand {
 }
 
 export interface LoginResponse {
-  token: string;
   userId: string;
   fullName: string;
   role: string;
@@ -187,4 +186,57 @@ export interface UpdatePostRequest {
 
 export interface AddCommentRequest {
   text: string;
+}
+
+
+export interface HeroStoryDto {
+  id: string;
+  title: string;
+  description: string;
+  accent: string;
+  imageUrl?: string | null;
+  sortOrder: number;
+}
+
+export interface SeasonalRecommendationDto {
+  id: string;
+  name: string;
+  description: string;
+  tag?: string | null;
+  imageUrl?: string | null;
+  regionId?: string | null;
+  sortOrder: number;
+}
+
+export interface SiteContentDto {
+  id: string;
+  contentType: "HeroStory" | "SeasonalRecommendation";
+  title: string;
+  description: string;
+  tag?: string | null;
+  accent?: string | null;
+  imageUrl?: string | null;
+  season?: "summer" | "winter" | null;
+  regionId?: string | null;
+  sortOrder: number;
+  isPublished: boolean;
+}
+
+export interface FollowStatusDto {
+  isFollowing: boolean;
+  followers: number;
+  following?: number;
+}
+
+export interface PostReportDto {
+  id: string;
+  postId: string;
+  postTitle: string;
+  postAuthor: string;
+  reporterName: string;
+  reason: string;
+  details?: string | null;
+  status: "Pending" | "Reviewed" | "Dismissed";
+  createdAt: string;
+  reviewedAt?: string | null;
 }
