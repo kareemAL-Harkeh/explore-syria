@@ -26,7 +26,8 @@ public class CreatePostCommandValidator : AbstractValidator<CreatePostCommand>
             .MaximumLength(200).WithMessage("العنوان يجب ألا يتجاوز 200 حرف.");
 
         RuleFor(x => x.Content)
-            .NotEmpty().WithMessage("محتوى المنشور مطلوب.");
+            .NotEmpty().WithMessage("محتوى المنشور مطلوب.")
+            .MaximumLength(10000).WithMessage("محتوى المنشور يجب ألا يتجاوز 10000 حرف.");
 
         RuleFor(x => x.ImageUrl)
             .NotNull().WithMessage("رابط الصورة غير صالح.")
@@ -55,9 +56,12 @@ public class CreatePostCommandHandler : IRequestHandler<CreatePostCommand, Guid>
 
     public async Task<Guid> Handle(CreatePostCommand request, CancellationToken cancellationToken)
     {
-        if (request.RegionId is not null)
+        // Region ids are lowercase slugs; an empty string from the form means "no region".
+        var regionId = string.IsNullOrWhiteSpace(request.RegionId) ? null : request.RegionId.Trim().ToLowerInvariant();
+
+        if (regionId is not null)
         {
-            var region = await _regionRepository.GetByIdAsync(request.RegionId, cancellationToken);
+            var region = await _regionRepository.GetByIdAsync(regionId, cancellationToken);
             if (region is null) throw new KeyNotFoundException("Region not found.");
         }
 
@@ -67,7 +71,7 @@ public class CreatePostCommandHandler : IRequestHandler<CreatePostCommand, Guid>
             request.ImageUrl,
             request.AuthorId,
             request.AuthorName,
-            request.RegionId,
+            regionId,
             request.Category
         );
 

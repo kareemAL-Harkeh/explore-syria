@@ -17,7 +17,7 @@ import {
   Mail,
   Compass,
 } from "lucide-react";
-import { useAuth } from "@/lib/auth";
+import { setToken, useAuth } from "@/lib/auth";
 import { apiClient } from "@/lib/apiClient";
 import { OrnamentalMotif, MotifDivider } from "@/components/OrnamentalMotif";
 import { Button } from "@/components/ui/button";
@@ -98,7 +98,12 @@ export default function InfluencerProfile() {
   // Mutation: Update User Profile
   const updateProfileMutation = useMutation({
     mutationFn: async (payload: UpdateProfileRequest) => {
-      await apiClient.patch(`/users/${profileId}`, payload);
+      const res = await apiClient.patch<{ token?: string | null }>(
+        `/users/${profileId}`,
+        payload
+      );
+      // Editing your own profile returns a fresh token, so the name / e-mail inside it stay current.
+      if (res.data?.token) setToken(res.data.token);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["api", "users", profileId] });

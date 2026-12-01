@@ -26,7 +26,8 @@ public class UpdatePostCommandValidator : AbstractValidator<UpdatePostCommand>
             .MaximumLength(200).WithMessage("العنوان يجب ألا يتجاوز 200 حرف.");
 
         RuleFor(x => x.Content)
-            .NotEmpty().WithMessage("محتوى المنشور مطلوب.");
+            .NotEmpty().WithMessage("محتوى المنشور مطلوب.")
+            .MaximumLength(10000).WithMessage("محتوى المنشور يجب ألا يتجاوز 10000 حرف.");
 
         RuleFor(x => x.ImageUrl)
             .NotNull().WithMessage("رابط الصورة غير صالح.")
@@ -61,13 +62,15 @@ public class UpdatePostCommandHandler : IRequestHandler<UpdatePostCommand, bool>
         if (post.AuthorId != request.CurrentUserId && request.CurrentUserRole != "Admin")
             throw new UnauthorizedAccessException("ليس لديك صلاحية لتعديل هذا المنشور.");
 
-        if (!string.IsNullOrWhiteSpace(request.RegionId))
+        var regionId = string.IsNullOrWhiteSpace(request.RegionId) ? null : request.RegionId.Trim().ToLowerInvariant();
+
+        if (regionId is not null)
         {
-            var region = await _regionRepository.GetByIdAsync(request.RegionId, cancellationToken);
+            var region = await _regionRepository.GetByIdAsync(regionId, cancellationToken);
             if (region is null) throw new KeyNotFoundException("Region not found.");
         }
 
-        post.UpdateDetails(request.Title, request.Content, request.ImageUrl, request.RegionId, request.Category);
+        post.UpdateDetails(request.Title, request.Content, request.ImageUrl, regionId, request.Category);
 
         _postRepository.Update(post);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

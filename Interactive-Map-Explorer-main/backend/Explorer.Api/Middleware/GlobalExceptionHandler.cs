@@ -2,6 +2,7 @@ using Explorer.Domain.Common.Exceptions;
 using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Explorer.Api.Middleware;
 
@@ -56,6 +57,9 @@ public class GlobalExceptionHandler : IExceptionHandler
                 // Framework/domain ArgumentExceptions carry internal parameter names - never echo them.
                 ArgumentException => (StatusCodes.Status400BadRequest, "Bad Request", "البيانات المرسلة غير صالحة."),
 
+                // e.g. two quick clicks on "like" hitting the unique key - the client can simply retry.
+                DbUpdateException => (StatusCodes.Status409Conflict, "Conflict", "تعذّر تنفيذ العملية بسبب تعارض، أعد المحاولة."),
+
                 _ => (StatusCodes.Status500InternalServerError, "Server Error", "حدث خطأ غير متوقع في الخادم.")
             };
 
@@ -75,7 +79,7 @@ public class GlobalExceptionHandler : IExceptionHandler
         }
         else
         {
-            _logger.LogWarning("Request failed with {Status}: {Message}", problemDetails.Status, exception.Message);
+            _logger.LogWarning("Request failed with {Status}: {Message} {Inner}", problemDetails.Status, exception.Message, exception.InnerException?.Message);
         }
 
         httpContext.Response.StatusCode = problemDetails.Status ?? StatusCodes.Status500InternalServerError;

@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using Explorer.Domain.Users.Entities;
 using Microsoft.AspNetCore.Authorization;
@@ -59,6 +60,15 @@ public class AdminUsersController : ControllerBase
         {
             return NotFound(new { message = "User not found." });
         }
+
+        // Same rules as UpdateUserProfileCommandValidator (this endpoint talks to UserManager directly).
+        if (request.FullName?.Trim().Length > 150)
+            return BadRequest(new { message = "الاسم الكامل يجب ألا يتجاوز 150 حرفاً." });
+        if (request.Address?.Trim().Length > 250)
+            return BadRequest(new { message = "العنوان يجب ألا يتجاوز 250 حرفاً." });
+        if (!string.IsNullOrWhiteSpace(request.Email) &&
+            (request.Email.Trim().Length > 256 || !new EmailAddressAttribute().IsValid(request.Email.Trim())))
+            return BadRequest(new { message = "صيغة البريد الإلكتروني غير صحيحة." });
 
         if (!string.IsNullOrWhiteSpace(request.FullName)) user.FullName = request.FullName.Trim();
         if (!string.IsNullOrWhiteSpace(request.Address)) user.Address = request.Address.Trim();

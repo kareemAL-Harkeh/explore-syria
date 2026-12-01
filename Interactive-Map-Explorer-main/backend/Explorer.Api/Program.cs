@@ -1,11 +1,26 @@
+using System.Net;
 using System.Threading.RateLimiting;
 using Explorer.Api.Middleware;
 using Explorer.Application.Common.Behaviors;
 using Explorer.Domain.Users.Entities;
+using Explorer.Infrastructure.Data;
 using Explorer.Infrastructure.Persistence;
 using MediatR;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
+
+// Load secrets from a local .env file (searched upwards from the working directory).
+// .env is git-ignored: copy .env.example to .env and fill it in. Real environment variables work too.
+try
+{
+    DotNetEnv.Env.TraversePath().Load();
+}
+catch (Exception)
+{
+    // No .env file found - fall back to user-secrets / real environment variables.
+}
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,8 +29,8 @@ var connectionString = builder.Configuration.GetConnectionString("Default");
 if (string.IsNullOrWhiteSpace(connectionString))
 {
     throw new InvalidOperationException(
-        "Connection string 'Default' is not configured. Use 'dotnet user-secrets set \"ConnectionStrings:Default\" \"...\"' " +
-        "(development) or the environment variable ConnectionStrings__Default (production).");
+        "Connection string 'Default' is not configured. Copy .env.example to .env and set ConnectionStrings__Default, " +
+        "or use 'dotnet user-secrets set \"ConnectionStrings:Default\" \"...\"' (development) / the environment variable ConnectionStrings__Default (production).");
 }
 
 builder.Services.AddInfrastructure(connectionString, builder.Configuration, builder.Environment.IsDevelopment());
@@ -64,7 +79,30 @@ builder.Services.AddRateLimiter(options =>
 
 builder.Services.AddOpenApi();
 
+// Behind a reverse proxy (nginx, Azure, Railway...) the real client IP arrives in X-Forwarded-For.
+// Without this the rate limiter would see the proxy's IP for every user. Enable with ForwardedHeaders__Enabled=true
+// and list the proxy addresses in ForwardedHeaders__KnownProxies__0, __1 ... (loopback is trusted by default).
+var forwardedHeadersEnabled = builder.Configuration.GetValue<bool>("ForwardedHeaders:Enabled");
+if (forwardedHeadersEnabled)
+{
+    builder.Services.Configure<ForwardedHeadersOptions>(options =>
+    {
+        options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+        options.ForwardLimit = 1;
+        var proxies = builder.Configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>() ?? Array.Empty<string>();
+        foreach (var proxy in proxies)
+        {
+            if (IPAddress.TryParse(proxy, out var address)) options.KnownProxies.Add(address);
+        }
+    });
+}
+
 var app = builder.Build();
+
+if (forwardedHeadersEnabled)
+{
+    app.UseForwardedHeaders();
+}
 
 // ==================== 2. Global Exception Handling ====================
 app.UseExceptionHandler();
@@ -75,6 +113,15 @@ if (!args.Contains("--ef-design-time"))
     try
     {
         using var scope = app.Services.CreateScope();
+
+        // Apply pending EF Core migrations. On by default in Development; in production opt in with Database__AutoMigrate=true.
+        var autoMigrate = app.Configuration.GetValue<bool?>("Database:AutoMigrate") ?? app.Environment.IsDevelopment();
+        if (autoMigrate)
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ExplorerDbContext>();
+            await db.Database.MigrateAsync();
+        }
+
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();

@@ -44,7 +44,7 @@ function Router() {
       <Route path="/regions/:id" component={RegionDetail} />
       <Route path="/cities/:id" component={CityDetail} />
       <Route path="/login" component={Login} />
-      <Route path="/Register" component={Register} />
+      <Route path="/register" component={Register} />
       <Route component={NotFound} />
     </Switch>
     </Suspense>
