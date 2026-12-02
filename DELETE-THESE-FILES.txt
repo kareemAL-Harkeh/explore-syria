@@ -1,0 +1,13 @@
+.vscode/tasks.json
+Interactive-Map-Explorer-main/backend/README-db.md
+Interactive-Map-Explorer-main/backend/appsettings.json
+Interactive-Map-Explorer-main/frontend/build-debug.txt
+Interactive-Map-Explorer-main/frontend/client/public/assets/111.jfif
+Interactive-Map-Explorer-main/frontend/client/public/assets/22.jfif
+Interactive-Map-Explorer-main/frontend/client/public/assets/33.jfif
+Interactive-Map-Explorer-main/frontend/client/public/assets/homs.jfif
+Interactive-Map-Explorer-main/frontend/client/public/assets/homs1.jfif
+Interactive-Map-Explorer-main/frontend/client/public/assets/maps/1.jfif
+Interactive-Map-Explorer-main/frontend/client/public/assets/maps/2.jfif
+Interactive-Map-Explorer-main/frontend/client/public/assets/maps/3.jfif
+Interactive-Map-Explorer-main/frontend/drizzle.config.ts
