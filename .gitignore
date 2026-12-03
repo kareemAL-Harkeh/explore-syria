@@ -6,3 +6,5 @@
 .vscode/
 .vs/
 .DS_Store
+# Legacy configuration containing previously committed secrets
+/backend/appsettings.json
