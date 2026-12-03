@@ -31,6 +31,7 @@ import type {
   UpdatePostRequest,
   AddCommentRequest,
 } from "@/types/dtos";
+import { useLanguage } from "@/lib/LanguageContext";
 
 const POST_CATEGORIES = [
   "تاريخية",
@@ -50,6 +51,7 @@ interface PostFormData {
 }
 
 export default function Posts() {
+  const { t, direction, language } = useLanguage();
   const { user, isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
 
@@ -248,7 +250,7 @@ export default function Posts() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F1E7D5] py-12 px-4" dir="rtl">
+    <div dir={direction} className="min-h-screen bg-[#F1E7D5] py-12 px-4">
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="flex justify-between items-end mb-8">
@@ -269,7 +271,7 @@ export default function Posts() {
               className="bg-[#A6432E] text-[#F1E7D5] px-6 py-3 rounded-2xl font-bold shadow-lg shadow-[#A6432E]/20 flex items-center gap-2 shrink-0 font-sans"
             >
               <PlusCircle size={20} />
-              <span>نشر قصة</span>
+              <span>{t("نشر قصة")}</span>
             </motion.button>
           )}
         </div>
@@ -315,10 +317,10 @@ export default function Posts() {
                       onChange={(e) => setRegionFilter(e.target.value)}
                       className="w-full bg-[#F1E7D5]/60 border border-[#2B1D14]/10 rounded-xl px-3 py-2 text-sm text-[#2B1D14] focus:ring-2 focus:ring-[#0F6E68]/30 focus:outline-none font-sans"
                     >
-                      <option value="">كل المحافظات</option>
+                      <option value="">{t("كل المحافظات")}</option>
                       {regions.map((region) => (
                         <option key={region.id} value={region.id}>
-                          {region.nameArabic || region.name}
+                          {(language === "en" ? region.name : region.nameArabic || region.name)}
                         </option>
                       ))}
                     </select>
@@ -333,7 +335,7 @@ export default function Posts() {
                       onChange={(e) => setAuthorFilter(e.target.value)}
                       className="w-full bg-[#F1E7D5]/60 border border-[#2B1D14]/10 rounded-xl px-3 py-2 text-sm text-[#2B1D14] focus:ring-2 focus:ring-[#0F6E68]/30 focus:outline-none font-sans"
                     >
-                      <option value="">كل المستخدمين</option>
+                      <option value="">{t("كل المستخدمين")}</option>
                       {authorOptions.map((author) => (
                         <option key={author} value={author}>
                           {author}
@@ -351,7 +353,7 @@ export default function Posts() {
                       onChange={(e) => setCategoryFilter(e.target.value)}
                       className="w-full bg-[#F1E7D5]/60 border border-[#2B1D14]/10 rounded-xl px-3 py-2 text-sm text-[#2B1D14] focus:ring-2 focus:ring-[#0F6E68]/30 focus:outline-none font-sans"
                     >
-                      <option value="">كل الفئات</option>
+                      <option value="">{t("كل الفئات")}</option>
                       {POST_CATEGORIES.map((cat) => (
                         <option key={cat} value={cat}>
                           {cat}
@@ -384,7 +386,7 @@ export default function Posts() {
           </div>
         ) : postsError ? (
           <div role="alert" className="rounded-2xl border border-[#A6432E]/20 bg-white p-8 text-center">
-            <p className="font-bold text-[#A6432E]">تعذر تحميل القصص والمنشورات</p>
+            <p className="font-bold text-[#A6432E]">{t("تعذر تحميل القصص والمنشورات")}</p>
             <p className="mt-2 text-sm text-[#2B1D14]/65">{(postsErrorDetails as { detail?: string; message?: string })?.detail || (postsErrorDetails as { message?: string })?.message || "تحقق من اتصالك بالخادم ثم حاول مجدداً."}</p>
             <button onClick={() => refetchPosts()} className="mt-4 rounded-full bg-[#A6432E] px-5 py-2.5 text-sm font-semibold text-white">إعادة المحاولة</button>
           </div>
@@ -569,7 +571,7 @@ export default function Posts() {
                       <div className="flex gap-3 pt-4">
                         <input
                           type="text"
-                          placeholder="أضف تعليقك..."
+                          placeholder={t("أضف تعليقك...")}
                           value={commentInputs[post.id] || ""}
                           onChange={(e) => setCommentInputs((prev) => ({ ...prev, [post.id]: e.target.value }))}
                           onKeyDown={(e) => e.key === "Enter" && commentInputs[post.id]?.trim() && commentMutation.mutate({ postId: post.id, text: commentInputs[post.id] })}
@@ -619,7 +621,7 @@ export default function Posts() {
                 >
                   <input
                     required
-                    placeholder="عنوان جذاب للمنشور..."
+                    placeholder={t("عنوان جذاب للمنشور...")}
                     className="w-full bg-white border border-[#2B1D14]/10 rounded-2xl px-5 py-3 text-sm focus:ring-2 focus:ring-[#0F6E68]/20 focus:outline-none text-[#2B1D14]"
                     value={formData.title}
                     onChange={(e) =>
@@ -629,7 +631,7 @@ export default function Posts() {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <PostImageUploader value={formData.imageUrl} onChange={(imageUrl) => setFormData({ ...formData, imageUrl })} />
-                      <input type="url" placeholder="أو ضع رابط صورة مباشر (اختياري)" className="w-full bg-white border border-[#2B1D14]/10 rounded-2xl px-5 py-3 text-sm text-[#2B1D14]" value={formData.imageUrl.startsWith("/uploads/") ? "" : formData.imageUrl} onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })} />
+                      <input type="url" placeholder={t("أو ضع رابط صورة مباشر (اختياري)")} className="w-full bg-white border border-[#2B1D14]/10 rounded-2xl px-5 py-3 text-sm text-[#2B1D14]" value={formData.imageUrl.startsWith("/uploads/") ? "" : formData.imageUrl} onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })} />
                     </div>
                     <select
                       className="w-full bg-white border border-[#2B1D14]/10 rounded-2xl px-5 py-3 text-sm focus:ring-2 focus:ring-[#0F6E68]/20 focus:outline-none text-[#2B1D14]"
@@ -638,10 +640,10 @@ export default function Posts() {
                         setFormData({ ...formData, regionId: e.target.value })
                       }
                     >
-                      <option value="">اختر المحافظة (اختياري)</option>
+                      <option value="">{t("اختر المحافظة (اختياري)")}</option>
                       {regions.map((region) => (
                         <option key={region.id} value={region.id}>
-                          {region.nameArabic || region.name}
+                          {(language === "en" ? region.name : region.nameArabic || region.name)}
                         </option>
                       ))}
                     </select>
@@ -653,7 +655,7 @@ export default function Posts() {
                       setFormData({ ...formData, category: e.target.value })
                     }
                   >
-                    <option value="">اختر الفئة (اختياري)</option>
+                    <option value="">{t("اختر الفئة (اختياري)")}</option>
                     {POST_CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
                         {cat}

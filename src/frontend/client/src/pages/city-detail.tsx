@@ -1,3 +1,4 @@
+import { useLanguage } from "@/lib/LanguageContext";
 // src/pages/CityDetail.tsx
 import { apiClient } from "@/lib/apiClient";
 import { useEffect, useMemo } from "react";
@@ -99,6 +100,7 @@ const cityCoordinates: Record<string, { lat: number; lng: number }> = {
 };
 
 export default function CityDetail() {
+  const { language } = useLanguage();
   const params = useParams<{ id: string }>();
   const cityId = params.id;
 
@@ -186,7 +188,7 @@ export default function CityDetail() {
 
     return places.slice(0, 6).map((place) => ({
       id: place.id,
-      title: place.nameArabic || place.name,
+      title: (language === "en" ? place.name : place.nameArabic || place.name),
       description: place.description,
       imageUrl: resolveImage(place.imageUrl, placeImages, place.id),
       tag: place.category,
@@ -195,7 +197,7 @@ export default function CityDetail() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#F1E7D5] px-4 py-10" dir="rtl">
+      <div className="min-h-screen bg-[#F1E7D5] px-4 py-10">
         <div className="mx-auto max-w-6xl animate-pulse space-y-6">
           <div className="h-[70vh] w-full rounded-3xl bg-[#2B1D14]/10" />
           <div className="h-8 w-56 rounded bg-[#2B1D14]/10" />
@@ -208,7 +210,7 @@ export default function CityDetail() {
 
   if (isError) {
     return (
-      <div className="min-h-screen bg-[#F1E7D5] px-4 py-20" dir="rtl">
+      <div className="min-h-screen bg-[#F1E7D5] px-4 py-20">
         <div className="mx-auto max-w-xl rounded-[1.5rem] border border-[#A6432E]/20 bg-white/50 p-8 text-center shadow-sm">
           <OrnamentalMotif size={56} color="#A6432E" className="mx-auto mb-4" />
           <h1 className="font-heading text-3xl text-[#2B1D14]">تعذر تحميل بيانات المدينة</h1>
@@ -226,7 +228,7 @@ export default function CityDetail() {
 
   if (!city) {
     return (
-      <div className="min-h-screen bg-[#F1E7D5] px-4 py-20" dir="rtl">
+      <div className="min-h-screen bg-[#F1E7D5] px-4 py-20">
         <div className="mx-auto max-w-xl rounded-[1.5rem] border border-[#2B1D14]/10 bg-white/40 p-8 text-center shadow-sm">
           <OrnamentalMotif size={56} color="#A6432E" className="mx-auto mb-4" />
           <h1 className="font-heading text-3xl text-[#2B1D14]">
@@ -247,7 +249,7 @@ export default function CityDetail() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F1E7D5] text-[#2B1D14]" dir="rtl">
+    <div className="min-h-screen bg-[#F1E7D5] text-[#2B1D14]">
       <CityImageCarousel
         images={cityImages}
         cityName={city.name}
@@ -291,7 +293,7 @@ export default function CityDetail() {
                 <div className="flex items-center justify-between gap-3 border-b border-[#2B1D14]/10 pb-3">
                   <span className="text-[#2B1D14]/60">المحافظة</span>
                   <span className="font-sans text-sm text-[#2B1D14]">
-                    {city.regionNameArabic || city.regionId}
+                    {(language === "en" ? city.regionName || city.regionId : city.regionNameArabic || city.regionId)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-3 border-b border-[#2B1D14]/10 pb-3">
@@ -410,7 +412,7 @@ export default function CityDetail() {
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <h3 className="font-heading text-2xl text-[#2B1D14]">
-                          {hotel.nameArabic || hotel.name}
+                          {(language === "en" ? hotel.name : hotel.nameArabic || hotel.name)}
                         </h3>
                         <p className="mt-1 text-sm text-[#2B1D14]/70">
                           {hotel.name}

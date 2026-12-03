@@ -3,24 +3,26 @@ import { Compass, Users, Globe, ShieldCheck, Milestone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { useLanguage } from "@/lib/LanguageContext";
 
 export default function AboutUs() {
+  const { t, direction } = useLanguage();
   // مصفوفة القيم الأساسية (Core Values)
   const coreValues = [
     {
       icon: <Globe className="h-6 w-6 text-primary" />,
       title: "Global Heritage",
-      description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+      description: "Present Syria's layered history and cultural landmarks with respect for their local context."
     },
     {
       icon: <Users className="h-6 w-6 text-primary" />,
       title: "Community Driven",
-      description: "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."
+      description: "Give local voices and travelers a place to share experiences, recommendations, and stories."
     },
     {
       icon: <ShieldCheck className="h-6 w-6 text-primary" />,
-      title: "Authentic Data",
-      description: "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur."
+      title: "Authentic Information",
+      description: "Organize practical destination details so visitors can make informed travel decisions."
     }
   ];
 
@@ -45,7 +47,7 @@ export default function AboutUs() {
   };
 
   return (
-    <div className="min-h-screen bg-background py-12 lg:py-20 relative overflow-hidden">
+    <div dir={direction} className="min-h-screen bg-background py-12 lg:py-20 relative overflow-hidden">
       {/* خلفية متدرجة ناعمة تتماشى مع ثيم الصفحة الرئيسية */}
       <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent -z-10" />
       <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-accent/5 rounded-2xl blur-3xl -z-10" />
@@ -67,17 +69,15 @@ export default function AboutUs() {
           >
             <Badge variant="secondary" className="mb-4">
               <Milestone className="h-3 w-3 mr-1" />
-              Our Story
+              {t("Our Story")}
             </Badge>
           </motion.div>
           
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-foreground mb-4 leading-tight">
-            About <span className="text-primary">Discover Syria</span>
+            {t("About Discover Syria")}
           </h2>
           <p className="text-muted-foreground text-lg leading-relaxed">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor 
-            incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud 
-            exercitation ullamco laboris nisi.
+            <AboutText text="Discover Syria is a community-powered guide to the country's heritage, destinations, and living culture. We help travelers find meaningful places and learn the stories behind them." />
           </p>
         </motion.div>
 
@@ -95,12 +95,9 @@ export default function AboutUs() {
                 <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
                   <Compass className="h-6 w-6 text-primary" />
                 </div>
-                <h3 className="text-xl font-serif font-semibold text-foreground">Our Mission</h3>
+                <h3 className="text-xl font-serif font-semibold text-foreground">{t("Our Mission")}</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed">
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor 
-                  incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud 
-                  exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure 
-                  dolor in reprehenderit in voluptate.
+                  <AboutText text="Make it easier to explore Syria through clear destination information, useful travel resources, and stories shared by people who know these places best." />
                 </p>
               </CardContent>
             </Card>
@@ -118,12 +115,9 @@ export default function AboutUs() {
                 <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
                   <Globe className="h-6 w-6 text-primary" />
                 </div>
-                <h3 className="text-xl font-serif font-semibold text-foreground">Our Vision</h3>
+                <h3 className="text-xl font-serif font-semibold text-foreground">{t("Our Vision")}</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed">
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor 
-                  incididunt ut labore et dolore magna aliqua. Excepteur sint occaecat cupidatat non 
-                  proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut 
-                  perspiciatis unde omnis iste natus error sit voluptatem.
+                  <AboutText text="Become a trusted starting point for discovering Syria, connecting its historic landmarks, natural landscapes, local businesses, and communities." />
                 </p>
               </CardContent>
             </Card>
@@ -138,8 +132,8 @@ export default function AboutUs() {
           transition={{ duration: 0.5 }}
           className="text-center mb-10"
         >
-          <h3 className="text-2xl font-serif font-semibold text-foreground">Our Core Values</h3>
-          <p className="text-muted-foreground text-sm mt-1">The principles that guide our journey</p>
+          <h3 className="text-2xl font-serif font-semibold text-foreground">{t("Our Core Values")}</h3>
+          <p className="text-muted-foreground text-sm mt-1">{t("The principles that guide our journey")}</p>
         </motion.div>
 
         <motion.div 
@@ -160,10 +154,10 @@ export default function AboutUs() {
                 {value.icon}
               </div>
               <h4 className="font-semibold text-foreground group-hover:text-primary transition-colors mb-2">
-                {value.title}
+                {t(value.title)}
               </h4>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                {value.description}
+                {t(value.description)}
               </p>
             </motion.div>
           ))}
@@ -184,8 +178,7 @@ export default function AboutUs() {
             Join Us in Revealing History
           </h3>
           <p className="text-primary-foreground/80 mb-6 max-w-xl mx-auto text-sm lg:text-base">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor 
-            incididunt ut labore et dolore magna aliqua.
+            {t("Explore Syria with us and help share the stories, places, and traditions that make the country unique.")}
           </p>
           
           <motion.div
@@ -202,4 +195,9 @@ export default function AboutUs() {
       </div>
     </div>
   );
+}
+
+function AboutText({ text }: { text: string }) {
+  const { t } = useLanguage();
+  return <>{t(text)}</>;
 }

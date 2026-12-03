@@ -22,7 +22,7 @@ export function HotelsTab({ adminData, openHotelModal }: AdminTabProps) {
                         </CardTitle>
                         <CardDescription
                           className="text-primary/80 text-xs"
-                          dir="rtl"
+                         
                         >
                           {hotel.nameArabic}
                         </CardDescription>

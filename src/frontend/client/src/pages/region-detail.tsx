@@ -1,4 +1,5 @@
-﻿// src/pages/region-detail.tsx
+import { useLanguage } from "@/lib/LanguageContext";
+// src/pages/region-detail.tsx
 import { useEffect, useState } from "react";
 import { Link, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -24,6 +25,7 @@ import {
 import type { RegionDto, CityDto, PlaceDto } from "@/types/dtos";
 
 export default function RegionDetail() {
+  const { language } = useLanguage();
   const params = useParams<{ id: string }>();
   const id = params?.id;
 
@@ -97,7 +99,7 @@ export default function RegionDetail() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F1E7D5]" dir="rtl">
+    <div className="min-h-screen bg-[#F1E7D5]">
       {/* Hero Section */}
       <section className="relative py-14 lg:py-20 overflow-hidden bg-[#2B1D14]">
         {heroImage ? (
@@ -147,7 +149,7 @@ export default function RegionDetail() {
                 استكشف
               </span>
               <h1 className="text-4xl lg:text-5xl font-bold text-[#F1E7D5] font-heading mb-2 drop-shadow-[0_3px_10px_rgba(0,0,0,0.95)]">
-                {region.nameArabic || region.name}
+                {(language === "en" ? region.name : region.nameArabic || region.name)}
               </h1>
               <p className="text-[#F1E7D5]/70 text-sm mb-6 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] font-sans">
                 {region.name}
@@ -255,7 +257,7 @@ export default function RegionDetail() {
                                   city.id
                                 )
                               }
-                              alt={city.nameArabic || city.name}
+                              alt={(language === "en" ? city.name : city.nameArabic || city.name)}
                               className="h-44 w-full object-cover transition duration-500 group-hover:scale-105"
                             />
                             <div className="p-4">
@@ -263,7 +265,7 @@ export default function RegionDetail() {
                                 مدينة
                               </p>
                               <h3 className="mt-1 text-lg font-bold text-[#2B1D14] font-heading">
-                                {city.nameArabic || city.name}
+                                {(language === "en" ? city.name : city.nameArabic || city.name)}
                               </h3>
                               <p className="mt-2 text-sm text-[#2B1D14]/70 line-clamp-3 font-sans">
                                 {city.description}
@@ -318,7 +320,7 @@ export default function RegionDetail() {
                             placeImages,
                             place.id
                           )}
-                          title={place.nameArabic || place.name}
+                          title={(language === "en" ? place.name : place.nameArabic || place.name)}
                           description={place.description}
                           tag={place.category}
                         />

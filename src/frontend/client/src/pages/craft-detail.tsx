@@ -1,4 +1,4 @@
-﻿import { Link, useRoute } from "wouter";
+import { Link, useRoute } from "wouter";
 import { ArrowLeft, MapPin, Sparkles, Star } from "lucide-react";
 
 const craftDetails = [
@@ -74,7 +74,7 @@ export default function CraftDetailPage() {
 
   if (!match || !craft) {
     return (
-      <main className="min-h-screen bg-[#F1E7D5] px-4 py-20" dir="rtl">
+      <main className="min-h-screen bg-[#F1E7D5] px-4 py-20">
         <div className="mx-auto max-w-xl rounded-2xl border border-[#2B1D14]/10 bg-white/70 p-8 text-center shadow-sm">
           <p className="font-sans text-xl text-[#2B1D14]">
             هذه المهنة غير موجودة
@@ -91,7 +91,7 @@ export default function CraftDetailPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F1E7D5] text-[#2B1D14]" dir="rtl">
+    <main className="min-h-screen bg-[#F1E7D5] text-[#2B1D14]">
       <section className="relative overflow-hidden bg-[#2B1D14] text-[#F1E7D5]">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(199,154,62,0.25),transparent_40%)]" />
 

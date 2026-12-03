@@ -19,7 +19,7 @@ export function AdminReportsPanel() {
   });
 
   return (
-    <section className="space-y-4" dir="rtl">
+    <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><h2 className="text-xl font-bold">بلاغات المنشورات</h2><p className="text-sm text-muted-foreground">راجع البلاغات واتخذ الإجراء المناسب.</p></div>
         <select className="rounded-md border bg-background px-3 py-2 text-sm" value={status} onChange={(e) => setStatus(e.target.value)}>

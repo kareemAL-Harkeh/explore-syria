@@ -1,4 +1,4 @@
-﻿// src/pages/InfluencerProfile.tsx
+// src/pages/InfluencerProfile.tsx
 import React, { useMemo, useState } from "react";
 import { useRoute, Link } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -217,7 +217,7 @@ export default function InfluencerProfile() {
 
   if (profileLoading || postsLoading) {
     return (
-      <div className="min-h-screen bg-[#F1E7D5] flex items-center justify-center" dir="rtl">
+      <div className="min-h-screen bg-[#F1E7D5] flex items-center justify-center">
         <Loader2 className="h-10 w-10 animate-spin text-[#A6432E]" />
       </div>
     );
@@ -227,7 +227,7 @@ export default function InfluencerProfile() {
     profileUser?.userRole === "Influencer" || userRole === "Influencer";
 
   return (
-    <div className="min-h-screen bg-[#F1E7D5] text-[#2B1D14] py-12 px-4 sm:px-6 lg:px-8" dir="rtl">
+    <div className="min-h-screen bg-[#F1E7D5] text-[#2B1D14] py-12 px-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl space-y-8">
         
         {/* Navigation */}

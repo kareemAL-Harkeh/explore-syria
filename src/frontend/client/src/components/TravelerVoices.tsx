@@ -1,4 +1,4 @@
-﻿// src/components/TravelerVoices.tsx
+// src/components/TravelerVoices.tsx
 // New section: "أصوات من السوق" — short traveler impressions, styled as
 // hanging stall cards rather than a generic testimonial carousel.
 // Copy is placeholder — replace with real (attributed, permissioned) quotes.
@@ -33,7 +33,7 @@ const voices: Voice[] = [
 
 export function TravelerVoices() {
   return (
-    <section className="py-16 lg:py-20 bg-[#F1E7D5] relative" dir="rtl">
+    <section className="py-16 lg:py-20 bg-[#F1E7D5] relative">
       <div className="container mx-auto px-4">
         <div className="text-center max-w-2xl mx-auto mb-12">
           <span className="text-xs tracking-[0.25em] text-[#C79A3E] font-semibold uppercase font-sans">

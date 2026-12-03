@@ -87,7 +87,7 @@ export function HotelModal({
             value={form.nameArabic}
             onChange={(e) => setForm({ ...form, nameArabic: e.target.value })}
             required
-            dir="rtl"
+           
           />
           <Textarea
             placeholder="Description"
@@ -232,7 +232,7 @@ export function CarRentalModal({
               setForm({ ...form, companyNameArabic: e.target.value })
             }
             required
-            dir="rtl"
+           
           />
           <Textarea
             placeholder="Description"
@@ -353,7 +353,7 @@ export function RegionModal({
             value={form.nameArabic}
             onChange={(e) => setForm({ ...form, nameArabic: e.target.value })}
             required
-            dir="rtl"
+           
           />
           <Textarea
             placeholder="Core Description..."
@@ -443,7 +443,7 @@ export function CityModal({
             value={form.nameArabic}
             onChange={(e) => setForm({ ...form, nameArabic: e.target.value })}
             required
-            dir="rtl"
+           
           />
           <Textarea
             placeholder="Description..."
@@ -556,7 +556,7 @@ export function PlaceModal({
             value={form.nameArabic}
             onChange={(e) => setForm({ ...form, nameArabic: e.target.value })}
             required
-            dir="rtl"
+           
           />
           <Textarea
             placeholder="Description..."

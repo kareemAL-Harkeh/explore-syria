@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { CityDto, RegionDto } from "@/types/dtos";
+import { useLanguage } from "@/lib/LanguageContext";
 
 const categories = [
   { value: "historical", label: "تاريخي" },
@@ -27,6 +28,7 @@ const categories = [
 ];
 
 export default function Places() {
+  const { t, direction, language } = useLanguage();
   const [searchTerm, setSearchTerm] = useState("");
   const [cityId, setCityId] = useState("");
   const [regionId, setRegionId] = useState("");
@@ -66,13 +68,13 @@ export default function Places() {
   const places = data?.items ?? [];
 
   return (
-    <main className="min-h-screen bg-[#F1E7D5] px-4 py-12" dir="rtl">
+    <main dir={direction} className="min-h-screen bg-[#F1E7D5] px-4 py-12">
       <div className="container mx-auto max-w-7xl">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-[#A6432E]">SURA</p>
-            <h1 className="font-heading text-4xl font-bold text-[#2B1D14]">الأماكن السياحية</h1>
-            <p className="mt-3 text-[#2B1D14]/65">اكتشف المعالم والوجهات التي تستحق الزيارة في سوريا.</p>
+            <h1 className="font-heading text-4xl font-bold text-[#2B1D14]">{t("الأماكن السياحية")}</h1>
+            <p className="mt-3 text-[#2B1D14]/65">{t("اكتشف المعالم والوجهات التي تستحق الزيارة في سوريا.")}</p>
           </div>
           <div className="flex items-center gap-2 rounded-full border border-[#2B1D14]/15 bg-white/50 p-1">
             <Button type="button" size="sm" variant={view === "grid" ? "default" : "ghost"} onClick={() => { setPageNumber(1); setView("grid"); }} className={view === "grid" ? "bg-[#A6432E] hover:bg-[#873523]" : "text-[#2B1D14]"}>
@@ -87,40 +89,40 @@ export default function Places() {
         <section className="mb-8 grid gap-3 border-y border-[#2B1D14]/15 py-5 md:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
           <div className="relative">
             <Search className="absolute right-3 top-2.5 h-4 w-4 text-[#2B1D14]/50" />
-            <Input value={searchTerm} onChange={(event) => updateFilter(setSearchTerm, event.target.value)} placeholder="ابحث باسم المكان أو الوصف..." className="pr-9" aria-label="البحث عن مكان سياحي" />
+            <Input value={searchTerm} onChange={(event) => updateFilter(setSearchTerm, event.target.value)} placeholder={t("ابحث باسم المكان أو الوصف...")} className="pr-9" aria-label="البحث عن مكان سياحي" />
           </div>
           <Select value={regionId || "all"} onValueChange={(value) => { updateFilter(setRegionId, value === "all" ? "" : value); setCityId(""); }}>
-            <SelectTrigger><SelectValue placeholder="كل المحافظات" /></SelectTrigger>
-            <SelectContent><SelectItem value="all">كل المحافظات</SelectItem>{regions.map((region) => <SelectItem key={region.id} value={region.id}>{region.nameArabic || region.name}</SelectItem>)}</SelectContent>
+            <SelectTrigger><SelectValue placeholder={t("كل المحافظات")} /></SelectTrigger>
+            <SelectContent><SelectItem value="all">{t("كل المحافظات")}</SelectItem>{regions.map((region) => <SelectItem key={region.id} value={region.id}>{(language === "en" ? region.name : region.nameArabic || region.name)}</SelectItem>)}</SelectContent>
           </Select>
           <Select value={cityId || "all"} onValueChange={(value) => updateFilter(setCityId, value === "all" ? "" : value)}>
-            <SelectTrigger><SelectValue placeholder="كل المدن" /></SelectTrigger>
-            <SelectContent><SelectItem value="all">كل المدن</SelectItem>{cities.filter((city) => !regionId || city.regionId === regionId).map((city) => <SelectItem key={city.id} value={city.id}>{city.nameArabic || city.name}</SelectItem>)}</SelectContent>
+            <SelectTrigger><SelectValue placeholder={t("كل المدن")} /></SelectTrigger>
+            <SelectContent><SelectItem value="all">{t("كل المدن")}</SelectItem>{cities.filter((city) => !regionId || city.regionId === regionId).map((city) => <SelectItem key={city.id} value={city.id}>{(language === "en" ? city.name : city.nameArabic || city.name)}</SelectItem>)}</SelectContent>
           </Select>
           <Select value={category || "all"} onValueChange={(value) => updateFilter(setCategory, value === "all" ? "" : value)}>
-            <SelectTrigger><SelectValue placeholder="كل التصنيفات" /></SelectTrigger>
-            <SelectContent><SelectItem value="all">كل التصنيفات</SelectItem>{categories.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}</SelectContent>
+            <SelectTrigger><SelectValue placeholder={t("كل التصنيفات")} /></SelectTrigger>
+            <SelectContent><SelectItem value="all">{t("كل التصنيفات")}</SelectItem>{categories.map((item) => <SelectItem key={item.value} value={item.value}>{t(item.label)}</SelectItem>)}</SelectContent>
           </Select>
           <Select value={`${sortBy}-${sortOrder}`} onValueChange={(value) => { const [nextSort, nextOrder] = value.split("-") as ["name" | "category", "asc" | "desc"]; setSortBy(nextSort); setSortOrder(nextOrder); setPageNumber(1); }}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="name-asc">الاسم: أ إلى ي</SelectItem>
-              <SelectItem value="name-desc">الاسم: ي إلى أ</SelectItem>
-              <SelectItem value="category-asc">التصنيف: تصاعدي</SelectItem>
-              <SelectItem value="category-desc">التصنيف: تنازلي</SelectItem>
+              <SelectItem value="name-asc">{t("الاسم: أ إلى ي")}</SelectItem>
+              <SelectItem value="name-desc">{t("الاسم: ي إلى أ")}</SelectItem>
+              <SelectItem value="category-asc">{t("التصنيف: تصاعدي")}</SelectItem>
+              <SelectItem value="category-desc">{t("التصنيف: تنازلي")}</SelectItem>
             </SelectContent>
           </Select>
         </section>
 
-        {isLoading && <div className="py-16 text-center text-[#2B1D14]/60" role="status">جاري تحميل الأماكن السياحية...</div>}
+        {isLoading && <div className="py-16 text-center text-[#2B1D14]/60" role="status">{t("جاري تحميل الأماكن السياحية...")}</div>}
         {isError && (
           <div className="my-8 rounded-2xl border border-[#A6432E]/20 bg-white/50 p-8 text-center">
-            <p className="font-semibold text-[#A6432E]">تعذر تحميل الأماكن</p>
+            <p className="font-semibold text-[#A6432E]">{t("تعذر تحميل الأماكن")}</p>
             <p className="mt-2 text-sm text-[#2B1D14]/65">{(error as { detail?: string; message?: string })?.detail || (error as { message?: string })?.message || "تحقق من اتصالك بالخادم وحاول مجدداً."}</p>
-            <Button onClick={() => refetch()} className="mt-4 bg-[#A6432E] hover:bg-[#873523]"><RotateCw className="ml-2 h-4 w-4"/>إعادة المحاولة</Button>
+            <Button onClick={() => refetch()} className="mt-4 bg-[#A6432E] hover:bg-[#873523]"><RotateCw className="ml-2 h-4 w-4"/>{t("إعادة المحاولة")}</Button>
           </div>
         )}
-        {!isLoading && !isError && places.length === 0 && <div className="py-16 text-center text-[#2B1D14]/60">لا توجد نتائج مطابقة. جرّب تغيير كلمات البحث أو الفلاتر.</div>}
+        {!isLoading && !isError && places.length === 0 && <div className="py-16 text-center text-[#2B1D14]/60">{t("لا توجد نتائج مطابقة. جرّب تغيير كلمات البحث أو الفلاتر.")}</div>}
 
         {!isLoading && !isError && places.length > 0 && view === "map" && <PlacesMap places={places}/>}
 

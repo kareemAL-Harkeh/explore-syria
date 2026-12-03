@@ -1,4 +1,4 @@
-﻿// src/components/SeasonalRecommendations.tsx
+// src/components/SeasonalRecommendations.tsx
 import { Sun, Snowflake } from "lucide-react";
 import { motion } from "framer-motion";
 import { OrnamentalMotif } from "@/components/OrnamentalMotif";
@@ -37,7 +37,7 @@ export function SeasonalRecommendations({
   const Icon = theme.icon;
 
   return (
-    <section className={`py-13 lg:py-16  ${theme.bg}`} dir="rtl">
+    <section className={`py-13 lg:py-16  ${theme.bg}`}>
       <div className="container mx-auto px-4  ">
         <div className="flex items-center gap-2 mb-2 justify-center">
           <Icon size={16} style={{ color: theme.accent }} />

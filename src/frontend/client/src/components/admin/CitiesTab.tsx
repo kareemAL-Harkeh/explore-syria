@@ -22,7 +22,7 @@ export function CitiesTab({ adminData, openCityModal }: AdminTabProps) {
                         </CardTitle>
                         <CardDescription
                           className="text-primary/80 text-xs"
-                          dir="rtl"
+                         
                         >
                           {city.nameArabic}
                         </CardDescription>

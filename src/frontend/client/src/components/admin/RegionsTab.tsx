@@ -25,7 +25,7 @@ export function RegionsTab({ adminData, openRegionModal }: AdminTabProps) {
                         </CardTitle>
                         <CardDescription
                           className="text-primary/80 font-medium text-xs"
-                          dir="rtl"
+                         
                         >
                           {r.nameArabic}
                         </CardDescription>

@@ -7,8 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import { apiClient, type AppApiError } from "@/lib/apiClient";
+import { useLanguage } from "@/lib/LanguageContext";
 
 export default function Register() {
+  const { t, direction } = useLanguage();
   const [, setLocation] = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -20,8 +22,8 @@ export default function Register() {
 
     if (!email || !password || !fullName) {
       toast({
-        title: "حقول مفقودة",
-        description: "الرجاء ملء جميع الحقول المطلوبة.",
+        title: t("حقول مفقودة"),
+        description: t("الرجاء ملء جميع الحقول المطلوبة."),
         variant: "destructive",
       });
       return;
@@ -38,8 +40,8 @@ export default function Register() {
       });
 
       toast({
-        title: "تهانينا!",
-        description: "تم إنشاء حسابك بنجاح، يمكنك الآن تسجيل الدخول.",
+        title: t("تهانينا!"),
+        description: t("تم إنشاء حسابك بنجاح، يمكنك الآن تسجيل الدخول."),
       });
       setLocation("/login");
     } catch (error) {
@@ -48,8 +50,8 @@ export default function Register() {
       const apiError = error as AppApiError;
 
       toast({
-        title: "فشل إنشاء الحساب",
-        description: apiError?.detail || "فشلت عملية التسجيل.",
+        title: t("فشل إنشاء الحساب"),
+        description: apiError?.detail || t("فشلت عملية التسجيل."),
         variant: "destructive",
       });
     } finally {
@@ -58,7 +60,7 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-muted/50 to-background px-4 py-12" dir="rtl">
+    <div dir={direction} className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-muted/50 to-background px-4 py-12">
       <motion.main
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -72,22 +74,22 @@ export default function Register() {
           >
             <MapPin className="h-8 w-8" />
           </motion.div>
-          <h1 className="text-3xl font-bold tracking-tight">الانضمام للمستكشفين</h1>
-          <p className="text-sm text-muted-foreground mt-1">ابدأ رحلتك التفاعلية معنا اليوم</p>
+          <h1 className="text-3xl font-bold tracking-tight">{t("الانضمام للمستكشفين")}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{t("ابدأ رحلتك التفاعلية معنا اليوم")}</p>
         </div>
 
         <div className="rounded-2xl border bg-card p-8 shadow-xl backdrop-blur-sm relative overflow-hidden">
           <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 via-primary to-emerald-500" />
 
-          <h2 className="text-2xl font-semibold tracking-tight mb-1">إنشاء حساب جديد</h2>
+          <h2 className="text-2xl font-semibold tracking-tight mb-1">{t("إنشاء حساب جديد")}</h2>
           <p className="text-sm text-muted-foreground mb-6">
-            سجل حسابك الشخصي مجاناً للبدء بحفظ معالمك المفضلة.
+            {t("سجل حسابك الشخصي مجاناً للبدء بحفظ معالمك المفضلة.")}
           </p>
 
           <form className="space-y-4" onSubmit={handleSubmit}>
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground flex items-center gap-2">
-                <FileText className="h-4 w-4 text-muted-foreground" /> الاسم الكامل
+                <FileText className="h-4 w-4 text-muted-foreground" /> {t("الاسم الكامل")}
               </label>
               <Input
                 placeholder="كريم فراس الحارك"
@@ -100,7 +102,7 @@ export default function Register() {
 
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground flex items-center gap-2">
-                <Mail className="h-4 w-4 text-muted-foreground" /> البريد الإلكتروني
+                <Mail className="h-4 w-4 text-muted-foreground" /> {t("البريد الإلكتروني")}
               </label>
               <Input
                 type="email"
@@ -114,7 +116,7 @@ export default function Register() {
 
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground flex items-center gap-2">
-                <Lock className="h-4 w-4 text-muted-foreground" /> كلمة المرور
+                <Lock className="h-4 w-4 text-muted-foreground" /> {t("كلمة المرور")}
               </label>
               <Input
                 type="password"
@@ -133,7 +135,7 @@ export default function Register() {
             >
               {loading ? (
                 <span className="flex items-center justify-center gap-2">
-                  <Loader2 className="h-5 w-5 animate-spin" /> جاري إنشاء الحساب...
+                  <Loader2 className="h-5 w-5 animate-spin" /> {t("جاري إنشاء الحساب...")}
                 </span>
               ) : (
                 "إنشاء الحساب وبدء الاستكشاف"
@@ -142,7 +144,7 @@ export default function Register() {
           </form>
 
           <div className="mt-6 pt-5 border-t text-center text-sm text-muted-foreground">
-            لديك حساب بالفعل؟{" "}
+            {t("لديك حساب بالفعل؟")}{" "}
             <Link href="/login">
               <span className="font-semibold text-primary hover:underline cursor-pointer transition-all">
                 تسجيل الدخول

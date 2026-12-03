@@ -22,7 +22,7 @@ export function CarRentalsTab({ adminData, openCarRentalModal }: AdminTabProps) 
                         </CardTitle>
                         <CardDescription
                           className="text-primary/80 text-xs"
-                          dir="rtl"
+                         
                         >
                           {car.companyNameArabic}
                         </CardDescription>

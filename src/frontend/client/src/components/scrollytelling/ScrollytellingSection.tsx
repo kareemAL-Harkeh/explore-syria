@@ -146,7 +146,7 @@ export function ScrollytellingSection({ stories }: ScrollytellingSectionProps) {
       <div
         ref={desktopWrapperRef}
         className="hidden lg:block relative h-screen w-full overflow-hidden bg-[#1C2430]"
-        dir="rtl"
+       
       >
         {/* طبقات الصور — full-bleed، كل واحدة فوق التانية بالضبط */}
         {stories.map((story, i) => (
@@ -198,7 +198,7 @@ export function ScrollytellingSection({ stories }: ScrollytellingSectionProps) {
       <div
         ref={mobileWrapperRef}
         className="lg:hidden relative h-screen w-full overflow-hidden bg-[#1C2430]"
-        dir="rtl"
+       
       >
         {stories.map((story, i) => (
           <div

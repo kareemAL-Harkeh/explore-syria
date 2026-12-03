@@ -1,3 +1,4 @@
+import { useLanguage } from "@/lib/LanguageContext";
 import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -22,6 +23,7 @@ interface PlacesMapProps {
 }
 
 export function PlacesMap({ places }: PlacesMapProps) {
+  const { language } = useLanguage();
   const locatedPlaces = places.filter(
     (place) => Number.isFinite(place.latitude) && Number.isFinite(place.longitude),
   );
@@ -49,8 +51,8 @@ export function PlacesMap({ places }: PlacesMapProps) {
         {locatedPlaces.map((place) => (
           <Marker key={place.id} position={[place.latitude!, place.longitude!]} icon={placeMarker}>
             <Popup>
-              <div dir="rtl" className="min-w-36 text-right">
-                <strong>{place.nameArabic || place.name}</strong>
+              <div className="min-w-36 text-right">
+                <strong>{(language === "en" ? place.name : place.nameArabic || place.name)}</strong>
                 <p className="my-1 text-xs">{place.cityNameArabic || place.cityName || ""}</p>
                 <a className="text-xs font-semibold text-[#A6432E]" href={`/places/${encodeURIComponent(place.id)}`}>
                   عرض التفاصيل

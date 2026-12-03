@@ -1,3 +1,4 @@
+import { useLanguage } from "@/lib/LanguageContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ interface SubMapModalProps {
 }
 
 export function SubMapModal({ isOpen, onClose, regionId, regionNameArabic }: SubMapModalProps) {
+  const { language } = useLanguage();
   if (!regionId) return null;
 
   return (
@@ -37,7 +39,7 @@ export function SubMapModal({ isOpen, onClose, regionId, regionNameArabic }: Sub
             {/* الهيدر */}
             <div className="flex items-center justify-between p-4 border-b border-card-border">
               <h3 className="text-lg font-serif font-semibold text-foreground">
-                التقسيم الإداري لنواحي {regionNameArabic || regionId}
+                {language === "en" ? `Administrative districts of ${regionNameArabic || regionId}` : `التقسيم الإداري لنواحي ${regionNameArabic || regionId}`}
               </h3>
               <Button size="icon" variant="ghost" onClick={onClose}>
                 <X className="h-5 w-5" />

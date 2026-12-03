@@ -338,3 +338,13 @@
     inset: -1px;
   }
 }
+
+
+/* English typography follows the system sans stack; Arabic keeps Tajawal. */
+html[lang="en"] {
+  --font-sans: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+html[lang="en"] body {
+  direction: ltr;
+}

@@ -4,7 +4,7 @@
 
 Explore Syria is an interactive tourism platform that introduces visitors to Syria's governorates, cities and landmarks, from ancient heritage sites to living traditions. Every city comes with an interactive map, hotels and car rentals, while a community of local creators shares their own stories and tips.
 
-> The interface is fully Arabic (RTL). The API is documented with OpenAPI and can be explored from the browser during development.
+> The interface supports Arabic (RTL) and English (LTR), with a persistent language switch in the main navigation. The API is documented with OpenAPI and can be explored from the browser during development.
 
 ---
 
@@ -156,7 +156,7 @@ npm start                # API + frontend on http://localhost:5269
 - Tokens expire after 24 hours and are rejected immediately if the user is deleted, locked out, or their role changes.
 - No secrets in the codebase: use `.env`, user-secrets, or environment variables.
 - Browser security headers and a Content Security Policy in production.
-- Details and remaining work: [`docs/SECURITY-REVIEW.md`](Interactive-Map-Explorer-main/docs/SECURITY-REVIEW.md).
+- Details and remaining work: [`src/docs/SECURITY-REVIEW.md`](src/docs/SECURITY-REVIEW.md).
 
 ---
 
@@ -164,10 +164,11 @@ npm start                # API + frontend on http://localhost:5269
 
 | File | Contents |
 |---|---|
-| [`docs/API-CONTRACTS.md`](Interactive-Map-Explorer-main/docs/API-CONTRACTS.md) | All API endpoints |
-| [`docs/SECURITY-REVIEW.md`](Interactive-Map-Explorer-main/docs/SECURITY-REVIEW.md) | Security notes |
-| [`docs/CONTENT-DATA-PLAN.md`](Interactive-Map-Explorer-main/docs/CONTENT-DATA-PLAN.md) | Plan for moving editorial content from the frontend into the database |
-| [`docs/IMPROVEMENT-PASS-1.md`](Interactive-Map-Explorer-main/docs/IMPROVEMENT-PASS-1.md) | Improvement log |
+| [`src/docs/API-CONTRACTS.md`](src/docs/API-CONTRACTS.md) | All API endpoints |
+| [`src/docs/SECURITY-REVIEW.md`](src/docs/SECURITY-REVIEW.md) | Security notes |
+| [`src/docs/CONTENT-DATA-PLAN.md`](src/docs/CONTENT-DATA-PLAN.md) | Plan for moving editorial content from the frontend into the database |
+| [`src/docs/LANGUAGE-SUPPORT.md`](src/docs/LANGUAGE-SUPPORT.md) | Arabic / English language switching and localization coverage |
+| [`src/docs/IMPROVEMENT-PASS-1.md`](src/docs/IMPROVEMENT-PASS-1.md) | Improvement log |
 
 ---
 

@@ -97,7 +97,7 @@ export function PlacesTab({ adminData, openPlaceModal, placeFilters, updatePlace
                           </CardTitle>
                           <CardDescription
                             className="text-primary/80 text-xs"
-                            dir="rtl"
+                           
                           >
                             {p.nameArabic}
                           </CardDescription>

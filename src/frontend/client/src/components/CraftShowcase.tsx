@@ -1,4 +1,4 @@
-﻿// src/components/CraftShowcase.tsx
+// src/components/CraftShowcase.tsx
 // New section: "حرفيّون على مرّ العصور" — the crafts Syria is known for.
 // Each tile is a placeholder for real photography (see comment below);
 // until then it uses a tinted gradient + the ornamental motif so the
@@ -56,7 +56,7 @@ const crafts: Craft[] = [
 
 export function CraftShowcase() {
   return (
-    <section className="py-16 lg:py-20 bg-[#2B1D14]" dir="rtl">
+    <section className="py-16 lg:py-20 bg-[#2B1D14]">
       <div className="container mx-auto px-4">
         <div className="text-center max-w-2xl mx-auto mb-12">
           <span className="text-xs tracking-[0.25em] text-[#C79A3E] font-semibold uppercase font-sans">

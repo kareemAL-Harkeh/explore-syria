@@ -9,6 +9,7 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import { Footer } from "./components/Footer";
 import { refreshAuth } from "./lib/auth";
+import { LanguageProvider } from "./lib/LanguageContext";
 
 // Every other page is loaded on demand, so the first visit downloads far less JavaScript.
 const Posts = lazy(() => import("@/pages/posts"));
@@ -67,6 +68,7 @@ function ScrollToTop() {
 function App() {
   useEffect(() => { void refreshAuth(); }, []);
   return (
+    <LanguageProvider>
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
@@ -80,6 +82,7 @@ function App() {
         <Footer />
       </TooltipProvider>
     </QueryClientProvider>
+    </LanguageProvider>
   );
 }
 

@@ -64,7 +64,7 @@ export function AdminSiteContent() {
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]" dir="rtl">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold">محتوى الصفحة الرئيسية</h2>

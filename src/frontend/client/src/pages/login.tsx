@@ -8,8 +8,10 @@ import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
 import { apiClient, type AppApiError } from "@/lib/apiClient";
+import { useLanguage } from "@/lib/LanguageContext";
 
 export default function Login() {
+  const { t, direction } = useLanguage();
   const [, setLocation] = useLocation();
   const { login } = useAuth();
   const [email, setEmail] = useState("");
@@ -21,8 +23,8 @@ export default function Login() {
 
     if (!email || !password) {
       toast({
-        title: "تنبيه",
-        description: "الرجاء ملء جميع الحقول المطلوبة.",
+        title: t("تنبيه"),
+        description: t("الرجاء ملء جميع الحقول المطلوبة."),
         variant: "destructive",
       });
       return;
@@ -40,16 +42,16 @@ export default function Login() {
       const authenticatedUser = await login();
       if (!authenticatedUser) throw new Error("تم قبول بيانات الدخول لكن تعذر إنشاء جلسة آمنة. تحقق من إعدادات Cookies ثم حاول مجدداً.");
       toast({
-        title: "مرحباً بك مجدداً!",
-        description: "تم تسجيل دخولك بنجاح لاستكشاف الخريطة.",
+        title: t("مرحباً بك مجدداً!"),
+        description: t("تم تسجيل دخولك بنجاح لاستكشاف الخريطة."),
       });
       setLocation("/");
     } catch (error) {
       // apiClient rejects with AppApiError ({ status, title, detail, errors }).
       const apiError = error as AppApiError;
       toast({
-        title: "فشل تسجيل الدخول",
-        description: apiError?.detail || (error instanceof Error ? error.message : "اسم المستخدم أو كلمة المرور غير صحيحة."),
+        title: t("فشل تسجيل الدخول"),
+        description: apiError?.detail || (error instanceof Error ? error.message : t("اسم المستخدم أو كلمة المرور غير صحيحة.")),
         variant: "destructive",
       });
     } finally {
@@ -58,7 +60,7 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-muted/50 to-background px-4 py-12" dir="rtl">
+    <div dir={direction} className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-muted/50 to-background px-4 py-12">
       <motion.main
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -72,9 +74,9 @@ export default function Login() {
           >
             <MapPin className="h-8 w-8" />
           </motion.div>
-          <h1 className="text-3xl font-bold tracking-tight">Interactive Map</h1>
+          <h1 className="text-3xl font-bold tracking-tight">{t("Interactive Map")}</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            اكتشف روعة المعالم السورية خطوة بخطوة
+            {t("اكتشف روعة المعالم السورية خطوة بخطوة")}
           </p>
         </div>
 
@@ -82,16 +84,16 @@ export default function Login() {
           <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary/50 via-primary to-primary/50" />
 
           <h2 className="text-2xl font-semibold tracking-tight mb-1">
-            تسجيل الدخول
+            {t("تسجيل الدخول")}
           </h2>
           <p className="text-sm text-muted-foreground mb-6">
-            أدخل بياناتك للوصول إلى لوحة التحكم والميزات المتقدمة.
+            {t("أدخل بياناتك للوصول إلى لوحة التحكم والميزات المتقدمة.")}
           </p>
 
           <form className="space-y-5" onSubmit={handleSubmit}>
             <div className="space-y-2">
               <label className="text-sm font-medium leading-none text-foreground flex items-center gap-2">
-                <Mail className="h-4 w-4 text-muted-foreground" /> البريد الإلكتروني
+                <Mail className="h-4 w-4 text-muted-foreground" /> {t("البريد الإلكتروني")}
               </label>
               <Input
                 type="email"
@@ -105,7 +107,7 @@ export default function Login() {
 
             <div className="space-y-2">
               <label className="text-sm font-medium leading-none text-foreground flex items-center gap-2">
-                <Lock className="h-4 w-4 text-muted-foreground" /> كلمة المرور
+                <Lock className="h-4 w-4 text-muted-foreground" /> {t("كلمة المرور")}
               </label>
               <Input
                 type="password"
@@ -124,19 +126,19 @@ export default function Login() {
             >
               {loading ? (
                 <span className="flex items-center justify-center gap-2">
-                  <Loader2 className="h-5 w-5 animate-spin" /> جاري تسجيل الدخول...
+                  <Loader2 className="h-5 w-5 animate-spin" /> {t("جاري تسجيل الدخول...")}
                 </span>
               ) : (
-                "تسجيل الدخول"
+                t("تسجيل الدخول")
               )}
             </Button>
           </form>
 
           <div className="mt-8 pt-6 border-t text-center text-sm text-muted-foreground">
-            ليس لديك حساب بعد؟{" "}
+            {t("ليس لديك حساب بعد؟")}{" "}
             <Link href="/register">
               <span className="font-semibold text-primary hover:underline cursor-pointer transition-all">
-                إنشاء حساب جديد
+                {t("إنشاء حساب جديد")}
               </span>
             </Link>
           </div>

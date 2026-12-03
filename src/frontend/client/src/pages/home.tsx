@@ -1,4 +1,4 @@
-﻿// src/pages/Home.tsx
+// src/pages/Home.tsx
 import { useState, useMemo, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
@@ -25,8 +25,10 @@ import { apiClient } from "@/lib/apiClient";
 import { resolveImages, regionImages } from "@/data/localImages";
 import { Link, useLocation } from "wouter";
 import type { RegionDto } from "@/types/dtos";
+import { useLanguage } from "@/lib/LanguageContext";
 
 export default function Home() {
+  const { t, direction, language } = useLanguage();
   const [, setLocation] = useLocation();
   const [selectedRegion] = useState<string | null>(null);
   const [featuredIndex, setFeaturedIndex] = useState<number>(0);
@@ -116,7 +118,7 @@ export default function Home() {
   );
 
   return (
-    <div className="min-h-screen bg-[#F1E7D5]" dir="rtl">
+    <div className="min-h-screen bg-[#F1E7D5]" dir={direction}>
       <main>
         {/* ---------- NEW: GSAP scrollytelling intro — sits above the original hero, nothing removed below ---------- */}
         {heroStories.length > 0 && (
@@ -149,19 +151,17 @@ export default function Home() {
                 data-testid="badge-welcome"
               >
                 <Star className="h-3 w-3 ml-1" />
-                أهلاً بكم في سوريا
+                {t("Welcome to Syria")}
               </Badge>
               <h2 className="text-3xl sm:text-4xl lg:text-6xl font-bold text-[#F1E7D5] mb-4 leading-tight font-heading">
-                مهد الحضارات
+                {t("Cradle of civilizations")}
                 <span className="text-[#C79A3E] block sm:inline">
                   {" "}
-                  بانتظاركم
+                  {t("awaits you")}
                 </span>
               </h2>
               <p className="text-[#F1E7D5]/70 text-base sm:text-lg leading-relaxed">
-                من أعمدة تدمر إلى أزقة دمشق القديمة، رحلة عبر آلاف السنين من
-                القلاع والأسواق المسقوفة والمواقع المدرجة على لائحة اليونسكو
-                للتراث العالمي.
+                {t("From the columns of Palmyra to the alleys of Old Damascus, journey through thousands of years of castles, covered markets, and UNESCO World Heritage sites.")}
               </p>
             </motion.div>
 
@@ -190,7 +190,7 @@ export default function Home() {
                   data-testid="text-map-instruction"
                 >
                   <MapPin className="inline h-4 w-4 ml-1" />
-                  اضغطوا على أي منطقة لاكتشاف كنوزها
+                  {t("Click any region to discover its treasures")}
                 </p>
               </div>
             </motion.div>
@@ -209,7 +209,7 @@ export default function Home() {
             <div className="mb-8 flex items-end justify-between gap-4">
               <div>
                 <h3 className="text-2xl lg:text-3xl font-bold text-[#2B1D14] mt-1 mb-10 font-heading">
-                  وجهات مميزة
+                  {t("Featured destinations")}
                 </h3>
               </div>
             </div>
@@ -246,7 +246,7 @@ export default function Home() {
               <Link
                 href={`/regions/${featuredRegion.id}`}
                 className="absolute inset-0 z-10 focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#C79A3E]"
-                aria-label={`استكشف ${featuredRegion.nameArabic}`}
+                aria-label={`${language === "en" ? "Explore" : "استكشف"} ${language === "en" ? featuredRegion.name : featuredRegion.nameArabic}`}
               >
                 <span className="absolute bottom-8 right-6 max-w-2xl text-right text-[#F1E7D5] sm:bottom-12 sm:right-10 pointer-events-auto">
                   <span className="mb-3 block font-sans text-sm font-semibold text-[#C79A3E]">
@@ -292,7 +292,7 @@ export default function Home() {
                       setFeaturedIndex(index);
                     }}
                     className={`h-1.5 rounded-full transition-all ${index === featuredIndex ? "w-9 bg-[#C79A3E]" : "w-3 bg-[#F1E7D5]/55 hover:bg-[#F1E7D5]"}`}
-                    aria-label={`عرض ${region.nameArabic}`}
+                    aria-label={`${language === "en" ? "View" : "عرض"} ${language === "en" ? region.name : region.nameArabic}`}
                     aria-current={index === featuredIndex ? "true" : undefined}
                   />
                 ))}
@@ -304,16 +304,16 @@ export default function Home() {
         {/* ---------- NEW: summer recommendations ---------- */}
         <SeasonalRecommendations
           season="summer"
-          title="وين تروح بالصيف"
-          subtitle="وجهات ساحلية وجبلية تهرب من الحر، من الشاطئ لهواء الجبل البارد."
+          title={t("Where to go in summer")}
+          subtitle={t("Coastal and mountain escapes, from the beach to the cool mountain air.")}
           items={summerRecommendations}
         />
 
         {/* ---------- NEW: winter recommendations ---------- */}
         <SeasonalRecommendations
           season="winter"
-          title="وين تروح بالشتاء"
-          subtitle="ثلوج وأجواء دافئة تقليدية، لمن يحب سحر سوريا بموسم البرد."
+          title={t("Where to go in winter")}
+          subtitle={t("Snowy landscapes and cozy traditions for those who love Syria in the colder season.")}
           items={winterRecommendations}
         />
 
@@ -337,18 +337,17 @@ export default function Home() {
               <div className="relative">
                 <Compass className="h-8 w-8 text-[#C79A3E] mx-auto mb-4" />
                 <h3 className="text-2xl lg:text-3xl font-bold text-[#F1E7D5] mb-4 font-heading">
-                  جاهزون لاكتشاف سوريا؟
+                  {t("Ready to discover Syria?")}
                 </h3>
                 <p className="text-[#F1E7D5]/70 mb-8 max-w-xl mx-auto">
-                  ابدأوا رحلتكم عبر قرون من التاريخ والمناظر الخلابة وكرم
-                  الضيافة الشامية.
+                  {t("Start your journey through centuries of history, breathtaking landscapes, and warm Levantine hospitality.")}
                 </p>
                 <Button
                   size="lg"
                   className="font-semibold bg-[#C79A3E] text-[#2B1D14] hover:bg-[#C79A3E]/90"
                   data-testid="button-start-journey"
                 >
-                  ابدأوا الرحلة
+                  {t("Start exploring")}
                   <ArrowRight className="h-4 w-4 mr-2 rotate-180" />
                 </Button>
               </div>
