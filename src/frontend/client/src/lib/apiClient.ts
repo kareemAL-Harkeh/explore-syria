@@ -1,6 +1,7 @@
 // client/src/lib/apiClient.ts
 import axios, { AxiosError, InternalAxiosRequestConfig, AxiosResponse } from "axios";
 import { setAuthUser } from "./auth";
+import { currentLanguage, localizeServerMessage } from "./serverMessages";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api";
 
@@ -74,8 +75,8 @@ export function toAppApiError(error: AxiosError<ServerErrorBody>): AppApiError {
   if (!response) {
     return {
       status: 0,
-      title: "خطأ اتصالات",
-      detail: "تعذر الاتصال بالخادم الرئيسي، يرجى التحقق من الشبكة.",
+      title: currentLanguage() === "en" ? "Connection error" : "خطأ اتصالات",
+      detail: currentLanguage() === "en" ? "Could not reach the server. Please check your network." : "تعذر الاتصال بالخادم الرئيسي، يرجى التحقق من الشبكة.",
       errors: null,
     };
   }
@@ -83,17 +84,18 @@ export function toAppApiError(error: AxiosError<ServerErrorBody>): AppApiError {
   const data = typeof response.data === "object" && response.data !== null ? response.data : {};
   const messages = flattenErrors(data.errors);
 
-  let detail = data.detail || data.message || messages.join(" ");
+  const isEn = currentLanguage() === "en";
+  let detail = localizeServerMessage(data.detail || data.message || messages.join(" "));
   if (!detail) {
     detail =
       response.status === 429
-        ? "محاولات كثيرة خلال وقت قصير، يرجى الانتظار قليلاً ثم المحاولة من جديد."
-        : "حدث خطأ أثناء معالجة الطلب.";
+        ? isEn ? "Too many attempts in a short time. Please wait a moment and try again." : "محاولات كثيرة خلال وقت قصير، يرجى الانتظار قليلاً ثم المحاولة من جديد."
+        : isEn ? "An error occurred while processing the request." : "حدث خطأ أثناء معالجة الطلب.";
   }
 
   return {
     status: response.status,
-    title: data.title || "خطأ في العملية",
+    title: data.title || (isEn ? "Operation error" : "خطأ في العملية"),
     detail,
     errors: data.errors ?? null,
   };

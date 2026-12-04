@@ -1,4 +1,5 @@
 import { useLanguage } from "@/lib/LanguageContext";
+import { cityName as localCityName, cityDescription, placeName as localPlaceName, placeDescription, pairName, categoryLabel } from "@/lib/localize";
 // src/pages/CityDetail.tsx
 import { apiClient } from "@/lib/apiClient";
 import { useEffect, useMemo } from "react";
@@ -52,10 +53,47 @@ const fallbackCityImages: Record<string, string[]> = {
   ],
 };
 
-const cityDocumentation: Record<
-  string,
-  { heading: string; paragraphs: string[] }
-> = {
+type CityDoc = { heading: string; paragraphs: string[] };
+const cityDocumentationEn: Record<string, CityDoc> = {
+  damascus: {
+    heading: "Damascus: capital of history and Syrian identity",
+    paragraphs: [
+      "Damascus is one of the oldest continuously inhabited cities in the world, combining deep history, a rich culture and a strategic position at the heart of Syria.",
+      "The city is known for its ancient landmarks, from the Umayyad Mosque to the souks and the Ottoman-era houses, and it remains one of the great centers of civilization in the Middle East.",
+      "Damascus keeps its identity alive through the harmony of inherited history and everyday life in its neighborhoods, alleys, squares and traditional cafés, an essential part of local culture.",
+    ],
+  },
+  aleppo: {
+    heading: "Aleppo: a city of castles and living markets",
+    paragraphs: [
+      "Aleppo is one of the great historic cities of the Middle East, known for its venerable citadel and the old souks that stretch through the heart of the city.",
+      "The city blends traditional architecture with commerce, where history meets today's urban rhythm in its varied streets and districts.",
+      "Aleppo shows remarkable cultural diversity through its old buildings, its daily life, and the commercial and artistic character that has distinguished it across the ages.",
+    ],
+  },
+};
+
+function genericCityDoc(lang: "ar" | "en", name: string): CityDoc {
+  return lang === "ar"
+    ? {
+        heading: `${name}: مدينة سورية غنية بالتاريخ والهوية المحلية`,
+        paragraphs: [
+          "تمثل هذه المدينة جزءًا من النسيج الثقافي السوري، وتجمع بين الخصائص العمرانية والتاريخية المحلية التي تميّز كل منطقة من سوريا.",
+          "تؤدي المدن السورية دورًا مهمًا في ربط الموروث الثقافي بالتجربة الحضرية الحديثة، ولكل منها قصتها وأماكنها الجديرة بالزيارة.",
+          "تجسّد هذه المدينة روح المكان، وتُبرز التأثيرات الاجتماعية والاقتصادية والثقافية التي شكّلت هويتها عبر الزمن.",
+        ],
+      }
+    : {
+        heading: `${name}: a Syrian city rich in history and local identity`,
+        paragraphs: [
+          "This city is part of Syria's cultural fabric, combining the local architectural and historical character that sets each region of the country apart.",
+          "Syrian cities play an important role in linking inherited culture with modern urban life, and each has its own story and places worth visiting.",
+          "The city embodies the spirit of its place and reflects the social, economic and cultural influences that have shaped its identity over time.",
+        ],
+      };
+}
+
+const cityDocumentationAr: Record<string, CityDoc> = {
   damascus: {
     heading: "دمشق: عاصمة التاريخ والهوية السورية",
     paragraphs: [
@@ -70,14 +108,6 @@ const cityDocumentation: Record<
       "حلب من المدن التاريخية الكبرى في الشرق الأوسط، وتُعرف بقلعتها العريقة وأسواقها القديمة الممتدة في قلب المدينة.",
       "تمتاز المدينة بمزيج متين من العمارة التقليدية والتجارية، حيث يلتقي التاريخ مع الحركة الحضرية الحالية في شوارعها وأحياءها المتنوعة.",
       "تُظهر حلب تنوعًا ثقافيًا مميزًا عبر بناءاتها القديمة، وجوانب المعيشة اليومية، والطابع التجاري والفني الذي ميز المدينة عبر العصور.",
-    ],
-  },
-  default: {
-    heading: "مدينة سورية غنية بالتاريخ والهوية المحلية",
-    paragraphs: [
-      "هذه المدينة تمثل جزءًا من النسيج الثقافي السوري، وتجمع بين الخصائص العمرانية والتاريخية المحلية التي تميّز كل منطقة من سوريا.",
-      "تُعد المدن السورية ذات قيمة فكرية وجغرافية عالية، إذ تؤدي دورًا مهمًا في ربط الموروث الثقافي بالتجربة الحضرية الحديثة.",
-      "تجسّد هذه المدينة روح المكان، وتُبرز التأثيرات الاجتماعية والاقتصادية والثقافية التي شكلت هويتها عبر الزمن.",
     ],
   },
 };
@@ -100,7 +130,7 @@ const cityCoordinates: Record<string, { lat: number; lng: number }> = {
 };
 
 export default function CityDetail() {
-  const { language } = useLanguage();
+  const { language, tr } = useLanguage();
   const params = useParams<{ id: string }>();
   const cityId = params.id;
 
@@ -141,14 +171,16 @@ export default function CityDetail() {
     },
   });
 
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [cityId]);
-
-  const documentation = useMemo(() => {
-    if (!city) return cityDocumentation.default;
-    return cityDocumentation[city.id] ?? cityDocumentation.default;
-  }, [city]);
+  const documentation = useMemo<CityDoc>(() => {
+    if (!city) return genericCityDoc(language, "");
+    const docs = language === "ar" ? cityDocumentationAr : cityDocumentationEn;
+    const doc = docs[city.id] ?? docs[city.id.replace(/-city$/, "")];
+    if (doc) return doc;
+    const generic = genericCityDoc(language, localCityName(city, language));
+    // Prefer the city's own description as the opening paragraph when available.
+    const desc = cityDescription(city, language);
+    return desc ? { ...generic, paragraphs: [desc, ...generic.paragraphs.slice(1)] } : generic;
+  }, [city, language]);
 
   const cityImages = useMemo(() => {
     if (!city) return fallbackCityImages.default;
@@ -163,6 +195,16 @@ export default function CityDetail() {
     if (!city) return { lat: 33.5138, lng: 36.2765 };
     return (
       cityCoordinates[city.id] ??
+      (() => {
+        // Prefer the real position of the city's own places over a regional fallback.
+        const located = (city.places ?? []).filter((p) => Number.isFinite(p?.latitude) && Number.isFinite(p?.longitude));
+        return located.length
+          ? {
+              lat: located.reduce((s, p) => s + p.latitude!, 0) / located.length,
+              lng: located.reduce((s, p) => s + p.longitude!, 0) / located.length,
+            }
+          : undefined;
+      })() ??
       cityCoordinates[city.regionId] ??
       cityCoordinates.damascus
     );
@@ -177,23 +219,25 @@ export default function CityDetail() {
       return [
         {
           id: "coming-soon",
-          title: "أماكن جديدة قريبًا",
-          description:
-            "حالياً لا توجد أماكن مضافة لهذه المدينة، وستظهر أماكن جديدة قريبًا في الجولة القادمة.",
+          title: tr("أماكن جديدة قريبًا", "New places coming soon"),
+          description: tr(
+            "حالياً لا توجد أماكن مضافة لهذه المدينة، وستظهر أماكن جديدة قريبًا.",
+            "There are no places added for this city yet. New places will appear soon.",
+          ),
           imageUrl: undefined,
-          tag: "قريبًا",
+          tag: tr("قريبًا", "Soon"),
         },
       ];
     }
 
     return places.slice(0, 6).map((place) => ({
       id: place.id,
-      title: (language === "en" ? place.name : place.nameArabic || place.name),
-      description: place.description,
+      title: localPlaceName(place, language),
+      description: placeDescription(place, language),
       imageUrl: resolveImage(place.imageUrl, placeImages, place.id),
-      tag: place.category,
+      tag: categoryLabel(place.category, language),
     }));
-  }, [cityPlaces]);
+  }, [cityPlaces, language, tr]);
 
   if (isLoading) {
     return (
@@ -213,14 +257,14 @@ export default function CityDetail() {
       <div className="min-h-screen bg-[#F1E7D5] px-4 py-20">
         <div className="mx-auto max-w-xl rounded-[1.5rem] border border-[#A6432E]/20 bg-white/50 p-8 text-center shadow-sm">
           <OrnamentalMotif size={56} color="#A6432E" className="mx-auto mb-4" />
-          <h1 className="font-heading text-3xl text-[#2B1D14]">تعذر تحميل بيانات المدينة</h1>
+          <h1 className="font-heading text-3xl text-[#2B1D14]">{tr("تعذر تحميل بيانات المدينة", "Could not load city data")}</h1>
           <p className="mt-3 text-sm leading-7 text-[#2B1D14]/70">
-            {(error as { detail?: string; message?: string })?.detail || (error as { message?: string })?.message || "حدث خطأ أثناء الاتصال بالخادم. تحقق من اتصالك ثم حاول مجدداً."}
+            {(error as { detail?: string; message?: string })?.detail || (error as { message?: string })?.message || tr("حدث خطأ أثناء الاتصال بالخادم. تحقق من اتصالك ثم حاول مجدداً.", "A server connection error occurred. Check your connection and try again.")}
           </p>
           <button onClick={() => refetch()} className="mt-6 rounded-full bg-[#A6432E] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#873523]">
-            إعادة المحاولة
+            {tr("إعادة المحاولة", "Try again")}
           </button>
-          <Link href="/places" className="mr-3 mt-6 inline-flex text-sm text-[#A6432E]">استكشاف الأماكن</Link>
+          <Link href="/places" className="ms-3 mt-6 inline-flex text-sm text-[#A6432E]">{tr("استكشاف الأماكن", "Explore places")}</Link>
         </div>
       </div>
     );
@@ -232,16 +276,16 @@ export default function CityDetail() {
         <div className="mx-auto max-w-xl rounded-[1.5rem] border border-[#2B1D14]/10 bg-white/40 p-8 text-center shadow-sm">
           <OrnamentalMotif size={56} color="#A6432E" className="mx-auto mb-4" />
           <h1 className="font-heading text-3xl text-[#2B1D14]">
-            المدينة غير موجودة
+            {tr("المدينة غير موجودة", "City not found")}
           </h1>
           <p className="mt-3 text-sm text-[#2B1D14]/70">
-            الرجاء العودة إلى صفحة المحافظة أو استكشاف المدن المتاحة.
+            {tr("الرجاء العودة إلى الصفحة الرئيسية أو استكشاف المدن المتاحة.", "Please return to the home page or explore the available cities.")}
           </p>
           <Link
             href="/"
             className="mt-6 inline-flex items-center gap-2 text-[#A6432E]"
           >
-            العودة للرئيسية <ArrowRight size={16} className="rotate-180" />
+            {tr("العودة للرئيسية", "Back to home")} <ArrowRight size={16} className="rtl:rotate-180" />
           </Link>
         </div>
       </div>
@@ -254,13 +298,14 @@ export default function CityDetail() {
         images={cityImages}
         cityName={city.name}
         cityNameArabic={city.nameArabic}
+        displayName={localCityName(city, language)}
       />
 
       <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <section className="mb-16">
           <div className="mb-10 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-[#C79A3E]">
             <Compass size={13} />
-            documentation
+            {tr("عن المدينة", "About the city")}
           </div>
 
           <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr]">
@@ -279,27 +324,27 @@ export default function CityDetail() {
               <div className="mb-4 flex items-center gap-2 text-[#C79A3E]">
                 <Navigation size={18} />
                 <span className="text-xs font-semibold uppercase tracking-[0.2em]">
-                  City Profile
+                  {tr("بطاقة المدينة", "City profile")}
                 </span>
               </div>
 
               <div className="space-y-4 text-sm text-[#2B1D14]/80">
                 <div className="flex items-center justify-between gap-3 border-b border-[#2B1D14]/10 pb-3">
-                  <span className="text-[#2B1D14]/60">الاسم</span>
+                  <span className="text-[#2B1D14]/60">{tr("الاسم", "Name")}</span>
                   <span className="font-heading text-lg text-[#2B1D14]">
-                    {city.nameArabic}
+                    {localCityName(city, language)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-3 border-b border-[#2B1D14]/10 pb-3">
-                  <span className="text-[#2B1D14]/60">المحافظة</span>
+                  <span className="text-[#2B1D14]/60">{tr("المحافظة", "Governorate")}</span>
                   <span className="font-sans text-sm text-[#2B1D14]">
-                    {(language === "en" ? city.regionName || city.regionId : city.regionNameArabic || city.regionId)}
+                    {pairName(city.regionName, city.regionNameArabic, language, city.regionId)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-3 border-b border-[#2B1D14]/10 pb-3">
-                  <span className="text-[#2B1D14]/60">نوع الموقع</span>
+                  <span className="text-[#2B1D14]/60">{tr("نوع الموقع", "Type")}</span>
                   <span className="font-sans text-sm text-[#2B1D14]">
-                    مدينة تاريخية
+                    {tr("مدينة تاريخية", "Historic city")}
                   </span>
                 </div>
               </div>
@@ -317,13 +362,14 @@ export default function CityDetail() {
         <section className="mb-16">
           <div className="mb-6 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-[#C79A3E]">
             <MapPin size={13} />
-            location
+            {tr("الموقع", "Location")}
           </div>
           <CityMap
             lat={coordinates.lat}
             lng={coordinates.lng}
             cityName={city.name}
             cityNameArabic={city.nameArabic}
+            displayName={localCityName(city, language)}
           />
         </section>
 
@@ -332,12 +378,12 @@ export default function CityDetail() {
             <div>
               <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-[#C79A3E]">
                 <Compass size={13} />
-                highlights
+                {tr("أبرز المعالم", "Highlights")}
               </div>
               <h2 className="font-heading text-3xl text-[#2B1D14]">
                 {cityPlaces.length > 0
-                  ? "أبرز الأماكن والتجارب"
-                  : "أماكن قادمة"}
+                  ? tr("أبرز الأماكن والتجارب", "Top places and experiences")
+                  : tr("أماكن قادمة", "Places coming soon")}
               </h2>
             </div>
           </div>
@@ -345,11 +391,10 @@ export default function CityDetail() {
           {cityPlaces.length === 0 && (
             <div className="rounded-[1.5rem] border border-dashed border-[#2B1D14]/20 bg-white/35 p-8 text-center shadow-sm">
               <p className="font-heading text-2xl text-[#2B1D14]">
-                ستضاف أماكن جديدة قريبًا
+                {tr("ستضاف أماكن جديدة قريبًا", "New places will be added soon")}
               </p>
               <p className="mt-3 text-sm text-[#2B1D14]/70">
-                لا توجد أماكن مخصصة لهذه المدينة الآن، وسنضيف محتوى جديد في أقرب
-                تحديث.
+                {tr("لا توجد أماكن مخصصة لهذه المدينة الآن، وسنضيف محتوى جديد في أقرب تحديث.", "There are no places for this city yet. We will add new content in the next update.")}
               </p>
             </div>
           )}
@@ -376,7 +421,7 @@ export default function CityDetail() {
                       href={`/places/${encodeURIComponent(card.id)}`}
                       className="mt-3 inline-flex w-full items-center justify-center rounded-full border border-[#A6432E]/35 px-4 py-2.5 text-sm font-semibold text-[#A6432E] transition hover:bg-[#A6432E]/5"
                     >
-                      عرض تفاصيل المكان
+                      {tr("عرض تفاصيل المكان", "View place details")}
                     </Link>
                   )}
                 </motion.div>
@@ -389,18 +434,18 @@ export default function CityDetail() {
           <div className="rounded-[1.75rem] border border-[#2B1D14]/10 bg-white/35 p-6 shadow-sm">
             <div className="mb-6 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-[#C79A3E]">
               <Hotel size={14} />
-              hotels
+              {tr("الفنادق", "Hotels")}
             </div>
             {isHotelsLoading ? (
-              <div className="text-sm text-[#2B1D14]/70">جاري تحميل الفنادق...</div>
+              <div className="text-sm text-[#2B1D14]/70">{tr("جاري تحميل الفنادق...", "Loading hotels...")}</div>
             ) : isHotelsError ? (
               <div className="rounded-2xl border border-[#A6432E]/20 p-5 text-sm text-[#A6432E]">
-                <p>تعذر تحميل الفنادق. لم نعتبر الخطأ قائمة فارغة.</p>
-                <button onClick={() => refetchHotels()} className="mt-3 rounded-full border border-[#A6432E] px-4 py-2 font-semibold">إعادة المحاولة</button>
+                <p>{tr("تعذر تحميل الفنادق. حاول مجدداً.", "Could not load hotels. Please try again.")}</p>
+                <button onClick={() => refetchHotels()} className="mt-3 rounded-full border border-[#A6432E] px-4 py-2 font-semibold">{tr("إعادة المحاولة", "Try again")}</button>
               </div>
             ) : hotels.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-[#2B1D14]/20 p-5 text-sm text-[#2B1D14]/70">
-                لا توجد فنادق مضافة لهذه المدينة بعد.
+                {tr("لا توجد فنادق مضافة لهذه المدينة بعد.", "No hotels have been added for this city yet.")}
               </div>
             ) : (
               <div className="space-y-4">
@@ -412,10 +457,10 @@ export default function CityDetail() {
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <h3 className="font-heading text-2xl text-[#2B1D14]">
-                          {(language === "en" ? hotel.name : hotel.nameArabic || hotel.name)}
+                          {pairName(hotel.name, hotel.nameArabic, language)}
                         </h3>
                         <p className="mt-1 text-sm text-[#2B1D14]/70">
-                          {hotel.name}
+                          {language === "ar" ? hotel.name : hotel.nameArabic}
                         </p>
                       </div>
                       <span className="rounded-full bg-[#C79A3E]/15 px-2 py-1 text-xs font-semibold text-[#A6432E]">
@@ -428,7 +473,7 @@ export default function CityDetail() {
                     <div className="mt-4 grid gap-2 text-sm text-[#2B1D14]/80 sm:grid-cols-2">
                       <span>{hotel.address}</span>
                       <span>{hotel.phoneNumber}</span>
-                      <span>{hotel.pricePerNight.toLocaleString("en-US")} ل.س / ليلة</span>
+                      <span>{hotel.pricePerNight.toLocaleString("en-US")} {tr("ل.س / ليلة", "SYP / night")}</span>
                     </div>
                     <ServiceContactActions
                       phoneNumber={hotel.phoneNumber}
@@ -445,18 +490,18 @@ export default function CityDetail() {
           <div className="rounded-[1.75rem] border border-[#2B1D14]/10 bg-white/35 p-6 shadow-sm">
             <div className="mb-6 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-[#C79A3E]">
               <CarFront size={14} />
-              car rentals
+              {tr("تأجير السيارات", "Car rentals")}
             </div>
             {isCarRentalsLoading ? (
-              <div className="text-sm text-[#2B1D14]/70">جاري تحميل شركات التأجير...</div>
+              <div className="text-sm text-[#2B1D14]/70">{tr("جاري تحميل شركات التأجير...", "Loading car rental companies...")}</div>
             ) : isCarRentalsError ? (
               <div className="rounded-2xl border border-[#A6432E]/20 p-5 text-sm text-[#A6432E]">
-                <p>تعذر تحميل شركات التأجير. لم نعتبر الخطأ قائمة فارغة.</p>
-                <button onClick={() => refetchCarRentals()} className="mt-3 rounded-full border border-[#A6432E] px-4 py-2 font-semibold">إعادة المحاولة</button>
+                <p>{tr("تعذر تحميل شركات التأجير. حاول مجدداً.", "Could not load car rental companies. Please try again.")}</p>
+                <button onClick={() => refetchCarRentals()} className="mt-3 rounded-full border border-[#A6432E] px-4 py-2 font-semibold">{tr("إعادة المحاولة", "Try again")}</button>
               </div>
             ) : carRentals.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-[#2B1D14]/20 p-5 text-sm text-[#2B1D14]/70">
-                لا توجد شركات تأجير سيارات لهذه المدينة بعد.
+                {tr("لا توجد شركات تأجير سيارات لهذه المدينة بعد.", "No car rental companies have been added for this city yet.")}
               </div>
             ) : (
               <div className="space-y-4">
@@ -468,14 +513,14 @@ export default function CityDetail() {
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <h3 className="font-heading text-2xl text-[#2B1D14]">
-                          {car.companyNameArabic || car.companyName}
+                          {pairName(car.companyName, car.companyNameArabic, language)}
                         </h3>
                         <p className="mt-1 text-sm text-[#2B1D14]/70">
-                          {car.companyName}
+                          {language === "ar" ? car.companyName : car.companyNameArabic}
                         </p>
                       </div>
                       <span className="rounded-full bg-[#A6432E]/10 px-2 py-1 text-xs font-semibold text-[#A6432E]">
-                        {car.hasDriverOption ? "سائق" : "بدون سائق"}
+                        {car.hasDriverOption ? tr("سائق", "With driver") : tr("بدون سائق", "Self-drive")}
                       </span>
                     </div>
                     <p className="mt-3 text-sm leading-7 text-[#2B1D14]/80">
@@ -484,7 +529,7 @@ export default function CityDetail() {
                     <div className="mt-4 grid gap-2 text-sm text-[#2B1D14]/80 sm:grid-cols-2">
                       <span>{car.address}</span>
                       <span>{car.phoneNumber}</span>
-                      <span>{car.dailyRateStartingFrom.toLocaleString("en-US")} ل.س / يوم</span>
+                      <span>{car.dailyRateStartingFrom.toLocaleString("en-US")} {tr("ل.س / يوم", "SYP / day")}</span>
                     </div>
                     <ServiceContactActions
                       phoneNumber={car.phoneNumber}

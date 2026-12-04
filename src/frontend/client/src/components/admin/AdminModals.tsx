@@ -1,4 +1,5 @@
 import React from "react";
+import { useLanguage } from "@/lib/LanguageContext";
 import {
   Dialog,
   DialogContent,
@@ -52,12 +53,13 @@ export function HotelModal({
   onSubmit,
   isPending,
 }: HotelModalProps) {
+  const { tr } = useLanguage();
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="sm:max-w-[640px]">
         <DialogHeader>
           <DialogTitle>
-            {mode === "add" ? "Create Hotel" : "Edit Hotel"}
+            {mode === "add" ? tr("إضافة فندق", "Add hotel") : tr("تعديل فندق", "Edit hotel")}
           </DialogTitle>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-4 py-2">
@@ -66,7 +68,7 @@ export function HotelModal({
             onValueChange={(val) => setForm({ ...form, cityId: val })}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Select city" />
+              <SelectValue placeholder={tr("اختر المدينة", "Select city")} />
             </SelectTrigger>
             <SelectContent>
               {cities.map((city) => (
@@ -77,20 +79,20 @@ export function HotelModal({
             </SelectContent>
           </Select>
           <Input
-            placeholder="Hotel Name"
+            placeholder={tr("اسم الفندق (بالإنكليزية)", "Hotel name (English)")}
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             required
           />
           <Input
-            placeholder="اسم الفندق بالعربي"
+            placeholder={tr("اسم الفندق بالعربي", "Hotel name (Arabic)")}
             value={form.nameArabic}
             onChange={(e) => setForm({ ...form, nameArabic: e.target.value })}
             required
            
           />
           <Textarea
-            placeholder="Description"
+            placeholder={tr("الوصف", "Description")}
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
             required
@@ -100,7 +102,7 @@ export function HotelModal({
               type="number"
               min={1}
               max={5}
-              placeholder="Star rating"
+              placeholder={tr("عدد النجوم", "Star rating")}
               value={form.starRating}
               onChange={(e) => setForm({ ...form, starRating: e.target.value })}
               required
@@ -109,7 +111,7 @@ export function HotelModal({
               type="number"
               min={0}
               step="0.01"
-              placeholder="Price per night"
+              placeholder={tr("السعر لليلة", "Price per night")}
               value={form.pricePerNight}
               onChange={(e) =>
                 setForm({ ...form, pricePerNight: e.target.value })
@@ -118,13 +120,13 @@ export function HotelModal({
             />
           </div>
           <Input
-            placeholder="Address"
+            placeholder={tr("العنوان", "Address")}
             value={form.address}
             onChange={(e) => setForm({ ...form, address: e.target.value })}
             required
           />
           <Input
-            placeholder="Phone number"
+            placeholder={tr("رقم الهاتف", "Phone number")}
             value={form.phoneNumber}
             onChange={(e) => setForm({ ...form, phoneNumber: e.target.value })}
             required
@@ -133,7 +135,7 @@ export function HotelModal({
             <Input
               type="number"
               step="0.000001"
-              placeholder="Latitude"
+              placeholder={tr("خط العرض", "Latitude")}
               value={form.latitude}
               onChange={(e) => setForm({ ...form, latitude: e.target.value })}
               required
@@ -141,7 +143,7 @@ export function HotelModal({
             <Input
               type="number"
               step="0.000001"
-              placeholder="Longitude"
+              placeholder={tr("خط الطول", "Longitude")}
               value={form.longitude}
               onChange={(e) => setForm({ ...form, longitude: e.target.value })}
               required
@@ -153,7 +155,7 @@ export function HotelModal({
             </Button>
             <Button type="submit" disabled={isPending}>
               {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Save Hotel
+              {tr("حفظ الفندق", "Save Hotel")}
             </Button>
           </DialogFooter>
         </form>
@@ -195,12 +197,13 @@ export function CarRentalModal({
   onSubmit,
   isPending,
 }: CarRentalModalProps) {
+  const { tr } = useLanguage();
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="sm:max-w-[640px]">
         <DialogHeader>
           <DialogTitle>
-            {mode === "add" ? "Create Car Rental" : "Edit Car Rental"}
+            {mode === "add" ? tr("إضافة شركة تأجير", "Add car rental") : tr("تعديل شركة تأجير", "Edit car rental")}
           </DialogTitle>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-4 py-2">
@@ -209,7 +212,7 @@ export function CarRentalModal({
             onValueChange={(val) => setForm({ ...form, cityId: val })}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Select city" />
+              <SelectValue placeholder={tr("اختر المدينة", "Select city")} />
             </SelectTrigger>
             <SelectContent>
               {cities.map((city) => (
@@ -220,13 +223,13 @@ export function CarRentalModal({
             </SelectContent>
           </Select>
           <Input
-            placeholder="Company name"
+            placeholder={tr("اسم الشركة (بالإنكليزية)", "Company name (English)")}
             value={form.companyName}
             onChange={(e) => setForm({ ...form, companyName: e.target.value })}
             required
           />
           <Input
-            placeholder="اسم الشركة بالعربي"
+            placeholder={tr("اسم الشركة بالعربي", "Company name (Arabic)")}
             value={form.companyNameArabic}
             onChange={(e) =>
               setForm({ ...form, companyNameArabic: e.target.value })
@@ -235,7 +238,7 @@ export function CarRentalModal({
            
           />
           <Textarea
-            placeholder="Description"
+            placeholder={tr("الوصف", "Description")}
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
             required
@@ -245,7 +248,7 @@ export function CarRentalModal({
               type="number"
               min={0}
               step="0.01"
-              placeholder="Daily rate from"
+              placeholder={tr("السعر اليومي ابتداءً من", "Daily rate from")}
               value={form.dailyRateStartingFrom}
               onChange={(e) =>
                 setForm({ ...form, dailyRateStartingFrom: e.target.value })
@@ -260,17 +263,17 @@ export function CarRentalModal({
                   setForm({ ...form, hasDriverOption: e.target.checked })
                 }
               />
-              Driver option available
+              {tr("خيار السائق متاح", "Driver option available")}
             </div>
           </div>
           <Input
-            placeholder="Address"
+            placeholder={tr("العنوان", "Address")}
             value={form.address}
             onChange={(e) => setForm({ ...form, address: e.target.value })}
             required
           />
           <Input
-            placeholder="Phone number"
+            placeholder={tr("رقم الهاتف", "Phone number")}
             value={form.phoneNumber}
             onChange={(e) => setForm({ ...form, phoneNumber: e.target.value })}
             required
@@ -279,7 +282,7 @@ export function CarRentalModal({
             <Input
               type="number"
               step="0.000001"
-              placeholder="Latitude"
+              placeholder={tr("خط العرض", "Latitude")}
               value={form.latitude}
               onChange={(e) => setForm({ ...form, latitude: e.target.value })}
               required
@@ -287,7 +290,7 @@ export function CarRentalModal({
             <Input
               type="number"
               step="0.000001"
-              placeholder="Longitude"
+              placeholder={tr("خط الطول", "Longitude")}
               value={form.longitude}
               onChange={(e) => setForm({ ...form, longitude: e.target.value })}
               required
@@ -299,7 +302,7 @@ export function CarRentalModal({
             </Button>
             <Button type="submit" disabled={isPending}>
               {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Save Car Rental
+              {tr("حفظ شركة التأجير", "Save Car Rental")}
             </Button>
           </DialogFooter>
         </form>
@@ -333,36 +336,37 @@ export function RegionModal({
   onSubmit,
   isPending,
 }: RegionModalProps) {
+  const { tr } = useLanguage();
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle>
-            {mode === "add" ? "Create Territory Node" : "Edit Territory Node"}
+            {mode === "add" ? tr("إضافة محافظة", "Add governorate") : tr("تعديل محافظة", "Edit governorate")}
           </DialogTitle>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-4 py-2">
           <Input
-            placeholder="Western Identifier"
+            placeholder={tr("اسم المحافظة (بالإنكليزية)", "Governorate name (English)")}
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             required
           />
           <Input
-            placeholder="اسم المنطقة بالعربي"
+            placeholder={tr("اسم المحافظة بالعربي", "Governorate name (Arabic)")}
             value={form.nameArabic}
             onChange={(e) => setForm({ ...form, nameArabic: e.target.value })}
             required
            
           />
           <Textarea
-            placeholder="Core Description..."
+            placeholder={tr("وصف المحافظة...", "Governorate description...")}
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
             required
           />
           <Input
-            placeholder="Node Highlights (Comma Separated)"
+            placeholder={tr("أبرز المعالم (مفصولة بفواصل)", "Highlights (comma separated)")}
             value={form.highlights}
             onChange={(e) => setForm({ ...form, highlights: e.target.value })}
           />
@@ -372,7 +376,7 @@ export function RegionModal({
             </Button>
             <Button type="submit" disabled={isPending}>
               {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Save Region
+              {tr("حفظ المحافظة", "Save Region")}
             </Button>
           </DialogFooter>
         </form>
@@ -408,12 +412,13 @@ export function CityModal({
   onSubmit,
   isPending,
 }: CityModalProps) {
+  const { tr } = useLanguage();
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle>
-            {mode === "add" ? "Create City" : "Edit City"}
+            {mode === "add" ? tr("إضافة مدينة", "Add city") : tr("تعديل مدينة", "Edit city")}
           </DialogTitle>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-4 py-2">
@@ -422,7 +427,7 @@ export function CityModal({
             onValueChange={(val) => setForm({ ...form, regionId: val })}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Select Parent Region" />
+              <SelectValue placeholder={tr("اختر المحافظة", "Select governorate")} />
             </SelectTrigger>
             <SelectContent>
               {regions.map((r) => (
@@ -433,20 +438,20 @@ export function CityModal({
             </SelectContent>
           </Select>
           <Input
-            placeholder="City Name"
+            placeholder={tr("اسم المدينة (بالإنكليزية)", "City name (English)")}
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             required
           />
           <Input
-            placeholder="اسم المدينة بالعربي"
+            placeholder={tr("اسم المدينة بالعربي", "City name (Arabic)")}
             value={form.nameArabic}
             onChange={(e) => setForm({ ...form, nameArabic: e.target.value })}
             required
            
           />
           <Textarea
-            placeholder="Description..."
+            placeholder={tr("الوصف...", "Description...")}
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
             required
@@ -457,7 +462,7 @@ export function CityModal({
             </Button>
             <Button type="submit" disabled={isPending}>
               {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Save City
+              {tr("حفظ المدينة", "Save City")}
             </Button>
           </DialogFooter>
         </form>
@@ -499,12 +504,13 @@ export function PlaceModal({
 }: PlaceModalProps) {
   const filteredCities = cities.filter((c) => c.regionId === form.regionId);
 
+  const { tr } = useLanguage();
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle>
-            {mode === "add" ? "Anchor Landmark Entity" : "Edit Landmark Entity"}
+            {mode === "add" ? tr("إضافة مكان", "Add place") : tr("تعديل مكان", "Edit place")}
           </DialogTitle>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-4 py-2">
@@ -515,7 +521,7 @@ export function PlaceModal({
             }
           >
             <SelectTrigger>
-              <SelectValue placeholder="Assign Parent Region" />
+              <SelectValue placeholder={tr("اختر المحافظة", "Select governorate")} />
             </SelectTrigger>
             <SelectContent>
               {regions.map((r) => (
@@ -532,7 +538,7 @@ export function PlaceModal({
               onValueChange={(val) => setForm({ ...form, cityId: val })}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Assign City (Optional)" />
+                <SelectValue placeholder={tr("اختر المدينة (اختياري)", "Select city (optional)")} />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="none">-- None --</SelectItem>
@@ -546,20 +552,20 @@ export function PlaceModal({
           )}
 
           <Input
-            placeholder="Landmark Title"
+            placeholder={tr("اسم المكان (بالإنكليزية)", "Place name (English)")}
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             required
           />
           <Input
-            placeholder="اسم المكان بالعربي"
+            placeholder={tr("اسم المكان بالعربي", "Place name (Arabic)")}
             value={form.nameArabic}
             onChange={(e) => setForm({ ...form, nameArabic: e.target.value })}
             required
            
           />
           <Textarea
-            placeholder="Description..."
+            placeholder={tr("الوصف...", "Description...")}
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
             required
@@ -570,16 +576,16 @@ export function PlaceModal({
             onValueChange={(val) => setForm({ ...form, category: val })}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Category" />
+              <SelectValue placeholder={tr("التصنيف", "Category")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="general">General Landmark</SelectItem>
+              <SelectItem value="general">{tr("وجهة عامة", "General landmark")}</SelectItem>
               <SelectItem value="historical">
                 Historical Citadel/Ruins
               </SelectItem>
-              <SelectItem value="religious">Religious Site</SelectItem>
-              <SelectItem value="nature">Nature & Views</SelectItem>
-              <SelectItem value="museum">Museum</SelectItem>
+              <SelectItem value="religious">{tr("موقع ديني", "Religious site")}</SelectItem>
+              <SelectItem value="nature">{tr("طبيعة ومناظر", "Nature & views")}</SelectItem>
+              <SelectItem value="museum">{tr("متحف", "Museum")}</SelectItem>
             </SelectContent>
           </Select>
 
@@ -589,7 +595,7 @@ export function PlaceModal({
             </Button>
             <Button type="submit" disabled={isPending}>
               {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Save Place
+              {tr("حفظ المكان", "Save Place")}
             </Button>
           </DialogFooter>
         </form>

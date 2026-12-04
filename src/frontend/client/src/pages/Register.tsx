@@ -92,7 +92,7 @@ export default function Register() {
                 <FileText className="h-4 w-4 text-muted-foreground" /> {t("الاسم الكامل")}
               </label>
               <Input
-                placeholder="كريم فراس الحارك"
+                placeholder={t("كريم فراس الحارك")}
                 className="transition-all duration-200 focus-visible:ring-2"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
@@ -106,7 +106,7 @@ export default function Register() {
               </label>
               <Input
                 type="email"
-                placeholder="kareem_firas@example.com"
+                placeholder="name@example.com"
                 className="transition-all duration-200 focus-visible:ring-2"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -138,7 +138,7 @@ export default function Register() {
                   <Loader2 className="h-5 w-5 animate-spin" /> {t("جاري إنشاء الحساب...")}
                 </span>
               ) : (
-                "إنشاء الحساب وبدء الاستكشاف"
+                t("إنشاء الحساب وبدء الاستكشاف")
               )}
             </Button>
           </form>
@@ -147,7 +147,7 @@ export default function Register() {
             {t("لديك حساب بالفعل؟")}{" "}
             <Link href="/login">
               <span className="font-semibold text-primary hover:underline cursor-pointer transition-all">
-                تسجيل الدخول
+                {t("تسجيل الدخول")}
               </span>
             </Link>
           </div>

@@ -1,6 +1,7 @@
 ﻿import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { useLanguage } from "@/lib/LanguageContext";
 
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerIcon from "leaflet/dist/images/marker-icon.png";
@@ -24,9 +25,13 @@ interface CityMapProps {
   lng: number;
   cityName: string;
   cityNameArabic: string;
+  displayName?: string;
 }
 
-export function CityMap({ lat, lng, cityName, cityNameArabic }: CityMapProps) {
+export function CityMap({ lat, lng, cityName, cityNameArabic, displayName }: CityMapProps) {
+  const { language, direction } = useLanguage();
+  const mainName = displayName ?? (language === "ar" ? cityNameArabic : cityName);
+  const subName = language === "ar" ? cityName : cityNameArabic;
   return (
     <div className="overflow-hidden rounded-[1.25rem] border-2 border-[#C79A3E]/30 bg-[#F1E7D5] shadow-[0_12px_40px_rgba(43,29,20,0.08)]">
       <MapContainer
@@ -41,11 +46,11 @@ export function CityMap({ lat, lng, cityName, cityNameArabic }: CityMapProps) {
         />
         <Marker position={[lat, lng]}>
           <Popup>
-            <div className="text-right">
+            <div dir={direction} className="text-start">
               <div className="font-heading text-sm text-[#2B1D14]">
-                {cityNameArabic}
+                {mainName}
               </div>
-              <div className="text-xs text-[#2B1D14]/70">{cityName}</div>
+              {subName && subName !== mainName && <div className="text-xs text-[#2B1D14]/70">{subName}</div>}
             </div>
           </Popup>
         </Marker>

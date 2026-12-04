@@ -140,6 +140,36 @@ const translations: Record<string, { ar: string; en: string }> = {
   "اختر الفئة (اختياري)": { ar: "اختر الفئة (اختياري)", en: "Choose a category (optional)" },
   "حفظ التعديلات": { ar: "حفظ التعديلات", en: "Save changes" },
   "نشر الآن": { ar: "نشر الآن", en: "Publish now" },
+  "تم قبول بيانات الدخول لكن تعذر إنشاء جلسة آمنة. تحقق من إعدادات Cookies ثم حاول مجدداً.": { ar: "تم قبول بيانات الدخول لكن تعذر إنشاء جلسة آمنة. تحقق من إعدادات Cookies ثم حاول مجدداً.", en: "Your credentials were accepted but a secure session could not be created. Check your cookie settings and try again." },
+  "إنشاء الحساب وبدء الاستكشاف": { ar: "إنشاء الحساب وبدء الاستكشاف", en: "Create account and start exploring" },
+  "دمشق، حيث يبدأ التاريخ": { ar: "دمشق، حيث يبدأ التاريخ", en: "Damascus, where history begins" },
+  "أقدم عاصمة مأهولة في العالم، بأزقتها الحجرية وجامعها الأموي الذي يتوسط نبض المدينة القديمة منذ آلاف السنين.": { ar: "أقدم عاصمة مأهولة في العالم، بأزقتها الحجرية وجامعها الأموي الذي يتوسط نبض المدينة القديمة منذ آلاف السنين.", en: "The oldest continuously inhabited capital in the world, with its stone alleys and the Umayyad Mosque at the heart of the old city for thousands of years." },
+  "تدمر، عروس الصحراء": { ar: "تدمر، عروس الصحراء", en: "Palmyra, bride of the desert" },
+  "أعمدة رومانية شامخة وسط الصحراء، شاهدة على واحدة من أعظم الحضارات التي عرفها الشرق القديم على طريق الحرير.": { ar: "أعمدة رومانية شامخة وسط الصحراء، شاهدة على واحدة من أعظم الحضارات التي عرفها الشرق القديم على طريق الحرير.", en: "Towering Roman columns in the desert, bearing witness to one of the greatest civilizations of the ancient East on the Silk Road." },
+  "الساحل السوري، حيث يلتقي الجبل بالبحر": { ar: "الساحل السوري، حيث يلتقي الجبل بالبحر", en: "The Syrian coast, where mountains meet the sea" },
+  "من قلعة صلاح الدين المطلة على الغابات إلى شواطئ اللاذقية وطرطوس، طبيعة خضراء تلامس زرقة المتوسط.": { ar: "من قلعة صلاح الدين المطلة على الغابات إلى شواطئ اللاذقية وطرطوس، طبيعة خضراء تلامس زرقة المتوسط.", en: "From Saladin's Castle overlooking the forests to the beaches of Latakia and Tartus, green nature touching the blue of the Mediterranean." },
+  "اللاذقية": { ar: "اللاذقية", en: "Latakia" },
+  "شواطئ رملية وأجواء ساحلية منعشة تهرب من حر الصيف.": { ar: "شواطئ رملية وأجواء ساحلية منعشة تهرب من حر الصيف.", en: "Sandy beaches and a refreshing coastal atmosphere to escape the summer heat." },
+  "صلنفة": { ar: "صلنفة", en: "Slunfeh" },
+  "مصيف جبلي بين الغابات الكثيفة، مناخ معتدل طوال الصيف.": { ar: "مصيف جبلي بين الغابات الكثيفة، مناخ معتدل طوال الصيف.", en: "A mountain resort among dense forests with a mild climate all summer." },
+  "كسب": { ar: "كسب", en: "Kessab" },
+  "قرية حدودية جبلية بمناظر خضراء وهواء بارد نسبيًا.": { ar: "قرية حدودية جبلية بمناظر خضراء وهواء بارد نسبيًا.", en: "A mountain border village with green scenery and relatively cool air." },
+  "أرواد": { ar: "أرواد", en: "Arwad" },
+  "الجزيرة السورية الوحيدة المأهولة، نزهة بحرية قصيرة من طرطوس.": { ar: "الجزيرة السورية الوحيدة المأهولة، نزهة بحرية قصيرة من طرطوس.", en: "Syria's only inhabited island, a short boat trip from Tartus." },
+  "بلودان والزبداني": { ar: "بلودان والزبداني", en: "Bloudan and Zabadani" },
+  "تساقط ثلوج ومصايف شتوية قريبة من دمشق، أجواء بيت الجبل.": { ar: "تساقط ثلوج ومصايف شتوية قريبة من دمشق، أجواء بيت الجبل.", en: "Snowfall and winter resorts close to Damascus, with a cozy mountain-house feel." },
+  "قلعة الحصن": { ar: "قلعة الحصن", en: "Krak des Chevaliers" },
+  "إطلالة ضبابية شتوية على أشهر قلعة صليبية بالعالم.": { ar: "إطلالة ضبابية شتوية على أشهر قلعة صليبية بالعالم.", en: "A misty winter view of the most famous Crusader castle in the world." },
+  "حمّامات دمشق التاريخية": { ar: "حمّامات دمشق التاريخية", en: "Historic Damascus bathhouses" },
+  "تجربة دفء تقليدية بين الحجر القديم، مثالية بأيام البرد.": { ar: "تجربة دفء تقليدية بين الحجر القديم، مثالية بأيام البرد.", en: "A traditional warm experience among old stone, ideal for cold days." },
+  "معلولا": { ar: "معلولا", en: "Maalula" },
+  "قرية تتحدث الآرامية، أجواء هادئة بين الصخور المتساقطة عليها الثلج أحيانًا.": { ar: "قرية تتحدث الآرامية، أجواء هادئة بين الصخور المتساقطة عليها الثلج أحيانًا.", en: "An Aramaic-speaking village with a quiet atmosphere among rocks that are sometimes dusted with snow." },
+  "ساحل": { ar: "ساحل", en: "Coast" },
+  "جبال": { ar: "جبال", en: "Mountains" },
+  "جزيرة": { ar: "جزيرة", en: "Island" },
+  "ثلوج": { ar: "ثلوج", en: "Snow" },
+  "تراث": { ar: "تراث", en: "Heritage" },
+  "قرية": { ar: "قرية", en: "Village" },
   "تاريخية": { ar: "تاريخية", en: "Historical" },
   "أثرية": { ar: "أثرية", en: "Archaeological" },
   "طبيعية": { ar: "طبيعية", en: "Nature" },
@@ -154,6 +184,8 @@ interface LanguageContextValue {
   setLanguage: (language: Language) => void;
   toggleLanguage: () => void;
   t: (text: string) => string;
+  /** Inline bilingual helper: tr("عربي", "English") */
+  tr: (ar: string, en: string) => string;
 }
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
@@ -176,6 +208,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = language;
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
     document.documentElement.dataset.language = language;
+    document.title =
+      language === "ar"
+        ? "استكشف سوريا - اكتشف العجائب القديمة والتراث الثقافي"
+        : "Explore Syria - Ancient Wonders & Cultural Heritage";
   }, [language]);
 
   const value = useMemo<LanguageContextValue>(() => ({
@@ -184,6 +220,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     setLanguage,
     toggleLanguage: () => setLanguage(language === "ar" ? "en" : "ar"),
     t: (text: string) => translations[text]?.[language] ?? text,
+    tr: (ar: string, en: string) => (language === "ar" ? ar : en),
   }), [language]);
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;

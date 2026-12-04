@@ -26,9 +26,10 @@ import { resolveImages, regionImages } from "@/data/localImages";
 import { Link, useLocation } from "wouter";
 import type { RegionDto } from "@/types/dtos";
 import { useLanguage } from "@/lib/LanguageContext";
+import { regionDescription, regionName } from "@/lib/localize";
 
 export default function Home() {
-  const { t, direction, language } = useLanguage();
+  const { t, tr, direction, language } = useLanguage();
   const [, setLocation] = useLocation();
   const [selectedRegion] = useState<string | null>(null);
   const [featuredIndex, setFeaturedIndex] = useState<number>(0);
@@ -69,6 +70,20 @@ export default function Home() {
 
   // Derived memoized states for computational performance
   const featuredRegions = useMemo(() => regions.slice(0, 4), [regions]);
+
+  // Stable reference: a new array on every render would make the GSAP hero rebuild its pin
+  // (and jump the scroll position) each time anything on this page re-rendered.
+  const stories = useMemo(
+    () =>
+      heroStories.map((story) => ({
+        ...story,
+        title: t(story.title),
+        description: t(story.description),
+        imageUrl: story.imageUrl ?? undefined,
+      })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [heroStories, language],
+  );
 
   const featuredRegion = useMemo(() => {
     if (!featuredRegions.length) return undefined;
@@ -122,12 +137,7 @@ export default function Home() {
       <main>
         {/* ---------- NEW: GSAP scrollytelling intro — sits above the original hero, nothing removed below ---------- */}
         {heroStories.length > 0 && (
-          <ScrollytellingSection
-            stories={heroStories.map((story) => ({
-              ...story,
-              imageUrl: story.imageUrl ?? undefined,
-            }))}
-          />
+          <ScrollytellingSection stories={stories} />
         )}
 
         {/* ---------- HERO — a courtyard, not a banner ---------- */}
@@ -150,7 +160,7 @@ export default function Home() {
                 className="mb-4 bg-[#C79A3E]/15 text-[#C79A3E] border border-[#C79A3E]/30"
                 data-testid="badge-welcome"
               >
-                <Star className="h-3 w-3 ml-1" />
+                <Star className="h-3 w-3 me-1" />
                 {t("Welcome to Syria")}
               </Badge>
               <h2 className="text-3xl sm:text-4xl lg:text-6xl font-bold text-[#F1E7D5] mb-4 leading-tight font-heading">
@@ -189,7 +199,7 @@ export default function Home() {
                   className="text-center text-sm text-[#2B1D14]/70 mt-4 font-sans"
                   data-testid="text-map-instruction"
                 >
-                  <MapPin className="inline h-4 w-4 ml-1" />
+                  <MapPin className="inline h-4 w-4 me-1" />
                   {t("Click any region to discover its treasures")}
                 </p>
               </div>
@@ -229,7 +239,7 @@ export default function Home() {
               {featuredImage ? (
                 <img
                   src={featuredImage}
-                  alt={featuredRegion.nameArabic}
+                  alt={regionName(featuredRegion, language)}
                   className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />
               ) : (
@@ -246,17 +256,17 @@ export default function Home() {
               <Link
                 href={`/regions/${featuredRegion.id}`}
                 className="absolute inset-0 z-10 focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#C79A3E]"
-                aria-label={`${language === "en" ? "Explore" : "استكشف"} ${language === "en" ? featuredRegion.name : featuredRegion.nameArabic}`}
+                aria-label={`${tr("استكشف", "Explore")} ${regionName(featuredRegion, language)}`}
               >
-                <span className="absolute bottom-8 right-6 max-w-2xl text-right text-[#F1E7D5] sm:bottom-12 sm:right-10 pointer-events-auto">
+                <span className="absolute bottom-8 end-6 max-w-2xl text-start text-[#F1E7D5] sm:bottom-12 sm:end-10 pointer-events-auto">
                   <span className="mb-3 block font-sans text-sm font-semibold text-[#C79A3E]">
-                    {featuredRegions.length} / {featuredIndex + 1}
+                    {featuredIndex + 1} / {featuredRegions.length}
                   </span>
                   <span className="mb-3 block font-heading text-3xl font-bold leading-tight sm:text-5xl">
-                    {featuredRegion.nameArabic}
+                    {regionName(featuredRegion, language)}
                   </span>
                   <span className="block max-w-xl text-sm leading-7 text-[#F1E7D5]/80 sm:text-base">
-                    {featuredRegion.description}
+                    {regionDescription(featuredRegion, language)}
                   </span>
                 </span>
               </Link>
@@ -266,19 +276,19 @@ export default function Home() {
                   type="button"
                   onClick={showPreviousFeatured}
                   className="pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#F1E7D5]/40 bg-[#1C2430]/45 text-[#F1E7D5] shadow-lg backdrop-blur-sm transition hover:border-[#C79A3E] hover:bg-[#C79A3E] hover:text-[#2B1D14] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C79A3E]"
-                  aria-label="الوجهة السابقة"
+                  aria-label={tr("الوجهة السابقة", "Previous destination")}
                   data-testid="featured-previous"
                 >
-                  <ChevronRight className="h-5 w-5" />
+                  <ChevronRight className="h-5 w-5 ltr:rotate-180" />
                 </button>
                 <button
                   type="button"
                   onClick={showNextFeatured}
                   className="pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#F1E7D5]/40 bg-[#1C2430]/45 text-[#F1E7D5] shadow-lg backdrop-blur-sm transition hover:border-[#C79A3E] hover:bg-[#C79A3E] hover:text-[#2B1D14] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C79A3E]"
-                  aria-label="الوجهة التالية"
+                  aria-label={tr("الوجهة التالية", "Next destination")}
                   data-testid="featured-next"
                 >
-                  <ChevronLeft className="h-5 w-5" />
+                  <ChevronLeft className="h-5 w-5 ltr:rotate-180" />
                 </button>
               </div>
 
@@ -292,7 +302,7 @@ export default function Home() {
                       setFeaturedIndex(index);
                     }}
                     className={`h-1.5 rounded-full transition-all ${index === featuredIndex ? "w-9 bg-[#C79A3E]" : "w-3 bg-[#F1E7D5]/55 hover:bg-[#F1E7D5]"}`}
-                    aria-label={`${language === "en" ? "View" : "عرض"} ${language === "en" ? region.name : region.nameArabic}`}
+                    aria-label={`${tr("عرض", "View")} ${regionName(region, language)}`}
                     aria-current={index === featuredIndex ? "true" : undefined}
                   />
                 ))}
@@ -343,12 +353,15 @@ export default function Home() {
                   {t("Start your journey through centuries of history, breathtaking landscapes, and warm Levantine hospitality.")}
                 </p>
                 <Button
+                  asChild
                   size="lg"
                   className="font-semibold bg-[#C79A3E] text-[#2B1D14] hover:bg-[#C79A3E]/90"
                   data-testid="button-start-journey"
                 >
-                  {t("Start exploring")}
-                  <ArrowRight className="h-4 w-4 mr-2 rotate-180" />
+                  <Link href="/places">
+                    {t("Start exploring")}
+                    <ArrowRight className="h-4 w-4 ms-2 rtl:rotate-180" />
+                  </Link>
                 </Button>
               </div>
             </div>

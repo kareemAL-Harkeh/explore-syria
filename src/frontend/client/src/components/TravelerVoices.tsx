@@ -5,6 +5,7 @@
 
 import { motion } from "framer-motion";
 import { Quote } from "lucide-react";
+import { useLanguage } from "@/lib/LanguageContext";
 
 interface Voice {
   quote: string;
@@ -31,21 +32,29 @@ const voices: Voice[] = [
   },
 ];
 
+const voicesEn: Voice[] = [
+  { quote: "I walked into the Umayyad Mosque and didn't feel like a tourist. I felt part of a story that has been going on for 1,300 years.", name: "Lina", origin: "Visited Damascus" },
+  { quote: "The columns of Palmyra at sunset are beyond words. You have to see them with your own eyes.", name: "Karim", origin: "Visited Palmyra" },
+  { quote: "Sitting for coffee in Aleppo's old souk was better than any fancy restaurant I have been to.", name: "Sara", origin: "Visited Aleppo" },
+];
+
 export function TravelerVoices() {
+  const { language, tr } = useLanguage();
+  const items = language === "ar" ? voices : voicesEn;
   return (
     <section className="py-16 lg:py-20 bg-[#F1E7D5] relative">
       <div className="container mx-auto px-4">
         <div className="text-center max-w-2xl mx-auto mb-12">
           <span className="text-xs tracking-[0.25em] text-[#C79A3E] font-semibold uppercase font-sans">
-            حكايا الزوار
+            {tr("حكايا الزوار", "Visitor stories")}
           </span>
           <h3 className="text-3xl lg:text-4xl font-bold text-[#2B1D14] mt-2 font-heading">
-            أصوات من السوق
+            {tr("أصوات من السوق", "Voices from the market")}
           </h3>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 ">
-          {voices.map((v, i) => (
+          {items.map((v, i) => (
             <motion.div
               key={v.name}
               whileInView={{ opacity: 1, y: 0 }}

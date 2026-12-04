@@ -32,6 +32,7 @@ import type {
   AddCommentRequest,
 } from "@/types/dtos";
 import { useLanguage } from "@/lib/LanguageContext";
+import { regionName as localRegionName } from "@/lib/localize";
 
 const POST_CATEGORIES = [
   "تاريخية",
@@ -51,7 +52,7 @@ interface PostFormData {
 }
 
 export default function Posts() {
-  const { t, direction, language } = useLanguage();
+  const { t, tr, direction, language } = useLanguage();
   const { user, isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
 
@@ -112,6 +113,11 @@ export default function Posts() {
   const activeFilterCount = [regionFilter, authorFilter, categoryFilter].filter(
     Boolean,
   ).length;
+
+  const postRegionLabel = (post: PostDto) => {
+    const match = post.regionId ? regions.find((r) => r.id === post.regionId) : undefined;
+    return match ? localRegionName(match, language) : post.regionName ?? "";
+  };
 
   const resetFilters = () => {
     setRegionFilter("");
@@ -184,8 +190,8 @@ export default function Posts() {
     mutationFn: async ({ postId, reason, details }: { postId: string; reason: string; details?: string }) => {
       await apiClient.post(`/posts/${postId}/reports`, { reason, details });
     },
-    onSuccess: () => toast({ title: "تم إرسال البلاغ", description: "سيقوم فريق الإدارة بمراجعته." }),
-    onError: (error) => toast({ title: "تعذر إرسال البلاغ", description: (error as { detail?: string })?.detail || "حاول مرة أخرى لاحقاً.", variant: "destructive" }),
+    onSuccess: () => toast({ title: tr("تم إرسال البلاغ", "Report sent"), description: tr("سيقوم فريق الإدارة بمراجعته.", "Our team will review it.") }),
+    onError: (error) => toast({ title: tr("تعذر إرسال البلاغ", "Could not send the report"), description: (error as { detail?: string })?.detail || tr("حاول مرة أخرى لاحقاً.", "Please try again later."), variant: "destructive" }),
   });
 
   // Delete Post
@@ -256,10 +262,10 @@ export default function Posts() {
         <div className="flex justify-between items-end mb-8">
           <div>
             <h1 className="text-4xl font-bold text-[#2B1D14] mb-2 font-heading">
-              متع ناظريك
+              {t("متع ناظريك")}
             </h1>
             <p className="text-[#2B1D14]/60 font-medium font-sans">
-              مأخوذ بعدسة الزوار
+              {t("مأخوذ بعدسة الزوار")}
             </p>
           </div>
 
@@ -284,7 +290,7 @@ export default function Posts() {
           >
             <div className="flex items-center gap-2 text-[#2B1D14] font-bold font-heading">
               <SlidersHorizontal size={18} className="text-[#0F6E68]" />
-              تصفية القصص
+              {t("تصفية القصص")}
               {activeFilterCount > 0 && (
                 <span className="bg-[#C79A3E] text-[#2B1D14] text-[11px] font-bold rounded-full w-5 h-5 flex items-center justify-center">
                   {activeFilterCount}
@@ -310,7 +316,7 @@ export default function Posts() {
                 <div className="px-5 pb-5 pt-1 border-t border-[#2B1D14]/10 grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <label className="text-xs font-semibold text-[#2B1D14]/60 mb-1 block font-sans">
-                      المحافظة
+                      {t("المحافظة")}
                     </label>
                     <select
                       value={regionFilter}
@@ -320,7 +326,7 @@ export default function Posts() {
                       <option value="">{t("كل المحافظات")}</option>
                       {regions.map((region) => (
                         <option key={region.id} value={region.id}>
-                          {(language === "en" ? region.name : region.nameArabic || region.name)}
+                          {localRegionName(region, language)}
                         </option>
                       ))}
                     </select>
@@ -328,7 +334,7 @@ export default function Posts() {
 
                   <div>
                     <label className="text-xs font-semibold text-[#2B1D14]/60 mb-1 block font-sans">
-                      الناشر
+                      {t("الناشر")}
                     </label>
                     <select
                       value={authorFilter}
@@ -346,7 +352,7 @@ export default function Posts() {
 
                   <div>
                     <label className="text-xs font-semibold text-[#2B1D14]/60 mb-1 block font-sans">
-                      الفئة
+                      {t("الفئة")}
                     </label>
                     <select
                       value={categoryFilter}
@@ -356,7 +362,7 @@ export default function Posts() {
                       <option value="">{t("كل الفئات")}</option>
                       {POST_CATEGORIES.map((cat) => (
                         <option key={cat} value={cat}>
-                          {cat}
+                          {t(cat)}
                         </option>
                       ))}
                     </select>
@@ -370,7 +376,7 @@ export default function Posts() {
                       className="flex items-center gap-1.5 text-xs font-semibold text-[#A6432E] hover:opacity-70 transition-opacity font-sans"
                     >
                       <RotateCcw size={13} />
-                      إعادة تعيين الفلاتر
+                      {t("إعادة تعيين الفلاتر")}
                     </button>
                   </div>
                 )}
@@ -387,14 +393,14 @@ export default function Posts() {
         ) : postsError ? (
           <div role="alert" className="rounded-2xl border border-[#A6432E]/20 bg-white p-8 text-center">
             <p className="font-bold text-[#A6432E]">{t("تعذر تحميل القصص والمنشورات")}</p>
-            <p className="mt-2 text-sm text-[#2B1D14]/65">{(postsErrorDetails as { detail?: string; message?: string })?.detail || (postsErrorDetails as { message?: string })?.message || "تحقق من اتصالك بالخادم ثم حاول مجدداً."}</p>
-            <button onClick={() => refetchPosts()} className="mt-4 rounded-full bg-[#A6432E] px-5 py-2.5 text-sm font-semibold text-white">إعادة المحاولة</button>
+            <p className="mt-2 text-sm text-[#2B1D14]/65">{(postsErrorDetails as { detail?: string; message?: string })?.detail || (postsErrorDetails as { message?: string })?.message || t("تحقق من اتصالك بالخادم ثم حاول مجدداً.")}</p>
+            <button onClick={() => refetchPosts()} className="mt-4 rounded-full bg-[#A6432E] px-5 py-2.5 text-sm font-semibold text-white">{t("إعادة المحاولة")}</button>
           </div>
         ) : filteredPosts.length === 0 ? (
           <div className="text-center py-20 bg-white rounded-2xl border-2 border-dashed border-[#2B1D14]/15">
             <Search className="mx-auto mb-3 text-[#2B1D14]/30" size={32} />
             <p className="text-[#2B1D14]/60 font-sans">
-              لا توجد قصص مطابقة للفلاتر المختارة.
+              {t("لا توجد قصص مطابقة للفلاتر المختارة.")}
             </p>
           </div>
         ) : (
@@ -423,21 +429,21 @@ export default function Posts() {
                           {post.authorName}
                         </h3>
                         <span className="text-[11px] text-[#2B1D14]/40 font-medium uppercase tracking-wider font-sans">
-                          {new Date(post.createdAt).toLocaleDateString("ar-SY")}
+                          {new Date(post.createdAt).toLocaleDateString(language === "ar" ? "ar-SY" : "en-GB")}
                         </span>
                       </div>
                     </div>
                     <div className="flex items-center gap-1">
                     {isAuthenticated && post.authorId !== currentUserId && (
                       <button
-                        title="الإبلاغ عن المنشور"
+                        title={tr("الإبلاغ عن المنشور", "Report this post")}
                         onClick={() => {
-                          const selected = window.prompt("اختر سبب البلاغ برقم:\n1- إعلانات مزعجة أو Spam\n2- إساءة أو تحرش\n3- معلومات مضللة\n4- محتوى غير مناسب\n5- انتهاك حقوق ملكية\n6- أخرى", "6");
+                          const selected = window.prompt(tr("اختر سبب البلاغ برقم:\n1- إعلانات مزعجة أو Spam\n2- إساءة أو تحرش\n3- معلومات مضللة\n4- محتوى غير مناسب\n5- انتهاك حقوق ملكية\n6- أخرى", "Choose a reason by number:\n1- Spam or unwanted ads\n2- Abuse or harassment\n3- Misleading information\n4- Inappropriate content\n5- Copyright violation\n6- Other"), "6");
                           if (!selected) return;
                           const reasonByChoice: Record<string, string> = { "1": "Spam", "2": "Harassment", "3": "FalseInformation", "4": "InappropriateContent", "5": "Copyright", "6": "Other" };
                           const reason = reasonByChoice[selected.trim()];
-                          if (!reason) { toast({ title: "اختيار غير صالح", description: "اختر رقماً من 1 إلى 6.", variant: "destructive" }); return; }
-                          const details = window.prompt("تفاصيل إضافية (اختياري)") || undefined;
+                          if (!reason) { toast({ title: tr("اختيار غير صالح", "Invalid choice"), description: tr("اختر رقماً من 1 إلى 6.", "Choose a number from 1 to 6."), variant: "destructive" }); return; }
+                          const details = window.prompt(tr("تفاصيل إضافية (اختياري)", "Additional details (optional)")) || undefined;
                           reportMutation.mutate({ postId: post.id, reason, details });
                         }}
                         className="p-2 text-[#2B1D14]/30 hover:text-[#A6432E] transition-colors"
@@ -454,7 +460,7 @@ export default function Posts() {
                         </button>
                         <button
                           onClick={() => {
-                            if (window.confirm("حذف المنشور؟"))
+                            if (window.confirm(tr("حذف المنشور؟", "Delete this post?")))
                               deletePostMutation.mutate(post.id);
                           }}
                           className="p-2 text-[#2B1D14]/30 hover:text-[#A6432E] transition-colors"
@@ -478,17 +484,17 @@ export default function Posts() {
                       {post.regionName && (
                         post.regionId ? (
                           <Link href={`/regions/${encodeURIComponent(post.regionId)}`} className="flex items-center gap-1.5 text-[#0F6E68] text-xs font-bold bg-[#0F6E68]/8 w-fit px-3 py-1 rounded-full hover:bg-[#0F6E68]/15">
-                            <MapPin size={12} /> {post.regionName} · استكشف المحافظة
+                            <MapPin size={12} /> {postRegionLabel(post)} · {tr("استكشف المحافظة", "Explore the governorate")}
                           </Link>
                         ) : (
                           <div className="flex items-center gap-1.5 text-[#0F6E68] text-xs font-bold bg-[#0F6E68]/8 w-fit px-3 py-1 rounded-full">
-                            <MapPin size={12} /> {post.regionName}
+                            <MapPin size={12} /> {postRegionLabel(post)}
                           </div>
                         )
                       )}
                       {post.category && (
                         <div className="flex items-center gap-1.5 text-[#C79A3E] text-xs font-bold bg-[#C79A3E]/10 w-fit px-3 py-1 rounded-full">
-                          {post.category}
+                          {t(post.category)}
                         </div>
                       )}
                     </div>
@@ -609,7 +615,7 @@ export default function Posts() {
                   <X size={24} />
                 </button>
                 <h2 className="text-2xl font-bold text-[#2B1D14] mb-8 font-heading">
-                  {isEditing ? "تعديل المنشور" : "مشاركة مغامرة"}
+                  {isEditing ? t("تعديل المنشور") : t("مشاركة مغامرة")}
                 </h2>
 
                 <form
@@ -643,7 +649,7 @@ export default function Posts() {
                       <option value="">{t("اختر المحافظة (اختياري)")}</option>
                       {regions.map((region) => (
                         <option key={region.id} value={region.id}>
-                          {(language === "en" ? region.name : region.nameArabic || region.name)}
+                          {localRegionName(region, language)}
                         </option>
                       ))}
                     </select>
@@ -658,14 +664,14 @@ export default function Posts() {
                     <option value="">{t("اختر الفئة (اختياري)")}</option>
                     {POST_CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
-                        {cat}
+                        {t(cat)}
                       </option>
                     ))}
                   </select>
                   <textarea
                     required
                     rows={4}
-                    placeholder="احكي لنا التفاصيل..."
+                    placeholder={tr("احكي لنا التفاصيل...", "Tell us the details...")}
                     className="w-full bg-white border border-[#2B1D14]/10 rounded-2xl px-5 py-3 text-sm focus:ring-2 focus:ring-[#0F6E68]/20 focus:outline-none resize-none text-[#2B1D14]"
                     value={formData.content}
                     onChange={(e) =>
@@ -681,9 +687,9 @@ export default function Posts() {
                     {submitPostMutation.isPending ? (
                       <Loader2 className="animate-spin w-5 h-5" />
                     ) : isEditing ? (
-                      "حفظ التعديلات"
+                      t("حفظ التعديلات")
                     ) : (
-                      "نشر الآن"
+                      t("نشر الآن")
                     )}
                   </button>
                 </form>

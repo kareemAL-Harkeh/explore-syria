@@ -21,3 +21,26 @@ The UI dictionary covers the primary navigation and the main visitor flows liste
 ## Validation
 
 The modified TSX files were syntax-transpiled with the globally available TypeScript compiler. A full frontend type-check/build could not be completed in this environment because the uploaded archive did not include installed dependencies and dependency installation did not complete.
+
+---
+
+## Update: complete Arabic / English support
+
+How the two languages work now:
+
+- **UI text**: `useLanguage()` gives `t("key")` (dictionary in `LanguageContext.tsx`) and
+  `tr("عربي", "English")` for inline strings. Every page, component and the admin panel use them.
+- **Names**: records keep `name` (English) + `nameArabic`. `lib/localize.ts` picks the right one
+  (`regionName`, `cityName`, `placeName`, `pairName`) and fixes a few English display names
+  (e.g. Bosra, Al-Hasakah, Raqqa, Sayyidah Zaynab).
+- **Descriptions**: the database stores English descriptions. Arabic descriptions (and complete
+  region texts/highlights) live in `data/geoContent.ts`, keyed by record id. Records added later
+  from the admin panel fall back to the text typed in the database.
+- **Home content (hero stories, seasonal picks)**: English versions are dictionary entries keyed by
+  the seeded Arabic text. Edited/new items show the text entered in the admin panel in both languages.
+- **Server messages**: `lib/serverMessages.ts` translates the API's Arabic validation/status
+  messages when the UI is English.
+- **Layout**: direction flips with the language; use logical classes (`ms-`, `me-`, `start-`, `end-`,
+  `text-start`) and `rtl:` / `ltr:` variants for icons.
+- **Scroll**: the hero (`ScrollytellingSection`) pins at scroll 0 just under the 4rem header, uses
+  `100svh`, and `ScrollToTop` disables browser scroll restoration.

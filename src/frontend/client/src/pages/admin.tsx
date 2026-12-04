@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useLanguage } from "@/lib/LanguageContext";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 import {
@@ -58,6 +59,7 @@ import type {
 } from "@/types/dtos";
 
 export default function AdminPage() {
+  const { tr } = useLanguage();
   const { user, isAuthenticated: isAuth, loading: authLoading } = useAuth();
   const userRole = user?.role ?? null;
   const [placeFilters, setPlaceFilters] = useState({
@@ -351,14 +353,13 @@ export default function AdminPage() {
             <AlertCircle className="h-6 w-6" />
           </div>
           <h1 className="text-2xl font-bold text-foreground">
-            Admin Access Required
+            {tr("يلزم صلاحية المسؤول", "Admin Access Required")}
           </h1>
           <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
-            You must be authenticated with administrator privileges to modify
-            geographic assets and users.
+            {tr("يجب تسجيل الدخول بصلاحيات المسؤول لتعديل البيانات الجغرافية والمستخدمين.", "You must be signed in with administrator privileges to modify geographic data and users.")}
           </p>
           <Button asChild className="mt-6 w-full">
-            <Link href="/login">Go to Login Dashboard</Link>
+            <Link href="/login">{tr("الانتقال إلى تسجيل الدخول", "Go to login")}</Link>
           </Button>
         </motion.div>
       </div>
@@ -371,11 +372,10 @@ export default function AdminPage() {
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
           <div>
             <h1 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-              Control Panel
+              {tr("لوحة التحكم", "Control Panel")}
             </h1>
             <p className="text-muted-foreground text-sm mt-1">
-              Manage interactive map nodes, territorial data structures, and
-              users.
+              {tr("إدارة المحافظات والمدن والأماكن والفنادق والمستخدمين ومحتوى الموقع.", "Manage governorates, cities, places, hotels, users and site content.")}
             </p>
           </div>
         </div>

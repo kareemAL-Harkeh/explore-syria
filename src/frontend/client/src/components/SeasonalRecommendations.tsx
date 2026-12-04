@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { OrnamentalMotif } from "@/components/OrnamentalMotif";
 import type { SeasonalRecommendationDto } from "@/types/dtos";
 import { Link } from "wouter";
+import { useLanguage } from "@/lib/LanguageContext";
 
 interface SeasonalRecommendationsProps {
   season: "summer" | "winter";
@@ -17,13 +18,13 @@ const seasonTheme = {
     icon: Sun,
     accent: "#0F6E68", // فيروزي — بحر وصيف
     bg: "bg-[#F1E7D5]",
-    label: "توصيات الصيف",
+    label: { ar: "توصيات الصيف", en: "Summer picks" },
   },
   winter: {
     icon: Snowflake,
     accent: "#1C2430", // ليلي بارد
     bg: "bg-[#E9DAC5]", // ظل أدفأ شوي عن الباركمنت الأساسي، للتمييز البصري بين القسمين
-    label: "توصيات الشتاء",
+    label: { ar: "توصيات الشتاء", en: "Winter picks" },
   },
 } as const;
 
@@ -33,6 +34,7 @@ export function SeasonalRecommendations({
   subtitle,
   items,
 }: SeasonalRecommendationsProps) {
+  const { language, t } = useLanguage();
   const theme = seasonTheme[season];
   const Icon = theme.icon;
 
@@ -45,7 +47,7 @@ export function SeasonalRecommendations({
             className="text-xs tracking-[0.25em] font-semibold uppercase font-sans"
             style={{ color: theme.accent }}
           >
-            {theme.label}
+            {theme.label[language]}
           </span>
         </div>
         <h3 className="text-3xl lg:text-4xl font-bold text-[#2B1D14] mb-4 font-heading text-center">
@@ -70,7 +72,7 @@ export function SeasonalRecommendations({
                 className="aspect-[4/3] flex items-center justify-center relative overflow-hidden"
                 style={{ background: `linear-gradient(155deg, ${theme.accent}33, ${theme.accent}0d)` }}
               >
-                {item.imageUrl ? <img src={item.imageUrl} alt={item.name} loading="lazy" className="h-full w-full object-cover" /> : (
+                {item.imageUrl ? <img src={item.imageUrl} alt={t(item.name)} loading="lazy" className="h-full w-full object-cover" /> : (
                   <OrnamentalMotif size={44} color={theme.accent} className="opacity-60 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500" />
                 )}
               </div>
@@ -82,17 +84,17 @@ export function SeasonalRecommendations({
                     color: theme.accent,
                   }}
                 >
-                  {item.tag}
+                  {item.tag ? t(item.tag) : ""}
                 </span>
                 {item.regionId ? (
                   <Link href={`/regions/${encodeURIComponent(item.regionId)}`} className="font-bold text-[#2B1D14] font-heading mb-1 block hover:text-[#A6432E]">
-                    {item.name}
+                    {t(item.name)}
                   </Link>
                 ) : (
-                  <h4 className="font-bold text-[#2B1D14] font-heading mb-1">{item.name}</h4>
+                  <h4 className="font-bold text-[#2B1D14] font-heading mb-1">{t(item.name)}</h4>
                 )}
                 <p className="text-xs text-[#2B1D14]/60 leading-relaxed">
-                  {item.description}
+                  {t(item.description)}
                 </p>
               </div>
             </motion.div>

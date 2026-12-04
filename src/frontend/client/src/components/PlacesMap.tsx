@@ -3,6 +3,7 @@ import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { PlaceDto } from "@/types/dtos";
+import { pairName, placeName } from "@/lib/localize";
 
 import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
@@ -23,7 +24,7 @@ interface PlacesMapProps {
 }
 
 export function PlacesMap({ places }: PlacesMapProps) {
-  const { language } = useLanguage();
+  const { language, tr } = useLanguage();
   const locatedPlaces = places.filter(
     (place) => Number.isFinite(place.latitude) && Number.isFinite(place.longitude),
   );
@@ -31,7 +32,7 @@ export function PlacesMap({ places }: PlacesMapProps) {
   if (locatedPlaces.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-[#2B1D14]/20 bg-white/50 p-8 text-center text-sm leading-7 text-[#2B1D14]/65">
-        لا تتوفر إحداثيات جغرافية للأماكن الظاهرة حالياً. أضف خط العرض والطول من لوحة الإدارة حتى تظهر على الخريطة.
+        {tr("لا تتوفر إحداثيات جغرافية للأماكن الظاهرة حالياً. أضف خط العرض والطول من لوحة الإدارة حتى تظهر على الخريطة.", "No geographic coordinates are available for the places shown. Add latitude and longitude from the admin panel so they appear on the map.")}
       </div>
     );
   }
@@ -51,11 +52,11 @@ export function PlacesMap({ places }: PlacesMapProps) {
         {locatedPlaces.map((place) => (
           <Marker key={place.id} position={[place.latitude!, place.longitude!]} icon={placeMarker}>
             <Popup>
-              <div className="min-w-36 text-right">
-                <strong>{(language === "en" ? place.name : place.nameArabic || place.name)}</strong>
-                <p className="my-1 text-xs">{place.cityNameArabic || place.cityName || ""}</p>
+              <div className="min-w-36 text-start" dir={language === "ar" ? "rtl" : "ltr"}>
+                <strong>{placeName(place, language)}</strong>
+                <p className="my-1 text-xs">{pairName(place.cityName, place.cityNameArabic, language)}</p>
                 <a className="text-xs font-semibold text-[#A6432E]" href={`/places/${encodeURIComponent(place.id)}`}>
-                  عرض التفاصيل
+                  {tr("عرض التفاصيل", "View details")}
                 </a>
               </div>
             </Popup>

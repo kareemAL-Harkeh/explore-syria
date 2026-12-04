@@ -1,5 +1,6 @@
 import { Link, useRoute } from "wouter";
 import { ArrowLeft, MapPin, Sparkles, Star } from "lucide-react";
+import { useLanguage } from "@/lib/LanguageContext";
 
 const craftDetails = [
   {
@@ -68,22 +69,71 @@ const craftDetails = [
   },
 ];
 
+const craftDetailsEn: Record<string, { name: string; region: string; intro: string; story: string; notes: string[] }> = {
+  mosaic: {
+    name: "Mosaic",
+    region: "Damascus, Aleppo, Homs",
+    intro: "A delicate art that joins glass, stone and clay into geometric and floral patterns reflecting the civilizations that passed through Syria.",
+    story: "It adorns interior courtyards, palace walls and old houses, and is one of the defining features of Syrian architecture that has preserved the identity of the place through time.",
+    notes: [
+      "Small pieces arranged in precise geometric designs",
+      "Balanced colors that reflect the light of the eastern city",
+      "A prominent presence in palaces and heritage houses",
+    ],
+  },
+  "damascus-inlay": {
+    name: "Damascene inlay",
+    region: "Old Damascus",
+    intro: "A woodworking craft inlaid with shells, brass and wood, bringing Damascus's distinctive architectural character to doors and furniture.",
+    story: "Workshops appeared in the alleys of old Damascus and became famous for chests, doorways and furnishings with fine details that tell the stories of their craftsmen.",
+    notes: [
+      "Wood inlaid with mother-of-pearl and brass",
+      "Directly tied to the beauty of the old Damascus workshops",
+      "Creativity in doors, furniture and home decoration",
+    ],
+  },
+  "arabic-calligraphy": {
+    name: "Arabic calligraphy",
+    region: "Syria's historic cities",
+    intro: "An art where beauty meets identity, as writing becomes architectural ornament carrying meaning, fragrance and culture at once.",
+    story: "Arabic calligraphy adorned walls, mosques and manuscripts across Syria, and is one of the most important forms of visual expression in Syrian cultural heritage.",
+    notes: [
+      "A variety of scripts such as Thuluth and Kufic",
+      "Decoration of walls, manuscripts and palaces",
+      "Closely linked to mosques and Syrian identity",
+    ],
+  },
+  "halab-soap": {
+    name: "Aleppo soap",
+    region: "Aleppo",
+    intro: "A traditional craft based on olive oil and laurel, producing in Aleppo a unique style of care and popular identity.",
+    story: "Aleppo soap is made by hand in an inherited method and is part of the life and civilization of the city, especially in its markets and traditional houses.",
+    notes: [
+      "Natural ingredients such as olive oil",
+      "Handmade production rooted in the craftsmen's traditions",
+      "A symbol of Aleppine identity",
+    ],
+  },
+};
+
 export default function CraftDetailPage() {
   const [match, params] = useRoute("/crafts/:slug");
-  const craft = craftDetails.find((item) => item.slug === params?.slug);
+  const { language, tr } = useLanguage();
+  const base = craftDetails.find((item) => item.slug === params?.slug);
+  const craft = base && language === "en" && craftDetailsEn[base.slug] ? { ...base, ...craftDetailsEn[base.slug] } : base;
 
   if (!match || !craft) {
     return (
       <main className="min-h-screen bg-[#F1E7D5] px-4 py-20">
         <div className="mx-auto max-w-xl rounded-2xl border border-[#2B1D14]/10 bg-white/70 p-8 text-center shadow-sm">
           <p className="font-sans text-xl text-[#2B1D14]">
-            هذه المهنة غير موجودة
+            {tr("هذه المهنة غير موجودة", "This craft was not found")}
           </p>
           <Link
             href="/"
             className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#2B1D14] px-5 py-2 text-sm font-semibold text-[#F1E7D5]"
           >
-            العودة إلى الرئيسية
+            {tr("العودة إلى الرئيسية", "Back to home")}
           </Link>
         </div>
       </main>
@@ -100,15 +150,15 @@ export default function CraftDetailPage() {
             href="/"
             className="inline-flex items-center gap-2 text-sm text-[#F1E7D5]/80 hover:text-[#F1E7D5]"
           >
-            <ArrowLeft className="h-4 w-4" />
-            العودة إلى الصفحة الرئيسية
+            <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
+            {tr("العودة إلى الصفحة الرئيسية", "Back to the home page")}
           </Link>
 
           <div className="mt-8 grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
             <div>
               <span className="inline-flex items-center gap-2 rounded-full border border-[#C79A3E]/40 bg-[#C79A3E]/10 px-3 py-1 text-xs tracking-[0.2em] text-[#C79A3E] uppercase">
                 <Sparkles className="h-3.5 w-3.5" />
-                حرفة سورية
+                {tr("حرفة سورية", "Syrian craft")}
               </span>
 
               <h1 className="mt-5 font-heading text-4xl font-bold leading-tight lg:text-5xl">
@@ -142,7 +192,7 @@ export default function CraftDetailPage() {
         <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
           <div className="rounded-3xl border border-[#2B1D14]/10 bg-white/75 p-8 shadow-sm backdrop-blur-sm">
             <h2 className="font-heading text-3xl font-bold text-[#2B1D14]">
-              قصة هذه المهنة
+              {tr("قصة هذه المهنة", "The story of this craft")}
             </h2>
             <p className="mt-4 text-base leading-8 text-[#2B1D14]/80">
               {craft.story}

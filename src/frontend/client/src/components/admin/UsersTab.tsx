@@ -3,10 +3,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
+import { useLanguage } from "@/lib/LanguageContext";
 import { Loader2, Edit, Trash2, Search, ChevronLeft, ChevronRight } from "lucide-react";
 import type { AdminTabProps } from "./AdminTabTypes";
 
 export function UsersTab({ adminData }: AdminTabProps) {
+  const { tr } = useLanguage();
   return (
     <TabsContent value="users">
             {adminData.isLoading ? (
@@ -35,13 +37,13 @@ export function UsersTab({ adminData }: AdminTabProps) {
                           }
                         >
                           <SelectTrigger>
-                            <SelectValue placeholder="Role" />
+                            <SelectValue placeholder={tr("الدور", "Role")} />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="User">User</SelectItem>
-                            <SelectItem value="Admin">Admin</SelectItem>
+                            <SelectItem value="User">{tr("مستخدم", "User")}</SelectItem>
+                            <SelectItem value="Admin">{tr("مسؤول", "Admin")}</SelectItem>
                             <SelectItem value="Influencer">
-                              Influencer
+                              {tr("صانع محتوى", "Influencer")}
                             </SelectItem>
                           </SelectContent>
                         </Select>
@@ -49,11 +51,11 @@ export function UsersTab({ adminData }: AdminTabProps) {
                           variant="destructive"
                           size="sm"
                           onClick={() =>
-                            confirm("Delete user?") &&
+                            confirm(tr("حذف هذا المستخدم؟", "Delete user?")) &&
                             adminData.deleteUser.mutate(user.id)
                           }
                         >
-                          Delete User
+                          {tr("حذف المستخدم", "Delete User")}
                         </Button>
                       </div>
                     </CardContent>

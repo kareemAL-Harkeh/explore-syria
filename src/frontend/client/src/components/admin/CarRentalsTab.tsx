@@ -3,10 +3,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
+import { useLanguage } from "@/lib/LanguageContext";
 import { Loader2, Edit, Trash2, Search, ChevronLeft, ChevronRight } from "lucide-react";
 import type { AdminTabProps } from "./AdminTabTypes";
 
 export function CarRentalsTab({ adminData, openCarRentalModal }: AdminTabProps) {
+  const { tr } = useLanguage();
   return (
     <TabsContent value="car-rentals">
             {adminData.isLoading ? (
@@ -41,7 +43,7 @@ export function CarRentalsTab({ adminData, openCarRentalModal }: AdminTabProps) 
                       <p>{car.description}</p>
                       <p>{car.address}</p>
                       <p>{car.phoneNumber}</p>
-                      <p>{car.dailyRateStartingFrom} SYP / day</p>
+                      <p>{car.dailyRateStartingFrom} {tr("ل.س / يوم", "SYP / day")}</p>
                       <p>
                         {car.hasDriverOption
                           ? "Includes driver option"

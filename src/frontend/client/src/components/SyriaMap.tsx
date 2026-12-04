@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import type { RegionDto } from "@/types/dtos";
+import { useLanguage } from "@/lib/LanguageContext";
+import { regionName } from "@/lib/localize";
 
 interface SyriaMapProps {
   regions: RegionDto[];
@@ -101,6 +103,7 @@ const regionNames: Record<string, string> = {
 };
 
 export function SyriaMap({ regions, selectedRegion, onRegionClick, onRegionHover }: SyriaMapProps) {
+  const { language, tr } = useLanguage();
   const [hoveredRegion, setHoveredRegion] = useState<string | null>(null);
 
   const handleMouseEnter = (regionId: string) => {
@@ -153,7 +156,9 @@ export function SyriaMap({ regions, selectedRegion, onRegionClick, onRegionHover
           const isHovered = hoveredRegion === regionId;
           const regionData = getRegionData(regionId);
 
-          const displayName = regionData?.name || regionNames[regionId] || regionId;
+          const displayName = regionData
+            ? regionName(regionData, language)
+            : language === "en" ? regionNames[regionId] || regionId : regionId;
           
           return (
             <g key={regionId} data-testid={`map-region-group-${regionId}`}>
@@ -194,7 +199,7 @@ export function SyriaMap({ regions, selectedRegion, onRegionClick, onRegionHover
         })}
 
         <text x="400" y="30" className="fill-muted-foreground/50 text-xs font-serif" textAnchor="end">
-          Syria
+          {tr("سوريا", "Syria")}
         </text>
       </svg>
 
@@ -206,9 +211,9 @@ export function SyriaMap({ regions, selectedRegion, onRegionClick, onRegionHover
           className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-card px-4 py-2 rounded-md shadow-lg border border-card-border"
         >
           <p className="text-sm font-medium text-foreground">
-            {regionNames[hoveredRegion]}
+            {getRegionData(hoveredRegion) ? regionName(getRegionData(hoveredRegion)!, language) : regionNames[hoveredRegion]}
           </p>
-          <p className="text-xs text-muted-foreground">Click to explore</p>
+          <p className="text-xs text-muted-foreground">{tr("اضغط للاستكشاف", "Click to explore")}</p>
         </motion.div>
       )}
     </div>

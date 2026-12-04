@@ -40,7 +40,7 @@ export default function Login() {
       });
 
       const authenticatedUser = await login();
-      if (!authenticatedUser) throw new Error("تم قبول بيانات الدخول لكن تعذر إنشاء جلسة آمنة. تحقق من إعدادات Cookies ثم حاول مجدداً.");
+      if (!authenticatedUser) throw new Error(t("تم قبول بيانات الدخول لكن تعذر إنشاء جلسة آمنة. تحقق من إعدادات Cookies ثم حاول مجدداً."));
       toast({
         title: t("مرحباً بك مجدداً!"),
         description: t("تم تسجيل دخولك بنجاح لاستكشاف الخريطة."),
@@ -97,7 +97,7 @@ export default function Login() {
               </label>
               <Input
                 type="email"
-                placeholder="kareem@example.com"
+                placeholder="name@example.com"
                 className="transition-all duration-200 focus-visible:ring-2"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}

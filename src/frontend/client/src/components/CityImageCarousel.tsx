@@ -1,18 +1,24 @@
 ﻿import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useLanguage } from "@/lib/LanguageContext";
 
 interface CityImageCarouselProps {
   images: string[];
   cityName: string;
   cityNameArabic: string;
+  displayName?: string;
 }
 
 export function CityImageCarousel({
   images,
   cityName,
   cityNameArabic,
+  displayName,
 }: CityImageCarouselProps) {
+  const { language, tr } = useLanguage();
+  const mainName = displayName ?? (language === "ar" ? cityNameArabic : cityName);
+  const subName = language === "ar" ? cityName : cityNameArabic;
   const [activeIndex, setActiveIndex] = useState(0);
   const [isReducedMotion, setIsReducedMotion] = useState(false);
 
@@ -62,7 +68,7 @@ export function CityImageCarousel({
         <motion.img
           key={activeImage}
           src={activeImage}
-          alt={`${cityNameArabic} ${cityName}`}
+          alt={mainName}
           className="absolute inset-0 h-full w-full object-cover"
           initial={{ opacity: 0, scale: 1.04 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -82,13 +88,13 @@ export function CityImageCarousel({
             className="max-w-2xl"
           >
             <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#C79A3E]/35 bg-[#2B1D14]/45 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#C79A3E] backdrop-blur-sm">
-              City Guide
+              {tr("دليل المدينة", "City guide")}
             </span>
             <h1 className="font-heading text-3xl text-[#F1E7D5] md:text-5xl">
-              {cityNameArabic}
+              {mainName}
             </h1>
             <p className="mt-2 text-sm text-[#F1E7D5]/75 md:text-base">
-              {cityName}
+              {subName}
             </p>
           </motion.div>
         </div>
@@ -100,9 +106,9 @@ export function CityImageCarousel({
             type="button"
             onClick={showPrevious}
             className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#F1E7D5]/35 bg-[#2B1D14]/35 text-[#F1E7D5] transition hover:border-[#C79A3E]/70 hover:text-[#C79A3E]"
-            aria-label="الصورة السابقة"
+            aria-label={tr("الصورة السابقة", "Previous image")}
           >
-            <ChevronRight size={16} />
+            <ChevronRight size={16} className="ltr:rotate-180" />
           </button>
 
           <div className="flex items-center gap-2">
@@ -111,7 +117,7 @@ export function CityImageCarousel({
                 key={`${image}-${index}`}
                 type="button"
                 onClick={() => setActiveIndex(index)}
-                aria-label={`عرض الصورة ${index + 1}`}
+                aria-label={`${tr("عرض الصورة", "Show image")} ${index + 1}`}
                 className={`h-2.5 rounded-full transition-all ${
                   index === activeIndex
                     ? "w-8 bg-[#C79A3E]"
@@ -125,9 +131,9 @@ export function CityImageCarousel({
             type="button"
             onClick={showNext}
             className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#F1E7D5]/35 bg-[#2B1D14]/35 text-[#F1E7D5] transition hover:border-[#C79A3E]/70 hover:text-[#C79A3E]"
-            aria-label="الصورة التالية"
+            aria-label={tr("الصورة التالية", "Next image")}
           >
-            <ChevronLeft size={16} />
+            <ChevronLeft size={16} className="ltr:rotate-180" />
           </button>
         </div>
       )}

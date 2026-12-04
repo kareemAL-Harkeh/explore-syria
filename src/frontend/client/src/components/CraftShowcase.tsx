@@ -7,6 +7,8 @@
 import { motion } from "framer-motion";
 import { Link } from "wouter";
 import { OrnamentalMotif } from "./OrnamentalMotif";
+import { useLanguage } from "@/lib/LanguageContext";
+import { craftTexts } from "@/data/craftTexts";
 
 interface Craft {
   slug: string;
@@ -55,19 +57,19 @@ const crafts: Craft[] = [
 ];
 
 export function CraftShowcase() {
+  const { language, tr } = useLanguage();
   return (
     <section className="py-16 lg:py-20 bg-[#2B1D14]">
       <div className="container mx-auto px-4">
         <div className="text-center max-w-2xl mx-auto mb-12">
           <span className="text-xs tracking-[0.25em] text-[#C79A3E] font-semibold uppercase font-sans">
-            صنعة يد
+            {tr("صنعة يد", "Handmade")}
           </span>
           <h3 className="text-3xl lg:text-4xl font-bold text-[#F1E7D5] mt-2 font-heading">
-            حرفيّون على مرّ العصور
+            {tr("حرفيّون على مرّ العصور", "Artisans through the ages")}
           </h3>
           <p className="text-[#F1E7D5]/60 mt-3 text-sm leading-relaxed">
-            حرف يدوية ما زالت تُمارَس في أزقة الأسواق القديمة كما كانت قبل مئات
-            السنين
+            {tr("حرف يدوية ما زالت تُمارَس في أزقة الأسواق القديمة كما كانت قبل مئات السنين", "Handicrafts still practiced in the alleys of the old markets just as they were hundreds of years ago")}
           </p>
         </div>
 
@@ -102,10 +104,10 @@ export function CraftShowcase() {
 
                   <div className="absolute bottom-0 inset-x-0 p-4">
                     <h4 className="font-heading font-bold text-[#F1E7D5] text-base mb-1">
-                      {craft.name}
+                      {language === "en" ? craftTexts[craft.slug]?.nameEn ?? craft.name : craft.name}
                     </h4>
                     <p className="text-xs text-[#F1E7D5]/70 leading-relaxed">
-                      {craft.description}
+                      {language === "en" ? craftTexts[craft.slug]?.descEn ?? craft.description : craft.description}
                     </p>
                   </div>
                 </div>

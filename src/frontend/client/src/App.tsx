@@ -26,7 +26,7 @@ const PlaceDetail = lazy(() => import("./pages/place-detail"));
 
 function PageLoader() {
   return (
-    <div className="min-h-[60vh] flex items-center justify-center" role="status" aria-label="جارٍ التحميل">
+    <div className="min-h-[60vh] flex items-center justify-center" role="status" aria-label="Loading">
       <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
     </div>
   );
@@ -58,8 +58,18 @@ function Router() {
 function ScrollToTop() {
   const [location] = useLocation();
 
+  // The browser restores the previous scroll offset on reload, which lands the visitor in the
+  // middle of the pinned hero. We manage scroll ourselves instead.
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
+  }, []);
+
+  useEffect(() => {
+    if (window.location.hash) return;
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    // Once more after layout settles (lazy pages / pinned sections change the page height).
+    const id = window.requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior }));
+    return () => window.cancelAnimationFrame(id);
   }, [location]);
 
   return null;

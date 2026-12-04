@@ -3,10 +3,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
+import { useLanguage } from "@/lib/LanguageContext";
 import { Loader2, Edit, Trash2, Search, ChevronLeft, ChevronRight } from "lucide-react";
 import type { AdminTabProps } from "./AdminTabTypes";
 
 export function CitiesTab({ adminData, openCityModal }: AdminTabProps) {
+  const { tr } = useLanguage();
   return (
     <TabsContent value="cities">
             {adminData.isLoading ? (
@@ -40,7 +42,7 @@ export function CitiesTab({ adminData, openCityModal }: AdminTabProps) {
                           variant="ghost"
                           className="text-destructive"
                           onClick={() =>
-                            confirm("Delete city?") &&
+                            confirm(tr("حذف هذه المدينة؟", "Delete city?")) &&
                             adminData.deleteCity.mutate(city.id)
                           }
                         >

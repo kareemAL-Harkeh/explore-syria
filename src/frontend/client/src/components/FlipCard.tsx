@@ -1,6 +1,7 @@
 ﻿// src/components/FlipCard.tsx
 import { useState } from "react";
 import { OrnamentalMotif } from "@/components/OrnamentalMotif";
+import { useLanguage } from "@/lib/LanguageContext";
 
 interface FlipCardProps {
   imageUrl?: string;
@@ -20,14 +21,15 @@ export function FlipCard({
   accent = "#A6432E",
 }: FlipCardProps) {
   const [flipped, setFlipped] = useState(false);
+  const { tr } = useLanguage();
 
   return (
     <button
       type="button"
       onClick={() => setFlipped((f) => !f)}
-      className="group relative aspect-[3/4] w-full text-right [perspective:1200px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C79A3E] rounded-2xl"
+      className="group relative aspect-[3/4] w-full text-start [perspective:1200px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C79A3E] rounded-2xl"
       aria-pressed={flipped}
-      aria-label={`${title} — اضغط لقلب البطاقة`}
+      aria-label={`${title} — ${tr("اضغط لقلب البطاقة", "tap to flip the card")}`}
     >
       <div
         className="relative w-full h-full transition-transform duration-700 [transform-style:preserve-3d]"
@@ -69,7 +71,7 @@ export function FlipCard({
               {title}
             </h4>
             <span className="text-[10px] text-[#F1E7D5]/50 mt-1 block">
-              اضغط لعرض التفاصيل ↻
+              {tr("اضغط لعرض التفاصيل", "Tap for details")} ↻
             </span>
           </div>
         </div>
@@ -91,7 +93,7 @@ export function FlipCard({
             {description}
           </p>
           <span className="text-[10px] text-[#F1E7D5]/40 mt-4 block">
-            اضغط للرجوع ↺
+            {tr("اضغط للرجوع", "Tap to go back")} ↺
           </span>
         </div>
       </div>

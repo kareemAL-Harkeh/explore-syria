@@ -1,6 +1,7 @@
 // client/src/lib/queryClient.ts
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
 import { apiClient, type AppApiError } from "./apiClient";
+import { currentLanguage } from "./serverMessages";
 
 /**
  * Default query function: the queryKey is a path such as ["/api/regions"] or ["api", "regions", id].
@@ -18,7 +19,7 @@ export const defaultQueryFn: QueryFunction = async ({ queryKey }) => {
     return response.data;
   } catch (error) {
     const apiError = error as AppApiError;
-    throw new Error(apiError?.detail || "حدث خطأ أثناء معالجة الطلب.");
+    throw new Error(apiError?.detail || (currentLanguage() === "en" ? "An error occurred while processing the request." : "حدث خطأ أثناء معالجة الطلب."));
   }
 };
 

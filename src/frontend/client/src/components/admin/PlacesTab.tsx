@@ -3,10 +3,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
+import { useLanguage } from "@/lib/LanguageContext";
 import { Loader2, Edit, Trash2, Search, ChevronLeft, ChevronRight } from "lucide-react";
 import type { AdminTabProps } from "./AdminTabTypes";
 
 export function PlacesTab({ adminData, openPlaceModal, placeFilters, updatePlaceFilter, setPlaceFilters }: AdminTabProps) {
+  const { tr } = useLanguage();
   return (
     <TabsContent value="places">
             <div className="mb-5 grid gap-3 rounded-lg border bg-card p-4 md:grid-cols-[2fr_1fr_1fr_1fr]">
@@ -17,7 +19,7 @@ export function PlacesTab({ adminData, openPlaceModal, placeFilters, updatePlace
                   onChange={(event) =>
                     updatePlaceFilter!({ searchTerm: event.target.value })
                   }
-                  placeholder="Search name, Arabic name, or description"
+                  placeholder={tr("ابحث بالاسم أو الوصف", "Search name, Arabic name, or description")}
                   className="pr-9"
                 />
               </div>
@@ -28,10 +30,10 @@ export function PlacesTab({ adminData, openPlaceModal, placeFilters, updatePlace
                 }
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="All cities" />
+                  <SelectValue placeholder={tr("كل المدن", "All cities")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All cities</SelectItem>
+                  <SelectItem value="all">{tr("كل المدن", "All cities")}</SelectItem>
                   {adminData.cities.map((city) => (
                     <SelectItem key={city.id} value={city.id}>
                       {city.name}
@@ -46,16 +48,16 @@ export function PlacesTab({ adminData, openPlaceModal, placeFilters, updatePlace
                 }
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="All categories" />
+                  <SelectValue placeholder={tr("كل التصنيفات", "All categories")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All categories</SelectItem>
-                  <SelectItem value="historical">Historical</SelectItem>
-                  <SelectItem value="archaeological">Archaeological</SelectItem>
-                  <SelectItem value="nature">Nature</SelectItem>
-                  <SelectItem value="cultural">Cultural</SelectItem>
-                  <SelectItem value="religious">Religious</SelectItem>
-                  <SelectItem value="museum">Museum</SelectItem>
+                  <SelectItem value="all">{tr("كل التصنيفات", "All categories")}</SelectItem>
+                  <SelectItem value="historical">{tr("تاريخي", "Historical")}</SelectItem>
+                  <SelectItem value="archaeological">{tr("أثري", "Archaeological")}</SelectItem>
+                  <SelectItem value="nature">{tr("طبيعة", "Nature")}</SelectItem>
+                  <SelectItem value="cultural">{tr("ثقافي", "Cultural")}</SelectItem>
+                  <SelectItem value="religious">{tr("ديني", "Religious")}</SelectItem>
+                  <SelectItem value="museum">{tr("متحف", "Museum")}</SelectItem>
                 </SelectContent>
               </Select>
               <Select
@@ -83,7 +85,7 @@ export function PlacesTab({ adminData, openPlaceModal, placeFilters, updatePlace
               <Loader2 className="h-8 w-8 animate-spin mx-auto my-20 text-primary" />
             ) : adminData.places.length === 0 ? (
               <p className="py-16 text-center text-muted-foreground">
-                No places match these filters.
+                {tr("لا توجد أماكن مطابقة لهذه المرشحات.", "No places match these filters.")}
               </p>
             ) : (
               <>
@@ -115,7 +117,7 @@ export function PlacesTab({ adminData, openPlaceModal, placeFilters, updatePlace
                             variant="ghost"
                             className="text-destructive"
                             onClick={() =>
-                              confirm("Delete place?") &&
+                              confirm(tr("حذف هذا المكان؟", "Delete place?")) &&
                               adminData.deletePlace.mutate(p.id)
                             }
                           >
@@ -147,7 +149,7 @@ export function PlacesTab({ adminData, openPlaceModal, placeFilters, updatePlace
                           }))
                         }
                         disabled={!adminData.placesPage.hasPreviousPage}
-                        aria-label="Previous page"
+                        aria-label={tr("الصفحة السابقة", "Previous page")}
                       >
                         <ChevronRight className="h-4 w-4" />
                       </Button>
@@ -165,7 +167,7 @@ export function PlacesTab({ adminData, openPlaceModal, placeFilters, updatePlace
                           }))
                         }
                         disabled={!adminData.placesPage.hasNextPage}
-                        aria-label="Next page"
+                        aria-label={tr("الصفحة التالية", "Next page")}
                       >
                         <ChevronLeft className="h-4 w-4" />
                       </Button>

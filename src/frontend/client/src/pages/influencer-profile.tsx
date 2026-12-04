@@ -21,6 +21,8 @@ import {
 } from "lucide-react";
 import { refreshAuth, useAuth } from "@/lib/auth";
 import { apiClient } from "@/lib/apiClient";
+import { useLanguage } from "@/lib/LanguageContext";
+import { regionName as localRegionName } from "@/lib/localize";
 import { PostImageUploader } from "@/components/PostImageUploader";
 import { OrnamentalMotif, MotifDivider } from "@/components/OrnamentalMotif";
 import { Button } from "@/components/ui/button";
@@ -46,7 +48,18 @@ interface ProfileFormData {
   email: string;
 }
 
+const POST_CATEGORIES = ["تاريخية", "أثرية", "طبيعية", "دينية", "قلاع", "تراثية"] as const;
+
 export default function InfluencerProfile() {
+  const { t, tr, language } = useLanguage();
+  const { data: regionList = [] } = useQuery<{ id: string; name: string; nameArabic: string }[]>({
+    queryKey: ["api", "regions"],
+    queryFn: async () => (await apiClient.get("/regions")).data,
+  });
+  const regionLabelFor = (id?: string | null, fallback?: string | null) => {
+    const match = id ? regionList.find((r) => r.id === id) : undefined;
+    return match ? localRegionName(match, language) : fallback ?? "";
+  };
   const [match, params] = useRoute("/profile/:id");
   const profileId = params?.id;
   
@@ -235,7 +248,7 @@ export default function InfluencerProfile() {
           href="/"
           className="inline-flex items-center gap-2 text-sm font-semibold text-[#A6432E] hover:underline"
         >
-          <ArrowLeft className="h-4 w-4 rotate-180" /> العودة للرئيسية
+          <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> {tr("العودة للرئيسية", "Back to home")}
         </Link>
 
         {/* Profile Card Header */}
@@ -251,11 +264,11 @@ export default function InfluencerProfile() {
               </div>
               <div>
                 <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#2B1D14]">
-                  {profileUser?.fullName || profileUser?.username || "صانع محتوى"}
+                  {profileUser?.fullName || profileUser?.username || tr("صانع محتوى", "Content creator")}
                 </h1>
                 <p className="text-sm text-[#2B1D14]/70 font-sans flex items-center gap-1.5 mt-1">
                   <Mail className="h-3.5 w-3.5 text-[#C79A3E]" />
-                  {profileUser?.email || "صانع محتوى في منصة استكشف سوريا"}
+                  {profileUser?.email || tr("صانع محتوى في منصة استكشف سوريا", "Content creator on Explore Syria")}
                 </p>
                 <div className="mt-2 inline-flex items-center rounded-full bg-[#C79A3E]/15 border border-[#C79A3E]/30 px-3 py-0.5 text-xs font-semibold text-[#8C6212]">
                   {profileUser?.userRole || "Influencer"}
@@ -266,22 +279,22 @@ export default function InfluencerProfile() {
             <div className="rounded-2xl border border-[#2B1D14]/10 bg-[#F1E7D5]/50 p-4 text-sm text-[#2B1D14]/80 space-y-1.5 font-sans">
               <p className="flex items-center gap-2">
                 <MapPin className="h-4 w-4 text-[#A6432E]" />
-                <strong>الموقع:</strong> {profileUser?.address || "غير محدد"}
+                <strong>{tr("الموقع:", "Location:")}</strong> {profileUser?.address || tr("غير محدد", "Not specified")}
               </p>
               <p className="flex items-center gap-2">
                 <UserCheck className="h-4 w-4 text-[#A6432E]" />
-                <strong>المتابعون:</strong> {followStatus?.followers ?? 0} · <strong>يتابع:</strong> {followStatus?.following ?? 0}
+                <strong>{tr("المتابعون:", "Followers:")}</strong> {followStatus?.followers ?? 0} · <strong>{tr("يتابع:", "Following:")}</strong> {followStatus?.following ?? 0}
               </p>
               <p className="flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-[#A6432E]" />
-                <strong>تاريخ الانضمام:</strong>{" "}
-                {profileUser ? new Date(profileUser.createdAt).toLocaleDateString("ar-SY") : "-"}
+                <strong>{tr("تاريخ الانضمام:", "Joined:")}</strong>{" "}
+                {profileUser ? new Date(profileUser.createdAt).toLocaleDateString(language === "ar" ? "ar-SY" : "en-GB") : "-"}
               </p>
               {currentUserId && resolvedProfileId && currentUserId !== resolvedProfileId && (
                 <div className="mt-3 space-y-1">
                   <Button onClick={() => followMutation.mutate()} disabled={followMutation.isPending} size="sm" className="w-full bg-[#0F6E68] text-white hover:bg-[#0F6E68]/90">
                     {followStatus?.isFollowing ? <UserCheck className="h-3.5 w-3.5 ml-1.5" /> : <UserPlus className="h-3.5 w-3.5 ml-1.5" />}
-                    {followStatus?.isFollowing ? "إلغاء المتابعة" : "متابعة"}
+                    {followStatus?.isFollowing ? tr("إلغاء المتابعة", "Unfollow") : tr("متابعة", "Follow")}
                   </Button>
                 </div>
               )}
@@ -291,7 +304,7 @@ export default function InfluencerProfile() {
                   size="sm"
                   className="mt-3 w-full bg-[#A6432E] text-white hover:bg-[#A6432E]/90 text-xs font-semibold"
                 >
-                  <Edit3 className="h-3.5 w-3.5 ml-1.5" /> تعديل الملف الشخصي
+                  <Edit3 className="h-3.5 w-3.5 me-1.5" /> {tr("تعديل الملف الشخصي", "Edit profile")}
                 </Button>
               )}
             </div>
@@ -300,10 +313,10 @@ export default function InfluencerProfile() {
           <div className="mt-8 flex items-center justify-between border-t border-[#2B1D14]/10 pt-6">
             <div>
               <h2 className="font-heading text-xl font-bold text-[#2B1D14]">
-                القصص والمنشورات
+                {tr("القصص والمنشورات", "Stories and posts")}
               </h2>
               <p className="text-xs text-[#2B1D14]/60 font-sans">
-                مستكشفات وقصص من حكايا المكان
+                {tr("مستكشفات وقصص من حكايا المكان", "Discoveries and stories of the place")}
               </p>
             </div>
             {(canManage || isInfluencerProfile) && (
@@ -311,7 +324,7 @@ export default function InfluencerProfile() {
                 onClick={() => openModal()}
                 className="bg-[#C79A3E] text-[#2B1D14] hover:bg-[#C79A3E]/90 font-bold shadow-md"
               >
-                <PlusCircle className="h-4 w-4 ml-1.5" /> نشر قصة جديدة
+                <PlusCircle className="h-4 w-4 me-1.5" /> {tr("نشر قصة جديدة", "Publish a new story")}
               </Button>
             )}
           </div>
@@ -323,7 +336,7 @@ export default function InfluencerProfile() {
         <div className="space-y-8">
           {profilePosts.length === 0 ? (
             <div className="rounded-[2rem] border border-dashed border-[#2B1D14]/20 bg-white/40 p-12 text-center text-[#2B1D14]/60 font-sans">
-              لا توجد قصص أو منشورات حالياً في هذا الملف.
+              {tr("لا توجد قصص أو منشورات حالياً في هذا الملف.", "There are no stories or posts on this profile yet.")}
             </div>
           ) : (
             profilePosts.map((post) => (
@@ -341,7 +354,7 @@ export default function InfluencerProfile() {
                         {post.authorName}
                       </h3>
                       <p className="text-xs text-[#2B1D14]/50">
-                        {new Date(post.createdAt).toLocaleDateString("ar-SY")}
+                        {new Date(post.createdAt).toLocaleDateString(language === "ar" ? "ar-SY" : "en-GB")}
                       </p>
                     </div>
                   </div>
@@ -355,7 +368,7 @@ export default function InfluencerProfile() {
                       </button>
                       <button
                         onClick={() => {
-                          if (window.confirm("هل أنت تأكد من حذف المنشور؟")) {
+                          if (window.confirm(tr("هل أنت متأكد من حذف المنشور؟", "Are you sure you want to delete this post?"))) {
                             deletePostMutation.mutate(post.id);
                           }
                         }}
@@ -378,7 +391,7 @@ export default function InfluencerProfile() {
                     <div className="mt-3 flex flex-wrap gap-2">
                       {post.regionName && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-[#C79A3E]/15 px-3 py-1 text-xs font-semibold text-[#8C6212]">
-                          <MapPin className="h-3 w-3" /> {post.regionName}
+                          <MapPin className="h-3 w-3" /> {regionLabelFor(post.regionId, post.regionName)}
                         </span>
                       )}
                       {post.category && (
@@ -408,7 +421,7 @@ export default function InfluencerProfile() {
                     </div>
                     <div className="flex items-center gap-1.5">
                       <MessageCircle className="h-4 w-4 text-[#C79A3E]" />
-                      <span>{post.comments?.length || 0} تعليقات</span>
+                      <span>{post.comments?.length || 0} {tr("تعليقات", "comments")}</span>
                     </div>
                   </div>
                 </div>
@@ -424,7 +437,7 @@ export default function InfluencerProfile() {
           <div className="w-full max-w-md rounded-[2rem] border border-[#2B1D14]/10 bg-[#F1E7D5] p-6 sm:p-8 shadow-2xl">
             <div className="mb-6 flex items-center justify-between border-b border-[#2B1D14]/10 pb-4">
               <h2 className="font-heading text-xl font-bold text-[#2B1D14]">
-                تعديل الملف الشخصي
+                {tr("تعديل الملف الشخصي", "Edit profile")}
               </h2>
               <button
                 onClick={() => setShowProfileModal(false)}
@@ -435,9 +448,9 @@ export default function InfluencerProfile() {
             </div>
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#2B1D14]/70 mb-1">الاسم الكامل</label>
+                <label className="block text-xs font-semibold text-[#2B1D14]/70 mb-1">{tr("الاسم الكامل", "Full name")}</label>
                 <input
-                  placeholder="الاسم الكامل"
+                  placeholder={tr("الاسم الكامل", "Full name")}
                   className="w-full rounded-xl border border-[#2B1D14]/20 bg-white/80 px-4 py-2.5 text-sm text-[#2B1D14] focus:outline-none focus:ring-2 focus:ring-[#A6432E]"
                   value={profileForm.fullName}
                   onChange={(e) =>
@@ -446,9 +459,9 @@ export default function InfluencerProfile() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#2B1D14]/70 mb-1">العنوان</label>
+                <label className="block text-xs font-semibold text-[#2B1D14]/70 mb-1">{tr("العنوان", "Address")}</label>
                 <input
-                  placeholder="العنوان"
+                  placeholder={tr("العنوان", "Address")}
                   className="w-full rounded-xl border border-[#2B1D14]/20 bg-white/80 px-4 py-2.5 text-sm text-[#2B1D14] focus:outline-none focus:ring-2 focus:ring-[#A6432E]"
                   value={profileForm.address}
                   onChange={(e) =>
@@ -457,9 +470,9 @@ export default function InfluencerProfile() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#2B1D14]/70 mb-1">البريد الإلكتروني</label>
+                <label className="block text-xs font-semibold text-[#2B1D14]/70 mb-1">{tr("البريد الإلكتروني", "Email address")}</label>
                 <input
-                  placeholder="البريد الإلكتروني"
+                  placeholder={tr("البريد الإلكتروني", "Email address")}
                   className="w-full rounded-xl border border-[#2B1D14]/20 bg-white/80 px-4 py-2.5 text-sm text-[#2B1D14] focus:outline-none focus:ring-2 focus:ring-[#A6432E]"
                   value={profileForm.email}
                   onChange={(e) =>
@@ -475,7 +488,7 @@ export default function InfluencerProfile() {
                 {updateProfileMutation.isPending ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
                 ) : (
-                  "حفظ التغييرات"
+                  tr("حفظ التغييرات", "Save changes")
                 )}
               </Button>
             </div>
@@ -489,7 +502,7 @@ export default function InfluencerProfile() {
           <div className="w-full max-w-lg rounded-[2rem] border border-[#2B1D14]/10 bg-[#F1E7D5] p-6 sm:p-8 shadow-2xl">
             <div className="mb-6 flex items-center justify-between border-b border-[#2B1D14]/10 pb-4">
               <h2 className="font-heading text-xl font-bold text-[#2B1D14]">
-                {isEditing ? "تعديل المنشور" : "نشر قصة جديدة"}
+                {isEditing ? t("تعديل المنشور") : tr("نشر قصة جديدة", "Publish a new story")}
               </h2>
               <button
                 onClick={closeModal}
@@ -507,7 +520,7 @@ export default function InfluencerProfile() {
             >
               <input
                 required
-                placeholder="عنوان المنشور"
+                placeholder={tr("عنوان المنشور", "Post title")}
                 className="w-full rounded-xl border border-[#2B1D14]/20 bg-white/80 px-4 py-2.5 text-sm text-[#2B1D14] focus:outline-none focus:ring-2 focus:ring-[#A6432E]"
                 value={formData.title}
                 onChange={(e) =>
@@ -517,33 +530,41 @@ export default function InfluencerProfile() {
               <PostImageUploader value={formData.imageUrl} onChange={(imageUrl) => setFormData({ ...formData, imageUrl })} />
               <input
                 type="url"
-                placeholder="أو ضع رابط صورة مباشر (اختياري)"
+                placeholder={t("أو ضع رابط صورة مباشر (اختياري)")}
                 className="w-full rounded-xl border border-[#2B1D14]/20 bg-white/80 px-4 py-2.5 text-sm text-[#2B1D14]"
                 value={formData.imageUrl.startsWith("/uploads/") ? "" : formData.imageUrl}
                 onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
               />
               <div className="grid grid-cols-2 gap-3">
-                <input
-                  placeholder="معرّف المنطقة (regionId)"
+                <select
                   className="w-full rounded-xl border border-[#2B1D14]/20 bg-white/80 px-4 py-2.5 text-sm text-[#2B1D14] focus:outline-none focus:ring-2 focus:ring-[#A6432E]"
                   value={formData.regionId}
                   onChange={(e) =>
                     setFormData({ ...formData, regionId: e.target.value })
                   }
-                />
-                <input
-                  placeholder="التصنيف (category)"
+                >
+                  <option value="">{t("اختر المحافظة (اختياري)")}</option>
+                  {regionList.map((region) => (
+                    <option key={region.id} value={region.id}>{localRegionName(region, language)}</option>
+                  ))}
+                </select>
+                <select
                   className="w-full rounded-xl border border-[#2B1D14]/20 bg-white/80 px-4 py-2.5 text-sm text-[#2B1D14] focus:outline-none focus:ring-2 focus:ring-[#A6432E]"
                   value={formData.category}
                   onChange={(e) =>
                     setFormData({ ...formData, category: e.target.value })
                   }
-                />
+                >
+                  <option value="">{t("اختر الفئة (اختياري)")}</option>
+                  {POST_CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>{t(cat)}</option>
+                  ))}
+                </select>
               </div>
               <textarea
                 required
                 rows={4}
-                placeholder="محتوى القصة أو المنشور..."
+                placeholder={tr("محتوى القصة أو المنشور...", "Story or post content...")}
                 className="w-full resize-none rounded-xl border border-[#2B1D14]/20 bg-white/80 px-4 py-2.5 text-sm text-[#2B1D14] focus:outline-none focus:ring-2 focus:ring-[#A6432E]"
                 value={formData.content}
                 onChange={(e) =>
@@ -558,9 +579,9 @@ export default function InfluencerProfile() {
                 {submitPostMutation.isPending ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
                 ) : isEditing ? (
-                  "حفظ التعديلات"
+                  t("حفظ التعديلات")
                 ) : (
-                  "نشر القصة الآن"
+                  tr("نشر القصة الآن", "Publish story now")
                 )}
               </Button>
             </form>

@@ -23,9 +23,10 @@ import {
   resolveImages,
 } from "@/data/localImages";
 import type { RegionDto, CityDto, PlaceDto } from "@/types/dtos";
+import { categoryLabel, cityDescription, cityName, placeDescription, placeName, regionDescription, regionHighlights, regionName } from "@/lib/localize";
 
 export default function RegionDetail() {
-  const { language } = useLanguage();
+  const { language, tr } = useLanguage();
   const params = useParams<{ id: string }>();
   const id = params?.id;
 
@@ -123,8 +124,8 @@ export default function RegionDetail() {
             href="/"
             className="inline-flex items-center gap-1.5 text-sm text-[#F1E7D5]/80 hover:text-[#F1E7D5] transition-colors mb-8 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] font-sans"
           >
-            <ArrowRight size={14} className="rotate-180" />
-            العودة للرئيسية
+            <ArrowRight size={14} className="rtl:rotate-180 ltr:rotate-180" />
+            {tr("العودة للرئيسية", "Back to home")}
           </Link>
 
           {regionLoading ? (
@@ -136,7 +137,7 @@ export default function RegionDetail() {
           ) : regionError ? (
             <div className="flex items-center gap-3 text-rose-400 font-sans">
               <AlertCircle size={20} />
-              <span>تعذر تحميل معلومات هذه المنطقة حالياً.</span>
+              <span>{tr("تعذر تحميل معلومات هذه المنطقة حالياً.", "Could not load this governorate right now.")}</span>
             </div>
           ) : region ? (
             <motion.div
@@ -146,21 +147,21 @@ export default function RegionDetail() {
             >
               <span className="flex items-center gap-1.5 text-xs tracking-[0.25em] text-[#C79A3E] font-semibold uppercase font-sans mb-3 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
                 <Compass size={13} />
-                استكشف
+                {tr("استكشف", "Explore")}
               </span>
               <h1 className="text-4xl lg:text-5xl font-bold text-[#F1E7D5] font-heading mb-2 drop-shadow-[0_3px_10px_rgba(0,0,0,0.95)]">
-                {(language === "en" ? region.name : region.nameArabic || region.name)}
+                {regionName(region, language)}
               </h1>
               <p className="text-[#F1E7D5]/70 text-sm mb-6 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] font-sans">
-                {region.name}
+                {language === "ar" ? regionName(region, "en") : region.nameArabic}
               </p>
               <p className="text-[#F1E7D5]/85 leading-relaxed max-w-2xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] font-sans">
-                {region.description}
+                {regionDescription(region, language)}
               </p>
 
-              {region.highlights && region.highlights.length > 0 && (
+              {regionHighlights(region, language).length > 0 && (
                 <div className="flex gap-2 flex-wrap mt-6">
-                  {region.highlights.map((h, idx) => (
+                  {regionHighlights(region, language).map((h, idx) => (
                     <span
                       key={idx}
                       className="text-xs font-semibold text-[#C79A3E] bg-[#C79A3E]/10 border border-[#C79A3E]/25 px-3 py-1 rounded-full font-sans"
@@ -172,7 +173,7 @@ export default function RegionDetail() {
               )}
             </motion.div>
           ) : (
-            <p className="text-[#F1E7D5]/60 font-sans">المنطقة المطلوبة غير موجودة.</p>
+            <p className="text-[#F1E7D5]/60 font-sans">{tr("المنطقة المطلوبة غير موجودة.", "The requested governorate was not found.")}</p>
           )}
         </div>
 
@@ -182,9 +183,9 @@ export default function RegionDetail() {
               type="button"
               onClick={showPreviousHeroImage}
               className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#F1E7D5]/30 bg-[#2B1D14]/30 text-[#F1E7D5]/80 transition hover:border-[#C79A3E]/70 hover:bg-[#2B1D14]/55 hover:text-[#F1E7D5] focus:outline-none"
-              aria-label="الصورة السابقة"
+              aria-label={tr("الصورة السابقة", "Previous image")}
             >
-              <ChevronRight size={16} />
+              <ChevronRight size={16} className="ltr:rotate-180" />
             </button>
             <div className="flex items-center gap-2">
               {heroImages.map((image, index) => (
@@ -197,7 +198,7 @@ export default function RegionDetail() {
                       ? "w-7 bg-[#C79A3E]"
                       : "w-2 bg-[#F1E7D5]/60 hover:bg-[#F1E7D5]"
                   }`}
-                  aria-label={`عرض الصورة ${index + 1}`}
+                  aria-label={`${tr("عرض الصورة", "Show image")} ${index + 1}`}
                 />
               ))}
             </div>
@@ -205,9 +206,9 @@ export default function RegionDetail() {
               type="button"
               onClick={showNextHeroImage}
               className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#F1E7D5]/30 bg-[#2B1D14]/30 text-[#F1E7D5]/80 transition hover:border-[#C79A3E]/70 hover:bg-[#2B1D14]/55 hover:text-[#F1E7D5] focus:outline-none"
-              aria-label="الصورة التالية"
+              aria-label={tr("الصورة التالية", "Next image")}
             >
-              <ChevronLeft size={16} />
+              <ChevronLeft size={16} className="ltr:rotate-180" />
             </button>
           </div>
         )}
@@ -222,10 +223,10 @@ export default function RegionDetail() {
                 <div className="mb-8">
                   <span className="flex items-center gap-1.5 text-xs tracking-[0.25em] text-[#C79A3E] font-semibold uppercase font-sans mb-2">
                     <MapPin size={13} />
-                    المدن في المحافظة
+                    {tr("المدن في المحافظة", "Cities in the governorate")}
                   </span>
                   <h2 className="text-2xl lg:text-3xl font-bold text-[#2B1D14] font-heading">
-                    المدن الرئيسية المرتبطة بهذه المحافظة
+                    {tr("المدن الرئيسية المرتبطة بهذه المحافظة", "Main cities of this governorate")}
                   </h2>
                 </div>
 
@@ -257,21 +258,21 @@ export default function RegionDetail() {
                                   city.id
                                 )
                               }
-                              alt={(language === "en" ? city.name : city.nameArabic || city.name)}
+                              alt={cityName(city, language)}
                               className="h-44 w-full object-cover transition duration-500 group-hover:scale-105"
                             />
                             <div className="p-4">
                               <p className="text-xs font-semibold text-[#C79A3E] font-sans">
-                                مدينة
+                                {tr("مدينة", "City")}
                               </p>
                               <h3 className="mt-1 text-lg font-bold text-[#2B1D14] font-heading">
-                                {(language === "en" ? city.name : city.nameArabic || city.name)}
+                                {cityName(city, language)}
                               </h3>
                               <p className="mt-2 text-sm text-[#2B1D14]/70 line-clamp-3 font-sans">
-                                {city.description}
+                                {cityDescription(city, language)}
                               </p>
                               <div className="mt-3 text-xs text-[#2B1D14]/60 font-sans">
-                                {city.places?.length ?? 0} مكان مرتبط
+                                {city.places?.length ?? 0} {tr("مكان مرتبط", "linked places")}
                               </div>
                             </div>
                           </div>
@@ -281,7 +282,7 @@ export default function RegionDetail() {
                   </div>
                 ) : (
                   <p className="text-[#2B1D14]/50 text-sm font-sans">
-                    لا توجد مدن مضافة لهذه المنطقة بعد.
+                    {tr("لا توجد مدن مضافة لهذه المنطقة بعد.", "No cities have been added to this governorate yet.")}
                   </p>
                 )}
               </div>
@@ -291,10 +292,10 @@ export default function RegionDetail() {
                 <div className="mb-8">
                   <span className="flex items-center gap-1.5 text-xs tracking-[0.25em] text-[#C79A3E] font-semibold uppercase font-sans mb-2">
                     <MapPin size={13} />
-                    أماكن تستحق الزيارة
+                    {tr("أماكن تستحق الزيارة", "Places worth visiting")}
                   </span>
                   <h2 className="text-2xl lg:text-3xl font-bold text-[#2B1D14] font-heading">
-                    اضغط على أي صورة لتتعرف عليها أكثر
+                    {tr("اضغط على أي صورة لتتعرف عليها أكثر", "Tap any card to learn more")}
                   </h2>
                 </div>
 
@@ -320,16 +321,16 @@ export default function RegionDetail() {
                             placeImages,
                             place.id
                           )}
-                          title={(language === "en" ? place.name : place.nameArabic || place.name)}
-                          description={place.description}
-                          tag={place.category}
+                          title={placeName(place, language)}
+                          description={placeDescription(place, language)}
+                          tag={categoryLabel(place.category, language)}
                         />
                       </motion.div>
                     ))}
                   </div>
                 ) : (
                   <p className="text-[#2B1D14]/50 text-sm font-sans">
-                    لا توجد أماكن مضافة لهذه المنطقة بعد.
+                    {tr("لا توجد أماكن مضافة لهذه المنطقة بعد.", "No places have been added to this governorate yet.")}
                   </p>
                 )}
               </div>
@@ -341,14 +342,14 @@ export default function RegionDetail() {
           {/* Navigation Footer */}
           <section className="py-14 text-center">
             <p className="text-[#2B1D14]/60 text-sm mb-4 font-sans">
-              هل ترغب باستكشاف منطقة أخرى؟
+              {tr("هل ترغب باستكشاف منطقة أخرى؟", "Want to explore another governorate?")}
             </p>
             <Link
               href="/"
               className="inline-flex items-center gap-1.5 text-sm font-bold text-[#A6432E] hover:opacity-70 transition-opacity font-sans"
             >
-              العودة لخريطة سوريا
-              <ArrowRight size={14} className="rotate-180" />
+              {tr("العودة لخريطة سوريا", "Back to the map of Syria")}
+              <ArrowRight size={14} className="rtl:rotate-180 ltr:rotate-180" />
             </Link>
           </section>
         </>
