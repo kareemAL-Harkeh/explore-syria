@@ -18,9 +18,8 @@ import { OrnamentalMotif, MotifDivider } from "@/components/OrnamentalMotif";
 import { EraTimeline } from "@/components/EraTimeline";
 import { CraftShowcase } from "@/components/CraftShowcase";
 import { TravelerVoices } from "@/components/TravelerVoices";
-import { ScrollytellingSection } from "@/components/scrollytelling/ScrollytellingSection";
 import { SeasonalRecommendations } from "@/components/SeasonalRecommendations";
-import type { HeroStoryDto, SeasonalRecommendationDto } from "@/types/dtos";
+import type { SeasonalRecommendationDto } from "@/types/dtos";
 import { apiClient } from "@/lib/apiClient";
 import { resolveImages, regionImages } from "@/data/localImages";
 import { Link, useLocation } from "wouter";
@@ -41,9 +40,6 @@ export default function Home() {
     queryKey: ["/api/regions"],
   });
 
-  const { data: heroStories = [] } = useQuery<HeroStoryDto[]>({
-    queryKey: ["api", "content", "hero-stories"],
-  });
   const { data: summerRecommendations = [] } = useQuery<
     SeasonalRecommendationDto[]
   >({
@@ -70,20 +66,6 @@ export default function Home() {
 
   // Derived memoized states for computational performance
   const featuredRegions = useMemo(() => regions.slice(0, 4), [regions]);
-
-  // Stable reference: a new array on every render would make the GSAP hero rebuild its pin
-  // (and jump the scroll position) each time anything on this page re-rendered.
-  const stories = useMemo(
-    () =>
-      heroStories.map((story) => ({
-        ...story,
-        title: t(story.title),
-        description: t(story.description),
-        imageUrl: story.imageUrl ?? undefined,
-      })),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [heroStories, language],
-  );
 
   const featuredRegion = useMemo(() => {
     if (!featuredRegions.length) return undefined;
@@ -135,13 +117,8 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-[#F1E7D5]" dir={direction}>
       <main>
-        {/* ---------- NEW: GSAP scrollytelling intro — sits above the original hero, nothing removed below ---------- */}
-        {heroStories.length > 0 && (
-          <ScrollytellingSection stories={stories} />
-        )}
-
         {/* ---------- HERO — a courtyard, not a banner ---------- */}
-        <section className="relative -mt-px overflow-hidden bg-[#2B1D14] py-16 lg:py-24">
+        <section className="relative overflow-hidden bg-[#2B1D14] py-16 lg:py-24">
           {/* Ambient rotating khatam star, oversized and faint — the signature motif */}
           <div className="absolute -top-1/4 left-1/2 -translate-x-1/2 opacity-[0.07] text-[#C79A3E] pointer-events-none">
             <OrnamentalMotif size={900} spin />
