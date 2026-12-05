@@ -37,17 +37,21 @@ public class SocialAndContentEntityTests
     }
 
     [Fact]
-    public void SiteContent_RequiresSeasonForSeasonalRecommendation()
+    public void SiteContent_RequiresSeason()
     {
         Assert.Throws<ArgumentException>(() => new SiteContent(
-            "SeasonalRecommendation", "Destination", "Description", "Tag", null, null,
+            "Destination", "Description", "Tag", null,
             null, null, 1, true));
     }
 
     [Fact]
-    public void SiteContent_RejectsUnknownContentType()
+    public void SiteContent_IsAlwaysASeasonalRecommendation()
     {
-        Assert.Throws<ArgumentException>(() => new SiteContent(
-            "Unknown", "Title", "Description", null, null, null, null, null, 0, true));
+        var item = new SiteContent(
+            "Destination", "Description", "Tag", null,
+            "summer", "latakia", 1, true);
+
+        Assert.Equal("SeasonalRecommendation", item.ContentType);
+        Assert.Equal("summer", item.Season);
     }
 }

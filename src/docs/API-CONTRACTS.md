@@ -1,72 +1,146 @@
 # Explore Syria – API Contracts
 
-This document records the API surface currently implemented by the ASP.NET Core controllers. The controllers and their request/response DTOs remain the source of truth; this file is a human-readable contract, not a replacement for OpenAPI.
+This document summarizes the API routes currently implemented by the ASP.NET Core controllers. Controller actions and request/response DTOs are the source of truth. In Development, use the generated OpenAPI document at `/openapi` and Scalar at `/scalar` for the full schemas.
 
-Base path: `/api`
+**Base path:** `/api`
 
-## Public read endpoints
+## Public discovery endpoints
+
+| Method | Route | Access | Purpose |
+|---|---|---|---|
+| GET | `/regions` | Public | List regions |
+| GET | `/regions/{id}` | Public | Get one region |
+| GET | `/cities` | Public | List cities |
+| GET | `/cities/{id}` | Public | Get one city |
+| GET | `/cities/region/{regionId}` | Public | List cities in a region |
+| GET | `/places` | Public | Search/filter/paginate places using `GetPlacesQuery` |
+| GET | `/places/{id}` | Public | Get one place |
+| GET | `/places/region/{regionId}` | Public | List places in a region |
+| GET | `/cities/{cityId}/hotels` | Public | List hotels in a city |
+| GET | `/cities/{cityId}/car-rentals` | Public | List car rentals in a city |
+| GET | `/posts?page={page}&pageSize={pageSize}` | Public | List posts; authenticated requests can include the current user's like state |
+| GET | `/content/seasonal-recommendations?season=summer` | Public | List published summer recommendations |
+| GET | `/content/seasonal-recommendations?season=winter` | Public | List published winter recommendations |
+
+`GET /places` uses the query properties defined by `GetPlacesQuery`, including search, city/region/category filters, sorting and pagination. Check that query type or the generated OpenAPI schema for exact property names.
+
+## Authentication and CSRF
+
+Browser authentication uses a signed JWT in the `explore_syria_auth` cookie. The cookie is `HttpOnly`; the login response returns user information, **not the JWT**.
+
+| Method | Route | Access | Purpose |
+|---|---|---|---|
+| GET | `/auth/csrf` | Anonymous | Issues the readable `XSRF-TOKEN` cookie |
+| POST | `/auth/register` | Anonymous + CSRF | Register a regular user |
+| POST | `/auth/login` | Anonymous + CSRF | Authenticate and set the HttpOnly auth cookie |
+| POST | `/auth/logout` | Anonymous | Clear the auth cookie |
+| GET | `/auth/me` | Authenticated | Return the current authenticated user |
+
+Typical successful login response:
+
+```json
+{
+  "userId": "user-id",
+  "fullName": "User Name",
+  "role": "User"
+}
+```
+
+The response intentionally contains no access token.
+
+Unsafe browser requests protected by the cookie session require the double-submit CSRF pair: the `XSRF-TOKEN` cookie and matching `X-XSRF-TOKEN` request header. The Axios client obtains the token from `/auth/csrf` before its first unsafe request. Trusted non-browser clients may use the supported Bearer-token flow.
+
+## User profiles and follows
+
+All routes in this section require authentication.
 
 | Method | Route | Purpose |
 |---|---|---|
-| GET | `/regions` | List regions with their related data as returned by `RegionDto` |
-| GET | `/regions/{id}` | Get one region |
-| GET | `/cities` | List cities |
-| GET | `/cities/{id}` | Get one city; city response includes places |
-| GET | `/cities/region/{regionId}` | List cities in a region |
-| GET | `/places` | Filter and paginate places using `GetPlacesQuery` (`searchTerm`, `cityId`, `regionId`, `category`, sorting and pagination) |
-| GET | `/places/{id}` | Get one place with city and region names |
-| GET | `/places/region/{regionId}` | List places in a region |
-| GET | `/cities/{cityId}/hotels` | List hotels for a city |
-| GET | `/cities/{cityId}/car-rentals` | List car-rental providers for a city |
-| GET | `/posts` | List posts |
+| GET | `/users/{id}` | Get a user profile; `me` resolves to the current user |
+| PATCH | `/users/{id}` | Update own profile; Admin may update another user's profile |
+| GET | `/users/{id}/follow` | Get follow status, follower count and following count |
+| POST | `/users/{id}/follow` | Follow a user |
+| DELETE | `/users/{id}/follow` | Unfollow a user |
 
-## Authentication
+A regular user may update only their own profile. The API hides another user's email from non-admin viewers. A user cannot follow themselves; duplicate follows are avoided.
 
-| Method | Route | Access |
+## Posts, likes, comments and reports
+
+| Method | Route | Access | Purpose |
+|---|---|---|---|
+| GET | `/posts` | Public | List posts |
+| POST | `/posts` | Admin or Influencer | Create a post |
+| PUT | `/posts/{id}` | Admin or Influencer | Update a post; ownership/role rules are enforced by the command handler |
+| DELETE | `/posts/{id}` | Admin or Influencer | Delete a post; ownership/role rules are enforced by the command handler |
+| POST | `/posts/{id}/comments` | Authenticated | Add a comment |
+| POST | `/posts/{id}/like` | Authenticated | Toggle the current user's like |
+| DELETE | `/posts/{id}/comments/{commentId}` | Authenticated | Delete a comment subject to ownership/admin rules |
+| POST | `/posts/{postId}/reports` | Authenticated | Submit a report against another user's post |
+
+A report accepts `reason` and optional `details`. Supported reason codes are `Spam`, `Harassment`, `FalseInformation`, `InappropriateContent`, `Copyright` and `Other`. The API rejects self-reports, duplicate reports by the same reporter for the same post, invalid reasons and details longer than 1,000 characters.
+
+## Image uploads
+
+| Method | Route | Access | Purpose |
+|---|---|---|---|
+| POST | `/uploads/post-image` | Admin or Influencer | Upload a post image as multipart form data using the field name `file` |
+
+The upload accepts JPEG, PNG or WebP images up to 5 MB. The server validates the file signature, generates its own filename and stores it under `wwwroot/uploads/posts`. The response includes a relative `imageUrl`, `fileName` and `uploadedBy`.
+
+The current implementation uses local disk storage. Production deployments with ephemeral containers/serverless filesystems must use persistent storage or object storage.
+
+## Admin endpoints
+
+All routes in this section require the `Admin` role unless otherwise noted.
+
+| Method | Route | Purpose |
 |---|---|---|
-| POST | `/auth/register` | Anonymous |
-| POST | `/auth/login` | Anonymous; returns a JWT in the current implementation |
-| GET | `/auth/me` | Authenticated |
+| POST / PUT / DELETE | `/regions` and `/regions/{id}` | Manage regions |
+| POST / PUT / DELETE | `/cities` and `/cities/{id}` | Manage cities |
+| POST / PUT / DELETE | `/places` and `/places/{id}` | Manage places |
+| POST / PUT / DELETE | `/hotels` and `/hotels/{id}` | Manage hotels |
+| POST / PUT / DELETE | `/car-rentals` and `/car-rentals/{id}` | Manage car-rental providers |
+| GET | `/admin/users` | List users |
+| GET / PATCH / DELETE | `/admin/users/{id}` | Read, update or delete a user |
+| PATCH | `/admin/users/{id}/role` | Change a user's role |
+| GET | `/admin/content` | List seasonal recommendation records |
+| POST | `/admin/content` | Create a seasonal recommendation |
+| PUT | `/admin/content/{id}` | Update a seasonal recommendation |
+| DELETE | `/admin/content/{id}` | Delete a seasonal recommendation |
+| GET | `/admin/reports?status=Pending` | List reports; supports `Pending`, `Reviewed`, `Dismissed` or `All` |
+| PATCH | `/admin/reports/{id}` | Set report status to `Reviewed` or `Dismissed` |
 
-## Authenticated profile endpoint
+The content request supports `title`, `description`, optional `tag`, `imageUrl`, `season` (`summer` or `winter`), optional `regionId`, `sortOrder` and `isPublished`. `contentType` is no longer accepted: all records managed by this endpoint are seasonal recommendations.
 
-| Method | Route | Access |
-|---|---|---|
-| GET / PATCH | `/users/{id}` or `/users/me` | Authenticated; users can update their own profile, Admin can update others |
+## Homepage content scope
 
-## Admin / authenticated write endpoints
+Homepage Hero Stories are intentionally retired and are not part of the current application contract. The following have been removed:
+- The static `heroStories.ts` data file.
+- The `GET /api/content/hero-stories` endpoint.
+- Hero Story choices and fields in Admin → Content.
+- Hero Story seed records and the corresponding TypeScript DTO.
 
-| Method | Route | Access |
-|---|---|---|
-| POST / PUT / DELETE | `/regions` and `/regions/{id}` | Admin |
-| POST / PUT / DELETE | `/cities` and `/cities/{id}` | Admin |
-| POST / PUT / DELETE | `/places` and `/places/{id}` | Admin |
-| POST / PUT / DELETE | `/hotels` and `/hotels/{id}` | Admin |
-| POST / PUT / DELETE | `/car-rentals` and `/car-rentals/{id}` | Admin |
-| POST / PUT / DELETE | `/posts` and `/posts/{id}` | Admin or Influencer (controller policy) |
-| POST | `/posts/{id}/comments` | Authenticated |
-| POST | `/posts/{id}/like` | Authenticated |
-| DELETE | `/posts/{id}/comments/{commentId}` | Authenticated; ownership rules enforced by handler/domain path |
-| PATCH | `/users/{id}` | Authenticated |
-| GET / PATCH / DELETE | `/admin/users` and `/admin/users/{id}` | Admin |
-| PATCH | `/admin/users/{id}/role` | Admin |
+Seasonal recommendations remain database-managed and are displayed on the homepage.
 
-## Place response fields used by the frontend
+## Frontend/backend contract maintenance
 
-`PlaceDto` currently contains: `id`, `cityId`, optional region/city names and IDs, `name`, `nameArabic`, `description`, `category`, optional `imageUrl`, optional `latitude`, and optional `longitude`.
-
-The new `/places/:id` frontend route consumes the existing `GET /api/places/{id}` endpoint. The places map uses coordinates only when both latitude and longitude are present; it does not fabricate coordinates.
-
-## Frontend contract maintenance
-
-- Keep TypeScript DTOs in `frontend/client/src/types/dtos.ts` aligned with backend DTOs in `Explorer.Application/Mappings/MappingExtensions.cs`.
-- Keep query parameter names aligned with `GetPlacesQuery` and `GetPlacesQueryHandler`.
-- When changing an endpoint, update this document and add/update a frontend or backend test.
-- OpenAPI is exposed in Development at `/openapi` and Scalar at `/scalar`.
+- Keep frontend DTOs in `src/frontend/client/src/types/dtos.ts` aligned with backend response shapes.
+- Keep this document aligned with controller routes and request records.
+- When changing a route or DTO, update/add a test and check the Development OpenAPI document.
+- Do not document the JWT as a JSON login response value; it is set as an HttpOnly cookie.
 
 ## Test commands
 
-- Frontend: run `npm ci`, then `npm test` and `npm run check` from `frontend/`.
-- Backend domain tests: run `dotnet test Interactive-Map-Explorer-main.sln` from the repository root.
+From `src/frontend/`:
 
-The added backend test project currently covers Place entity construction, identifier/category normalization and geographic coordinate validation. API authorization and repository integration tests remain a required next step.
+```bash
+npm ci
+npm run check
+npm test
+```
+
+From `src/backend/`:
+
+```bash
+dotnet test Explorer.Tests/Explorer.Tests.csproj
+```

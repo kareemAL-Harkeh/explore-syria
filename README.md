@@ -1,178 +1,199 @@
-# 🗺️ Explore Syria
+# Explore Syria
 
-**Our goal is to become the leading tourist guide to Syria and its civilizations — and the first reference for every visitor.**
+Explore Syria is an interactive tourism platform for discovering Syria's governorates, cities, landmarks, accommodation and local creators. The interface supports Arabic (RTL) and English (LTR).
 
-Explore Syria is an interactive tourism platform that introduces visitors to Syria's governorates, cities and landmarks, from ancient heritage sites to living traditions. Every city comes with an interactive map, hotels and car rentals, while a community of local creators shares their own stories and tips.
+## Features
 
-> The interface supports Arabic (RTL) and English (LTR), with a persistent language switch in the main navigation. The API is documented with OpenAPI and can be explored from the browser during development.
+### Visitors
+- Interactive Syria map and governorate/city discovery.
+- Places directory with search, filters, map/list views and place detail pages.
+- Hotels and car rentals by city.
+- Database-managed summer and winter destination recommendations.
+- Traditional crafts and traveler/community content.
 
----
+### Registered users
+- Registration and login using an HttpOnly authentication cookie.
+- User profiles.
+- Posts, likes and comments.
+- Follow/unfollow creators.
+- Post reporting.
 
-## 🌍 Vision
+### Admin
+- Manage regions, cities, places, hotels and car rentals.
+- Manage users and roles (`User`, `Influencer`, `Admin`).
+- Manage seasonal recommendations.
+- Review and dismiss post reports.
 
-Syria is home to some of the oldest continuously inhabited cities on Earth and to civilizations that shaped human history. Explore Syria aims to give every visitor, whether a traveler planning a trip or someone curious about the country's heritage, one trustworthy place to discover where to go, what to see, and how to get there.
+> Homepage Hero Stories have been retired. The old static data file, API endpoint, Admin content option and seeded HeroStory records are removed. Seasonal recommendations remain supported.
 
----
-
-## ✨ Features
-
-**For visitors**
-- Home page with visual storytelling (scrollytelling) and seasonal recommendations.
-- Browse governorates and cities, with an interactive map for each city.
-- **Places** page: search and filter by city and category, switch between list and map view, and open a details page for each place.
-- Hotels and car-rental providers for every city, with contact actions.
-- Pages dedicated to traditional crafts.
-
-**For registered users**
-- Sign up and sign in (JWT authentication).
-- Posts, likes and comments, plus profile pages for content creators.
-
-**For administrators** (`/admin`)
-- Manage regions, cities, places, hotels, car rentals and users.
-- Assign user roles (`User` / `Influencer` / `Admin`).
-
----
-
-## 🧱 Tech Stack
+## Tech stack
 
 | Layer | Technologies |
 |---|---|
-| Frontend | React 18 · TypeScript · Vite 7 · Tailwind CSS 3 · wouter · TanStack Query · Framer Motion · GSAP · Leaflet |
-| Backend | ASP.NET Core (.NET 10) · Clean Architecture · MediatR (CQRS) · FluentValidation · EF Core 10 · ASP.NET Identity · JWT |
-| Database | PostgreSQL 17 (Docker) |
-| Testing | Vitest (frontend) · xUnit (backend) |
+| Frontend | React 18, TypeScript, Vite 7, Tailwind CSS, TanStack Query, wouter |
+| Backend | ASP.NET Core / .NET 10, Clean Architecture, MediatR, FluentValidation, EF Core, ASP.NET Identity |
+| Database | PostgreSQL 17 |
+| Authentication | JWT in an HttpOnly cookie for browser sessions; CSRF protection for unsafe cookie-authenticated requests |
+| Tests | Vitest (frontend), xUnit (backend) |
 
----
+## Repository structure
 
-## 📁 Project Structure
-
+```text
+explore-syria/
+├── README.md
+└── src/
+    ├── .env.example
+    ├── docker-compose.yml
+    ├── backend/
+    │   ├── Explorer.Api/
+    │   ├── Explorer.Application/
+    │   ├── Explorer.Domain/
+    │   ├── Explorer.Infrastructure/
+    │   ├── Explorer.Tests/
+    │   └── Interactive-Map-Explorer-main.sln
+    ├── frontend/
+    │   ├── package.json
+    │   └── client/src/
+    └── docs/
 ```
-Interactive-Map-Explorer-main/
-├─ backend/
-│  ├─ Explorer.Api/             Controllers, Program.cs, middleware
-│  ├─ Explorer.Application/     Commands / queries / validators (MediatR)
-│  ├─ Explorer.Domain/          Entities, business rules, repository interfaces
-│  ├─ Explorer.Infrastructure/  EF Core, migrations, Identity, JWT
-│  └─ Explorer.Tests/           xUnit tests
-├─ frontend/
-│  └─ client/src/               pages · components · hooks · lib · data
-├─ docs/                        API contracts, security review, content plan
-├─ docker-compose.yml           Local PostgreSQL
-└─ .env.example                 Template for secrets and configuration
-```
 
----
+## Requirements
 
-## 🚀 Getting Started
+- .NET SDK 10
+- Node.js 20 or newer
+- Docker Desktop (or a local PostgreSQL 17 instance)
 
-**Requirements:** .NET SDK 10 · Node.js 20+ · Docker (or a local PostgreSQL installation).
+## Local development
 
-### 1) Configure secrets
+Run the following commands from the repository root unless a different directory is shown.
+
+### 1. Configure environment variables
+
 ```bash
-cd Interactive-Map-Explorer-main
-cp .env.example .env        # Windows: copy .env.example .env
+cd src
+cp .env.example .env
 ```
-Open `.env` and set the values, most importantly:
 
-| Variable | Description |
-|---|---|
-| `POSTGRES_PASSWORD` | Database password |
-| `ConnectionStrings__Default` | Connection string (same password as above) |
-| `Jwt__Key` | Random signing key, at least 32 characters |
-| `AdminSeed__Email` / `AdminSeed__Password` | The first admin account |
+On Windows PowerShell:
 
-Generate a JWT key in PowerShell:
+```powershell
+cd src
+Copy-Item .env.example .env
+```
+
+Edit `src/.env` and set at least:
+
+- `POSTGRES_PASSWORD`
+- `ConnectionStrings__Default` (use the same database password)
+- `Jwt__Key` (a unique random signing key of at least 32 characters)
+- `AdminSeed__Email`
+- `AdminSeed__Password`
+
+Generate a signing key in PowerShell:
+
 ```powershell
 [Convert]::ToBase64String([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(48))
 ```
-> ⚠️ `.env` is git-ignored. Never commit or share it. Avoid the characters `$` and `#` inside values.
 
-### 2) Start the database
+Never commit `.env` or share real credentials.
+
+### 2. Start PostgreSQL
+
+From `src/`:
+
 ```bash
 docker compose up -d
 ```
 
-### 3) Run the backend
-```bash
-cd backend
-dotnet run --project Explorer.Api
-```
-- API: `http://localhost:5269`
-- API reference (development only): `http://localhost:5269/scalar`
-- In Development, migrations are applied automatically and the first admin account is created.
+To stop it:
 
-### 4) Run the frontend
 ```bash
-cd frontend
+docker compose down
+```
+
+### 3. Start the backend
+
+Open a terminal:
+
+```bash
+cd src/backend
+dotnet run --project Explorer.Api --urls http://localhost:5269
+```
+
+The API is available at `http://localhost:5269`. In Development, OpenAPI and Scalar are available at `/openapi` and `/scalar`. Database migrations are applied automatically in Development.
+
+### 4. Start the frontend
+
+Open a second terminal:
+
+```bash
+cd src/frontend
 npm ci
 npm run dev
 ```
-- Site: `http://localhost:5173` (requests to `/api` are proxied to port `5269`).
 
----
+The Vite development server is normally available at `http://localhost:5173`. The frontend uses the `/api` path and the Vite development proxy to reach the backend on port `5269`.
 
-## 🧪 Testing
+### Alternative: start the backend through the frontend package scripts
+
+From `src/frontend/`:
 
 ```bash
-# Frontend
-cd frontend
-npm test            # Vitest
-npm run check       # TypeScript
-
-# Backend
-cd backend
-dotnet test
+npm run backend:dev
 ```
 
----
+This runs `dotnet watch` for the API. Keep the frontend Vite server running in a separate terminal with `npm run dev`.
 
-## 🌐 Deployment
+## Tests and checks
 
-All settings are provided through environment variables (`Section__Key` format):
+Frontend, from `src/frontend/`:
 
-| Variable | Notes |
-|---|---|
-| `ConnectionStrings__Default` | **Required** |
-| `Jwt__Key` | **Required**, at least 32 characters |
-| `AdminSeed__Email`, `AdminSeed__Password` | **Required** to create the first admin (no admin is created without them) |
-| `Database__AutoMigrate=true` | Apply migrations at startup (off by default in production) |
-| `Cors__AllowedOrigins__0` | Only if the frontend is served from a different origin |
-| `ForwardedHeaders__Enabled=true` | When running behind a reverse proxy, so rate limiting sees real client IPs |
-| `VITE_API_BASE_URL` | Frontend build-time setting, if the API is on another domain |
-
-Build and serve the frontend and API from a single server:
 ```bash
-cd frontend
-npm run build:client     # output: frontend/dist/public
-npm start                # API + frontend on http://localhost:5269
+npm ci
+npm run check
+npm test
 ```
 
----
+Backend, from `src/backend/`:
 
-## 🔐 Security Overview
+```bash
+dotnet test Explorer.Tests/Explorer.Tests.csproj
+```
 
-- Public registration always creates a regular `User`; only an admin can change roles.
-- Login is rate-limited, and accounts lock for 15 minutes after 5 failed attempts.
-- Tokens expire after 24 hours and are rejected immediately if the user is deleted, locked out, or their role changes.
-- No secrets in the codebase: use `.env`, user-secrets, or environment variables.
-- Browser security headers and a Content Security Policy in production.
-- Details and remaining work: [`src/docs/SECURITY-REVIEW.md`](src/docs/SECURITY-REVIEW.md).
+## Database migrations
 
----
+From `src/backend/`:
 
-## 📚 Documentation
+```bash
+dotnet ef database update --project Explorer.Infrastructure --startup-project Explorer.Api
+```
 
-| File | Contents |
-|---|---|
-| [`src/docs/API-CONTRACTS.md`](src/docs/API-CONTRACTS.md) | All API endpoints |
-| [`src/docs/SECURITY-REVIEW.md`](src/docs/SECURITY-REVIEW.md) | Security notes |
-| [`src/docs/CONTENT-DATA-PLAN.md`](src/docs/CONTENT-DATA-PLAN.md) | Plan for moving editorial content from the frontend into the database |
-| [`src/docs/LANGUAGE-SUPPORT.md`](src/docs/LANGUAGE-SUPPORT.md) | Arabic / English language switching and localization coverage |
-| [`src/docs/IMPROVEMENT-PASS-1.md`](src/docs/IMPROVEMENT-PASS-1.md) | Improvement log |
+Ensure the .NET 10 SDK, EF Core CLI tool and database connection string are configured.
 
----
+## Production build
 
-## 👥 Developers
+From `src/frontend/`:
 
-- **Fadi-Habil17** — [@Fadi-Habil17](https://github.com/Fadi-Habil17)
-- **Kareem Al-Herkeh** — [@kareemAL-Harkeh](https://github.com/kareemAL-Harkeh)
+```bash
+npm ci
+npm run build
+npm start
+```
+
+`npm run build` builds the React client and publishes the API. `npm start` runs the API with SPA serving enabled. Configure production secrets through environment variables or a secret manager; do not rely on a committed `.env` file.
+
+## Important deployment notes
+
+- Browser authentication uses the `explore_syria_auth` HttpOnly cookie. The browser does not receive or store the JWT in localStorage.
+- Unsafe cookie-authenticated requests require the CSRF cookie/header pair (`XSRF-TOKEN` and `X-XSRF-TOKEN`).
+- The supported setup is same-origin (or the Vite development proxy). A separately hosted frontend requires a deliberate CORS and cross-origin CSRF-cookie design before deployment.
+- Uploaded post images are currently stored under the API's `wwwroot/uploads/posts`. Production hosts with ephemeral storage need a persistent volume or object storage.
+- In production, apply database migrations as a controlled deployment step. `Database__AutoMigrate=true` is an explicit opt-in.
+
+## Documentation
+
+- [API contracts](src/docs/API-CONTRACTS.md)
+- [Security review](src/docs/SECURITY-REVIEW.md)
+- [Content data plan](src/docs/CONTENT-DATA-PLAN.md)
+- [Language support](src/docs/LANGUAGE-SUPPORT.md)
+- [Remaining implementation notes](src/docs/REMAINING-IMPLEMENTATION.md)
