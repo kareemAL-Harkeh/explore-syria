@@ -28,7 +28,7 @@ export function UsersTab({ adminData }: AdminTabProps) {
                       </div>
                       <div className="flex flex-col gap-2 md:min-w-[200px]">
                         <Select
-                          value={user.userRole}
+                          value={user.role}
                           onValueChange={(role) =>
                             adminData.updateUserRole.mutate({
                               userId: user.id,

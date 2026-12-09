@@ -26,9 +26,27 @@ import { Link, useLocation } from "wouter";
 import type { RegionDto } from "@/types/dtos";
 import { useLanguage } from "@/lib/LanguageContext";
 import { regionDescription, regionName } from "@/lib/localize";
+import { useSeo } from "@/hooks/useSeo";
+import { SITE_NAME, buildTitle } from "@/lib/seo";
 
 export default function Home() {
   const { t, tr, direction, language } = useLanguage();
+  useSeo({
+    title: tr("استكشف سوريا | Discover Syria - العجائب القديمة والتراث الثقافي", "Discover Syria - Ancient wonders & cultural heritage"),
+    description: tr(
+      "استكشف مواقع التراث العالمي والمدن العريقة والمعالم السياحية في سوريا، وخطّط رحلتك بين دمشق وحلب وتدمر وغيرها.",
+      "Explore Syria's UNESCO World Heritage sites, ancient cities and rich cultural heritage. Plan your trip through Damascus, Aleppo, Palmyra and more.",
+    ),
+    path: "/",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: SITE_NAME,
+      url: window.location.origin,
+      inLanguage: ["ar", "en"],
+      potentialAction: { "@type": "SearchAction", target: `${window.location.origin}/search?q={search_term_string}`, "query-input": "required name=search_term_string" },
+    },
+  });
   const [, setLocation] = useLocation();
   const [selectedRegion] = useState<string | null>(null);
   const [featuredIndex, setFeaturedIndex] = useState<number>(0);

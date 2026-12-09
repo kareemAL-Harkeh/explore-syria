@@ -127,6 +127,9 @@ export default function AdminPage() {
     nameArabic: "",
     description: "",
     category: "general",
+    imageUrl: "",
+    latitude: "",
+    longitude: "",
   });
   const [hotelForm, setHotelForm] = useState({
     id: "",
@@ -140,6 +143,7 @@ export default function AdminPage() {
     pricePerNight: "",
     latitude: "",
     longitude: "",
+    imageUrl: "",
   });
   const [carRentalForm, setCarRentalForm] = useState({
     id: "",
@@ -191,6 +195,9 @@ export default function AdminPage() {
       nameArabic: data?.nameArabic || "",
       description: data?.description || "",
       category: data?.category || "general",
+      imageUrl: data?.imageUrl || "",
+      latitude: data?.latitude != null ? String(data.latitude) : "",
+      longitude: data?.longitude != null ? String(data.longitude) : "",
     });
     setPlaceModal({ open: true, mode, data });
   };
@@ -208,6 +215,7 @@ export default function AdminPage() {
       pricePerNight: String(data?.pricePerNight ?? ""),
       latitude: String(data?.geoLocation?.latitude ?? ""),
       longitude: String(data?.geoLocation?.longitude ?? ""),
+      imageUrl: data?.imageUrl || "",
     });
     setHotelModal({ open: true, mode, data });
   };
@@ -287,6 +295,9 @@ export default function AdminPage() {
         nameArabic: placeForm.nameArabic || placeForm.name,
         description: placeForm.description,
         category: placeForm.category,
+        imageUrl: placeForm.imageUrl.trim() || null,
+        latitude: placeForm.latitude.trim() === "" ? null : Number(placeForm.latitude),
+        longitude: placeForm.longitude.trim() === "" ? null : Number(placeForm.longitude),
       },
     });
     setPlaceModal({ open: false, mode: "add" });
@@ -295,9 +306,10 @@ export default function AdminPage() {
   const handleSaveHotel = async (e: React.FormEvent) => {
     e.preventDefault();
     await adminData.saveHotel.mutateAsync({
-      cityId: hotelForm.cityId,
+      isEdit: hotelModal.mode === "edit",
       data: {
-        id: hotelForm.id,
+        id: hotelModal.mode === "edit" ? hotelForm.id : undefined,
+        cityId: hotelForm.cityId,
         name: hotelForm.name,
         nameArabic: hotelForm.nameArabic || hotelForm.name,
         description: hotelForm.description,
@@ -305,10 +317,9 @@ export default function AdminPage() {
         address: hotelForm.address,
         phoneNumber: hotelForm.phoneNumber,
         pricePerNight: Number(hotelForm.pricePerNight),
-        geoLocation: {
-          latitude: Number(hotelForm.latitude),
-          longitude: Number(hotelForm.longitude),
-        },
+        latitude: Number(hotelForm.latitude),
+        longitude: Number(hotelForm.longitude),
+        imageUrl: hotelForm.imageUrl.trim() || null,
       },
     });
     setHotelModal({ open: false, mode: "add" });
@@ -317,21 +328,19 @@ export default function AdminPage() {
   const handleSaveCarRental = async (e: React.FormEvent) => {
     e.preventDefault();
     await adminData.saveCarRental.mutateAsync({
-      cityId: carRentalForm.cityId,
+      isEdit: carRentalModal.mode === "edit",
       data: {
-        id: carRentalForm.id,
+        id: carRentalModal.mode === "edit" ? carRentalForm.id : undefined,
+        cityId: carRentalForm.cityId,
         companyName: carRentalForm.companyName,
-        companyNameArabic:
-          carRentalForm.companyNameArabic || carRentalForm.companyName,
+        companyNameArabic: carRentalForm.companyNameArabic || carRentalForm.companyName,
         description: carRentalForm.description,
         address: carRentalForm.address,
         phoneNumber: carRentalForm.phoneNumber,
         dailyRateStartingFrom: Number(carRentalForm.dailyRateStartingFrom),
         hasDriverOption: carRentalForm.hasDriverOption,
-        geoLocation: {
-          latitude: Number(carRentalForm.latitude),
-          longitude: Number(carRentalForm.longitude),
-        },
+        latitude: Number(carRentalForm.latitude),
+        longitude: Number(carRentalForm.longitude),
       },
     });
     setCarRentalModal({ open: false, mode: "add" });

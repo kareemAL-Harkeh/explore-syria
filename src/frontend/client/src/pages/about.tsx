@@ -4,9 +4,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useLanguage } from "@/lib/LanguageContext";
+import { useSeo } from "@/hooks/useSeo";
+import { SITE_NAME, buildTitle } from "@/lib/seo";
 
 export default function AboutUs() {
   const { t, direction } = useLanguage();
+  useSeo({
+    title: buildTitle(t("من نحن"), SITE_NAME),
+    description: "A community platform bringing Syria's tourism treasures together, from Palmyra's columns to the alleys of Old Damascus. منصة مجتمعية تجمع كنوز سوريا السياحية.",
+    path: "/about",
+  });
   // مصفوفة القيم الأساسية (Core Values)
   const coreValues = [
     {

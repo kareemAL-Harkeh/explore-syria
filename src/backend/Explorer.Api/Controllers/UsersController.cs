@@ -25,10 +25,13 @@ public class UsersController : ControllerBase
     private readonly ITokenService _tokenService;
     private readonly JwtOptions _jwtOptions;
     private readonly IWebHostEnvironment _environment;
+    private readonly NotificationService _notifications;
 
     public UsersController(IMediator mediator, ExplorerDbContext db, UserManager<ApplicationUser> userManager,
-        ITokenService tokenService, JwtOptions jwtOptions, IWebHostEnvironment environment)
+        ITokenService tokenService, JwtOptions jwtOptions, IWebHostEnvironment environment,
+        NotificationService notifications)
     {
+        _notifications = notifications;
         _mediator = mediator;
         _db = db;
         _userManager = userManager;
@@ -49,7 +52,7 @@ public class UsersController : ControllerBase
 
         var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (!User.IsInRole(ApplicationRoles.Admin) && !string.Equals(currentUserId, user.Id, StringComparison.Ordinal))
-            user = user with { Email = string.Empty };
+            user = user with { Email = string.Empty, Address = null };
         return Ok(user);
     }
 
@@ -111,6 +114,9 @@ public class UsersController : ControllerBase
         {
             _db.UserFollows.Add(new UserFollow(currentUserId, id));
             await _db.SaveChangesAsync(cancellationToken);
+
+            var actorName = User.FindFirstValue("FullName") ?? User.FindFirstValue(ClaimTypes.Name) ?? "مستخدم مستكشف";
+            await _notifications.NotifyFollowedAsync(id, currentUserId, actorName, cancellationToken);
         }
         var count = await _db.UserFollows.CountAsync(x => x.FollowedId == id, cancellationToken);
         return Ok(new { isFollowing = true, followers = count });

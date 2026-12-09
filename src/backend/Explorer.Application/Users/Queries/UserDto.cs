@@ -5,5 +5,6 @@ public record UserDto(
     string Email,
     string FullName,
     string UserRole,
-    DateTime CreatedAt
+    DateTime CreatedAt,
+    string? Address = null
 );

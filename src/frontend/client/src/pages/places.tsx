@@ -7,6 +7,9 @@ import { apiClient } from "@/lib/apiClient";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PlacesMap } from "@/components/PlacesMap";
+import { FavoriteButton } from "@/components/FavoriteButton";
+import { useSeo } from "@/hooks/useSeo";
+import { SITE_NAME } from "@/lib/seo";
 import { resolveImage } from "@/data/localImages";
 import {
   Select,
@@ -67,6 +70,15 @@ export default function Places() {
   };
 
   const places = data?.items ?? [];
+
+  useSeo({
+    title: `${tr("الأماكن السياحية في سوريا", "Places to visit in Syria")} | ${SITE_NAME}`,
+    description: tr(
+      "تصفح المعالم والقلاع والأسواق والمواقع الطبيعية في سوريا مع الصور والخرائط وتقييمات الزوار.",
+      "Browse landmarks, castles, souks and natural wonders across Syria with photos, maps and traveller reviews.",
+    ),
+    path: "/places",
+  });
 
   return (
     <main dir={direction} className="min-h-screen bg-[#F1E7D5] px-4 py-12">
@@ -133,7 +145,8 @@ export default function Places() {
               const categoryText = catLabel(place.category, language);
               const imageUrl = resolveImage(place.imageUrl, {}, place.id);
               return (
-                <article key={place.id} className="group overflow-hidden rounded-2xl border border-[#2B1D14]/15 bg-white/65 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+                <article key={place.id} className="group relative overflow-hidden rounded-2xl border border-[#2B1D14]/15 bg-white/65 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+                  <FavoriteButton kind="places" id={place.id} className="absolute end-3 top-3 z-10" />
                   <Link href={`/places/${encodeURIComponent(place.id)}`} className="block">
                     {imageUrl ? <img src={imageUrl} alt={placeName(place, language)} loading="lazy" className="h-52 w-full object-cover transition duration-500 group-hover:scale-[1.02]" /> : <div className="flex h-52 items-center justify-center bg-[#2B1D14] text-[#C79A3E]"><MapPin className="h-10 w-10" /></div>}
                     <div className="p-5">

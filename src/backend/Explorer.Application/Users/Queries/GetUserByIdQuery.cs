@@ -25,7 +25,8 @@ public class GetUserByIdQueryHandler : IRequestHandler<GetUserByIdQuery, UserDto
             user.Email!,
             user.FullName,
             user.UserRole,
-            user.CreatedAt
+            user.CreatedAt,
+            user.Address
         );
     }
 }

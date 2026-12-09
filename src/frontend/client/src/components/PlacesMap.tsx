@@ -4,6 +4,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { PlaceDto } from "@/types/dtos";
 import { pairName, placeName } from "@/lib/localize";
+import { placeCoordinates, spreadOverlapping } from "@/lib/geo";
 
 import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
@@ -25,8 +26,12 @@ interface PlacesMapProps {
 
 export function PlacesMap({ places }: PlacesMapProps) {
   const { language, tr } = useLanguage();
-  const locatedPlaces = places.filter(
-    (place) => Number.isFinite(place.latitude) && Number.isFinite(place.longitude),
+  // Places without coordinates of their own are shown at their city centre (and spread out so they do not overlap).
+  const locatedPlaces = spreadOverlapping(
+    places.flatMap((place) => {
+      const point = placeCoordinates(place);
+      return point ? [{ place, point }] : [];
+    }),
   );
 
   if (locatedPlaces.length === 0) {
@@ -38,8 +43,8 @@ export function PlacesMap({ places }: PlacesMapProps) {
   }
 
   const center: [number, number] = [
-    locatedPlaces.reduce((sum, place) => sum + (place.latitude ?? 0), 0) / locatedPlaces.length,
-    locatedPlaces.reduce((sum, place) => sum + (place.longitude ?? 0), 0) / locatedPlaces.length,
+    locatedPlaces.reduce((sum, item) => sum + item.point.lat, 0) / locatedPlaces.length,
+    locatedPlaces.reduce((sum, item) => sum + item.point.lng, 0) / locatedPlaces.length,
   ];
 
   return (
@@ -49,12 +54,13 @@ export function PlacesMap({ places }: PlacesMapProps) {
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
-        {locatedPlaces.map((place) => (
-          <Marker key={place.id} position={[place.latitude!, place.longitude!]} icon={placeMarker}>
+        {locatedPlaces.map(({ place, point }) => (
+          <Marker key={place.id} position={[point.lat, point.lng]} icon={placeMarker}>
             <Popup>
               <div className="min-w-36 text-start" dir={language === "ar" ? "rtl" : "ltr"}>
                 <strong>{placeName(place, language)}</strong>
                 <p className="my-1 text-xs">{pairName(place.cityName, place.cityNameArabic, language)}</p>
+                {point.approximate && <p className="mb-1 text-[11px] opacity-70">{tr("الموقع تقريبي (مركز المدينة).", "Approximate position (city centre).")}</p>}
                 <a className="text-xs font-semibold text-[#A6432E]" href={`/places/${encodeURIComponent(place.id)}`}>
                   {tr("عرض التفاصيل", "View details")}
                 </a>

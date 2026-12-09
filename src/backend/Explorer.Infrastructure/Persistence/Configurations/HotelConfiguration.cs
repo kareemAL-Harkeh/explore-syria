@@ -45,6 +45,9 @@ public class HotelConfiguration : IEntityTypeConfiguration<Hotel>
             .HasColumnType("numeric(18,2)")
             .IsRequired();
 
+        builder.Property(x => x.ImageUrl)
+            .HasColumnType("text");
+
         builder.OwnsOne(x => x.GeoLocation, geo =>
         {
             geo.Property(g => g.Latitude)

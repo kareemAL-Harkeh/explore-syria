@@ -8,9 +8,12 @@ import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import { apiClient, type AppApiError } from "@/lib/apiClient";
 import { useLanguage } from "@/lib/LanguageContext";
+import { useSeo } from "@/hooks/useSeo";
+import { SITE_NAME, buildTitle } from "@/lib/seo";
 
 export default function Register() {
   const { t, direction } = useLanguage();
+  useSeo({ title: buildTitle(t("إنشاء حساب"), SITE_NAME), path: "/register", noindex: true });
   const [, setLocation] = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

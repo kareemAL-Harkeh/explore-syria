@@ -23,6 +23,10 @@ const InfluencerProfile = lazy(() => import("./pages/influencer-profile"));
 const CraftDetailPage = lazy(() => import("./pages/craft-detail"));
 const Places = lazy(() => import("./pages/places"));
 const PlaceDetail = lazy(() => import("./pages/place-detail"));
+const Search = lazy(() => import("./pages/search"));
+const Favorites = lazy(() => import("./pages/favorites"));
+const Trips = lazy(() => import("./pages/trips"));
+const TripDetail = lazy(() => import("./pages/trip-detail"));
 
 function PageLoader() {
   return (
@@ -42,6 +46,10 @@ function Router() {
       <Route path="/posts" component={Posts} />
       <Route path="/places" component={Places} />
       <Route path="/places/:id" component={PlaceDetail} />
+      <Route path="/search" component={Search} />
+      <Route path="/favorites" component={Favorites} />
+      <Route path="/trips" component={Trips} />
+      <Route path="/trips/:id" component={TripDetail} />
       <Route path="/admin" component={Admin} />
       <Route path="/profile/:id" component={InfluencerProfile} />
       <Route path="/crafts/:slug" component={CraftDetailPage} />

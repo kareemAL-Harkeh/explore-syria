@@ -57,7 +57,9 @@ public static class MappingExtensions
             Category = place.Category,
             ImageUrl = place.ImageUrl,
             Latitude = place.Latitude,
-            Longitude = place.Longitude
+            Longitude = place.Longitude,
+            CityLatitude = place.City?.GeoLocation?.Latitude,
+            CityLongitude = place.City?.GeoLocation?.Longitude
         };
     }
 
@@ -75,6 +77,7 @@ public static class MappingExtensions
             Address = hotel.Address,
             PhoneNumber = hotel.PhoneNumber,
             PricePerNight = hotel.PricePerNight,
+            ImageUrl = hotel.ImageUrl,
             GeoLocation = new GeoLocationDto(hotel.GeoLocation.Latitude, hotel.GeoLocation.Longitude)
         };
     }
@@ -140,6 +143,9 @@ public class PlaceDto
     public string? ImageUrl { get; set; }
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
+    /// <summary>Coordinates of the city, used by maps when the place itself has none.</summary>
+    public double? CityLatitude { get; set; }
+    public double? CityLongitude { get; set; }
 }
 
 public record GeoLocationDto(double Latitude, double Longitude);
@@ -156,6 +162,7 @@ public class HotelDto
     public required string Address { get; set; }
     public required string PhoneNumber { get; set; }
     public required decimal PricePerNight { get; set; }
+    public string? ImageUrl { get; set; }
     public required GeoLocationDto GeoLocation { get; set; }
 }
 

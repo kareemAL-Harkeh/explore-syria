@@ -1,3 +1,4 @@
+using Explorer.Application.Common;
 using Explorer.Application.Mappings;
 using Explorer.Domain.Common.Exceptions;
 using Explorer.Domain.Common.Interfaces;
@@ -20,7 +21,8 @@ public record CreateHotelCommand(
     string PhoneNumber,
     decimal PricePerNight,
     double Latitude,
-    double Longitude) : IRequest<HotelDto>;
+    double Longitude,
+    string? ImageUrl = null) : IRequest<HotelDto>;
 
 public class CreateHotelCommandValidator : AbstractValidator<CreateHotelCommand>
 {
@@ -55,6 +57,9 @@ public class CreateHotelCommandValidator : AbstractValidator<CreateHotelCommand>
 
         RuleFor(x => x.Longitude)
             .InclusiveBetween(-180, 180).WithMessage("Longitude must be between -180 and 180 degrees.");
+
+        RuleFor(x => x.ImageUrl)
+            .Must(ImageUrlRules.IsValid).WithMessage("Image URL must be an uploaded image path or an http(s) address (max 500 characters).");
     }
 }
 
@@ -85,7 +90,8 @@ public class CreateHotelCommandHandler : IRequestHandler<CreateHotelCommand, Hot
             request.Address,
             request.PhoneNumber,
             request.PricePerNight,
-            geoLocation);
+            geoLocation,
+            request.ImageUrl);
 
         await _unitOfWork.Hotels.AddAsync(hotel, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

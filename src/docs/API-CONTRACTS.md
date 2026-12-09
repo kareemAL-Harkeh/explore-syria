@@ -83,11 +83,80 @@ A report accepts `reason` and optional `details`. Supported reason codes are `Sp
 
 | Method | Route | Access | Purpose |
 |---|---|---|---|
-| POST | `/uploads/post-image` | Admin or Influencer | Upload a post image as multipart form data using the field name `file` |
+| POST | `/uploads/post-image` | Admin or Influencer | Cover image of a story |
+| POST | `/uploads/content-image?kind=places\|hotels\|cities\|regions\|content` | Admin | Photos of places, hotels, cities, regions and seasonal content |
+| POST | `/uploads/review-image` | Authenticated (rate limited: 30 / minute / IP) | Photo attached to a review |
 
-The upload accepts JPEG, PNG or WebP images up to 5 MB. The server validates the file signature, generates its own filename and stores it under `wwwroot/uploads/posts`. The response includes a relative `imageUrl`, `fileName` and `uploadedBy`.
+All three take multipart form data with the field name `file`. They accept JPEG, PNG or WebP images up to 5 MB. The server validates the file signature, generates its own filename and stores the file under `wwwroot/uploads/{posts|places|hotels|cities|regions|content|reviews}`. The response is `{ "imageUrl": "/uploads/...", "fileName": "..." }` (no user information is returned).
 
-The current implementation uses local disk storage. Production deployments with ephemeral containers/serverless filesystems must use persistent storage or object storage.
+The current implementation uses local disk storage. Production deployments with ephemeral containers/serverless filesystems must mount a persistent volume for `wwwroot/uploads` or move to object storage.
+
+## Favourites
+
+All routes require authentication. `type` is `places` or `hotels`.
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/favorites/ids` | `{ places: string[], hotels: string[] }` - ids only, used to paint the heart buttons |
+| GET | `/favorites` | `{ places: PlaceDto[], hotels: HotelDto[] }`, newest first |
+| PUT | `/favorites/{type}/{id}` | Save an item (idempotent). `404` when the item does not exist |
+| DELETE | `/favorites/{type}/{id}` | Remove an item (idempotent) |
+
+## Reviews
+
+| Method | Route | Access | Purpose |
+|---|---|---|---|
+| GET | `/reviews?targetType=places\|hotels&targetId={id}&page=1&pageSize=10` | Public | `{ summary: { average, count, distribution[5] }, items, pageNumber, pageSize, totalCount, totalPages, myReview }` |
+| POST | `/reviews` | Authenticated | Create the caller's review or replace it (one review per user per item) |
+| DELETE | `/reviews/{id}` | Owner or Admin | Delete a review and its photos |
+
+`POST /reviews` body: `{ targetType, targetId, rating (1-5), comment? (max 2000), imageUrls[] (max 4) }`. Photos must be URLs returned by `/uploads/review-image` (they start with `/uploads/reviews/`); external URLs are rejected.
+
+## Trip planner
+
+All routes require authentication and only ever return the caller's own trips (another user's trip answers `404`).
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/trips` | The caller's trips with `stopCount` and `dayCount` |
+| POST | `/trips` | Create a trip `{ title, description? }` (max 50 trips per user) |
+| GET | `/trips/{id}` | Trip with its stops, each with the full `PlaceDto` |
+| PUT | `/trips/{id}` | Update title and description |
+| DELETE | `/trips/{id}` | Delete the trip |
+| PUT | `/trips/{id}/stops` | Replace the whole itinerary `{ stops: [{ placeId, dayNumber, note? }] }`; list order is the order inside each day |
+| POST | `/trips/{id}/stops` | Append one stop `{ placeId, dayNumber?, note? }` (`409` when the place is already on that day) |
+
+Limits: 30 days, 100 stops per trip, notes up to 500 characters.
+
+## Notifications
+
+All routes require authentication. Notifications are created for likes, comments and new followers (never for a user's own actions; a like or follow notifies once per person).
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/notifications?page=1&pageSize=20&unreadOnly=false` | Paged list plus `unreadCount` |
+| GET | `/notifications/unread-count` | `{ count }` - polled by the navigation bell |
+| POST | `/notifications/{id}/read` | Mark one as read |
+| POST | `/notifications/read-all` | Mark all as read |
+| DELETE | `/notifications/{id}` | Delete one |
+
+## Search
+
+| Method | Route | Access | Purpose |
+|---|---|---|---|
+| GET | `/search?q=&type=all\|places\|cities\|regions\|hotels\|posts&page=1&pageSize=12` | Public | Paged results of the site-wide search |
+
+The term needs at least 2 characters (shorter terms return an empty result) and matching is case-insensitive over names (English and Arabic) and descriptions; exact and prefix matches rank first. The response contains `counts` per type (for the result tabs), `items` (`type`, `id`, `title`, `titleArabic`, `subtitle`, `subtitleArabic`, `snippet`, `imageUrl`, `url`) and the paging fields.
+
+## SEO endpoints (served by the API, not under `/api`)
+
+| Route | Purpose |
+|---|---|
+| `/robots.txt` | Crawler rules and the sitemap location |
+| `/sitemap.xml` | Home, listing pages, every governorate, city and place |
+| any page route | `index.html` rendered per request with the right `<title>`, description, canonical URL, Open Graph / Twitter tags and JSON-LD; unknown places/cities/regions answer with a real `404` |
+
+Set `Seo__SiteUrl` (for example `https://explore-syria.example`) in production so canonical links and the sitemap use the public address.
 
 ## Admin endpoints
 
@@ -109,6 +178,8 @@ All routes in this section require the `Admin` role unless otherwise noted.
 | DELETE | `/admin/content/{id}` | Delete a seasonal recommendation |
 | GET | `/admin/reports?status=Pending` | List reports; supports `Pending`, `Reviewed`, `Dismissed` or `All` |
 | PATCH | `/admin/reports/{id}` | Set report status to `Reviewed` or `Dismissed` |
+
+Hotel requests take flat `latitude` / `longitude` and an optional `imageUrl` (an uploaded `/uploads/...` path or an `http(s)` address). Place requests take optional `imageUrl`, `latitude` and `longitude`.
 
 The content request supports `title`, `description`, optional `tag`, `imageUrl`, `season` (`summer` or `winter`), optional `regionId`, `sortOrder` and `isPublished`. `contentType` is no longer accepted: all records managed by this endpoint are seasonal recommendations.
 

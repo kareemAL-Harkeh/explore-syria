@@ -1,5 +1,9 @@
 using Explorer.Domain.CarRentals.Entities;
 using Explorer.Domain.Content.Entities;
+using Explorer.Domain.Favorites.Entities;
+using Explorer.Domain.Notifications.Entities;
+using Explorer.Domain.Reviews.Entities;
+using Explorer.Domain.Trips.Entities;
 using Explorer.Domain.Social.Entities;
 using Explorer.Domain.Cities.Entities;
 using Explorer.Domain.Hotels.Entities;
@@ -30,6 +34,11 @@ public class ExplorerDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<UserFollow> UserFollows => Set<UserFollow>();
     public DbSet<PostReport> PostReports => Set<PostReport>();
     public DbSet<SiteContent> SiteContents => Set<SiteContent>();
+    public DbSet<Favorite> Favorites => Set<Favorite>();
+    public DbSet<Review> Reviews => Set<Review>();
+    public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<Trip> Trips => Set<Trip>();
+    public DbSet<TripStop> TripStops => Set<TripStop>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {

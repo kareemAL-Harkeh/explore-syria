@@ -2,9 +2,12 @@ import { Link } from "wouter";
 import { AlertCircle } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { useLanguage } from "@/lib/LanguageContext";
+import { useSeo } from "@/hooks/useSeo";
+import { SITE_NAME, buildTitle } from "@/lib/seo";
 
 export default function NotFound() {
   const { tr } = useLanguage();
+  useSeo({ title: buildTitle(tr("الصفحة غير موجودة", "Page not found"), SITE_NAME), path: "/404", noindex: true });
   return (
     <div className="min-h-[70vh] w-full flex items-center justify-center bg-[#F1E7D5] px-4">
       <Card className="w-full max-w-md">

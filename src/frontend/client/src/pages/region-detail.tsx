@@ -24,11 +24,14 @@ import {
 } from "@/data/localImages";
 import type { RegionDto, CityDto, PlaceDto } from "@/types/dtos";
 import { categoryLabel, cityDescription, cityName, placeDescription, placeName, regionDescription, regionHighlights, regionName } from "@/lib/localize";
+import { useSeo } from "@/hooks/useSeo";
+import { SITE_NAME, buildTitle } from "@/lib/seo";
 
 export default function RegionDetail() {
   const { language, tr } = useLanguage();
   const params = useParams<{ id: string }>();
   const id = params?.id;
+  const seoName = (r?: RegionDto | null) => (r ? `${r.nameArabic} | ${r.name}` : tr("المحافظة", "Governorate"));
 
   // 1. Fetch Region Details
   const {
@@ -42,6 +45,14 @@ export default function RegionDetail() {
       const res = await apiClient.get<RegionDto>(`/regions/${id}`);
       return res.data;
     },
+  });
+
+  useSeo({
+    title: buildTitle(seoName(region), SITE_NAME),
+    description: region?.description,
+    path: `/regions/${encodeURIComponent(id ?? "")}`,
+    image: region?.imageUrl,
+    type: "article",
   });
 
   // 2. Fetch Cities in Region

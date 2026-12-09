@@ -672,6 +672,9 @@ namespace Explorer.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("text");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
@@ -1699,6 +1702,82 @@ namespace Explorer.Infrastructure.Migrations
                     b.ToTable("SiteContents");
                 });
 
+            modelBuilder.Entity("Explorer.Domain.Favorites.Entities.Favorite", b =>
+                {
+                    b.Property<Guid>("Id").HasColumnType("uuid");
+                    b.Property<string>("UserId").IsRequired().HasMaxLength(450).HasColumnType("character varying(450)");
+                    b.Property<string>("TargetType").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
+                    b.Property<string>("TargetId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.HasKey("Id");
+                    b.HasIndex("UserId", "TargetType", "TargetId").IsUnique();
+                    b.ToTable("Favorites");
+                });
+
+            modelBuilder.Entity("Explorer.Domain.Reviews.Entities.Review", b =>
+                {
+                    b.Property<Guid>("Id").HasColumnType("uuid");
+                    b.Property<string>("UserId").IsRequired().HasMaxLength(450).HasColumnType("character varying(450)");
+                    b.Property<string>("UserName").IsRequired().HasMaxLength(150).HasColumnType("character varying(150)");
+                    b.Property<string>("TargetType").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
+                    b.Property<string>("TargetId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<int>("Rating").HasColumnType("integer");
+                    b.Property<string>("Comment").HasMaxLength(2000).HasColumnType("character varying(2000)");
+                    b.Property<string[]>("ImageUrls").IsRequired().HasColumnType("text[]");
+                    b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<DateTime>("UpdatedAt").HasColumnType("timestamp with time zone");
+                    b.HasKey("Id");
+                    b.HasIndex("TargetType", "TargetId", "CreatedAt");
+                    b.HasIndex("UserId", "TargetType", "TargetId").IsUnique();
+                    b.ToTable("Reviews");
+                });
+
+            modelBuilder.Entity("Explorer.Domain.Notifications.Entities.Notification", b =>
+                {
+                    b.Property<Guid>("Id").HasColumnType("uuid");
+                    b.Property<string>("RecipientId").IsRequired().HasMaxLength(450).HasColumnType("character varying(450)");
+                    b.Property<string>("ActorId").IsRequired().HasMaxLength(450).HasColumnType("character varying(450)");
+                    b.Property<string>("ActorName").IsRequired().HasMaxLength(150).HasColumnType("character varying(150)");
+                    b.Property<string>("Type").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
+                    b.Property<Guid?>("PostId").HasColumnType("uuid");
+                    b.Property<string>("PostTitle").HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<bool>("IsRead").HasColumnType("boolean");
+                    b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<DateTime?>("ReadAt").HasColumnType("timestamp with time zone");
+                    b.HasKey("Id");
+                    b.HasIndex("ActorId");
+                    b.HasIndex("PostId");
+                    b.HasIndex("RecipientId", "IsRead", "CreatedAt");
+                    b.ToTable("Notifications");
+                });
+
+            modelBuilder.Entity("Explorer.Domain.Trips.Entities.Trip", b =>
+                {
+                    b.Property<Guid>("Id").HasColumnType("uuid");
+                    b.Property<string>("UserId").IsRequired().HasMaxLength(450).HasColumnType("character varying(450)");
+                    b.Property<string>("Title").IsRequired().HasMaxLength(120).HasColumnType("character varying(120)");
+                    b.Property<string>("Description").HasMaxLength(1000).HasColumnType("character varying(1000)");
+                    b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<DateTime>("UpdatedAt").HasColumnType("timestamp with time zone");
+                    b.HasKey("Id");
+                    b.HasIndex("UserId", "UpdatedAt");
+                    b.ToTable("Trips");
+                });
+
+            modelBuilder.Entity("Explorer.Domain.Trips.Entities.TripStop", b =>
+                {
+                    b.Property<Guid>("Id").HasColumnType("uuid");
+                    b.Property<Guid>("TripId").HasColumnType("uuid");
+                    b.Property<string>("PlaceId").IsRequired().HasColumnType("text");
+                    b.Property<int>("DayNumber").HasColumnType("integer");
+                    b.Property<int>("SortOrder").HasColumnType("integer");
+                    b.Property<string>("Note").HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.HasKey("Id");
+                    b.HasIndex("PlaceId");
+                    b.HasIndex("TripId", "DayNumber", "SortOrder");
+                    b.ToTable("TripStops");
+                });
+
             modelBuilder.Entity("Explorer.Domain.Regions.Entities.Region", b =>
                 {
                     b.Property<string>("Id")
@@ -2610,6 +2689,68 @@ namespace Explorer.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("ReviewedBy")
                         .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("Explorer.Domain.Favorites.Entities.Favorite", b =>
+                {
+                    b.HasOne("Explorer.Domain.Users.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Explorer.Domain.Reviews.Entities.Review", b =>
+                {
+                    b.HasOne("Explorer.Domain.Users.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Explorer.Domain.Trips.Entities.Trip", b =>
+                {
+                    b.HasOne("Explorer.Domain.Users.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Explorer.Domain.Notifications.Entities.Notification", b =>
+                {
+                    b.HasOne("Explorer.Domain.Users.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("RecipientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Explorer.Domain.Users.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Explorer.Domain.Posts.Entities.Post", null)
+                        .WithMany()
+                        .HasForeignKey("PostId")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("Explorer.Domain.Trips.Entities.TripStop", b =>
+                {
+                    b.HasOne("Explorer.Domain.Trips.Entities.Trip", null)
+                        .WithMany()
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Explorer.Domain.Places.Entities.Place", null)
+                        .WithMany()
+                        .HasForeignKey("PlaceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Explorer.Domain.Regions.Entities.Region", b =>

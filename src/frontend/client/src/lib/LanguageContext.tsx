@@ -208,10 +208,6 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = language;
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
     document.documentElement.dataset.language = language;
-    document.title =
-      language === "ar"
-        ? "استكشف سوريا - اكتشف العجائب القديمة والتراث الثقافي"
-        : "Explore Syria - Ancient Wonders & Cultural Heritage";
   }, [language]);
 
   const value = useMemo<LanguageContextValue>(() => ({

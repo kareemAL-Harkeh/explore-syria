@@ -9,6 +9,37 @@ import type {
   CarRentalDto,
 } from "@/types/dtos";
 
+/** Shape the hotel endpoints expect: coordinates are flat, not nested. */
+export interface HotelPayload {
+  id?: string;
+  cityId: string;
+  name: string;
+  nameArabic: string;
+  description: string;
+  starRating: number;
+  address: string;
+  phoneNumber: string;
+  pricePerNight: number;
+  latitude: number;
+  longitude: number;
+  imageUrl?: string | null;
+}
+
+/** Shape the car-rental endpoints expect: coordinates are flat, not nested. */
+export interface CarRentalPayload {
+  id?: string;
+  cityId: string;
+  companyName: string;
+  companyNameArabic: string;
+  description: string;
+  address: string;
+  phoneNumber: string;
+  dailyRateStartingFrom: number;
+  hasDriverOption: boolean;
+  latitude: number;
+  longitude: number;
+}
+
 export const adminService = {
   // Regions
   getRegions: () => apiClient.get<RegionDto[]>("/regions"),
@@ -38,14 +69,16 @@ export const adminService = {
   // Hotels
   getHotelsByCity: (cityId: string) =>
     apiClient.get<HotelDto[]>(`/cities/${cityId}/hotels`),
-  createHotel: (data: Partial<HotelDto> & { cityId: string }) =>
-    apiClient.post<HotelDto>("/hotels", data),
+  createHotel: (data: HotelPayload) => apiClient.post<HotelDto>("/hotels", data),
+  updateHotel: (id: string, data: HotelPayload) =>
+    apiClient.put<HotelDto>(`/hotels/${encodeURIComponent(id)}`, { ...data, id }),
 
   // Car Rentals
   getCarRentalsByCity: (cityId: string) =>
     apiClient.get<CarRentalDto[]>(`/cities/${cityId}/car-rentals`),
-  createCarRental: (data: Partial<CarRentalDto> & { cityId: string }) =>
-    apiClient.post<CarRentalDto>("/car-rentals", data),
+  createCarRental: (data: CarRentalPayload) => apiClient.post<CarRentalDto>("/car-rentals", data),
+  updateCarRental: (id: string, data: CarRentalPayload) =>
+    apiClient.put<CarRentalDto>(`/car-rentals/${encodeURIComponent(id)}`, { ...data, id }),
 
   // Users
   getUsers: () => apiClient.get<UserManagementDto[]>("/admin/users"),

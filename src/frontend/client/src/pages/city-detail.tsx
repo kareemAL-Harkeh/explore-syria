@@ -2,7 +2,7 @@ import { useLanguage } from "@/lib/LanguageContext";
 import { cityName as localCityName, cityDescription, placeName as localPlaceName, placeDescription, pairName, categoryLabel } from "@/lib/localize";
 // src/pages/CityDetail.tsx
 import { apiClient } from "@/lib/apiClient";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
@@ -21,6 +21,11 @@ import { FlipCard } from "@/components/FlipCard";
 import { ServiceContactActions } from "@/components/ServiceContactActions";
 import { MotifDivider, OrnamentalMotif } from "@/components/OrnamentalMotif";
 import { resolveImage, resolveImages, placeImages } from "@/data/localImages";
+import { FavoriteButton } from "@/components/FavoriteButton";
+import { ReviewsSection } from "@/components/ReviewsSection";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useSeo } from "@/hooks/useSeo";
+import { SITE_NAME, buildTitle } from "@/lib/seo";
 import type { PlaceDto, HotelDto, CarRentalDto } from "@/types/dtos";
 
 interface CityDetailData {
@@ -170,6 +175,28 @@ export default function CityDetail() {
       return res.data;
     },
   });
+
+  const [reviewHotel, setReviewHotel] = useState<HotelDto | null>(null);
+
+  useSeo({
+    title: city
+      ? buildTitle(pairName(city.name, city.nameArabic, language), pairName(city.regionName, city.regionNameArabic, language), SITE_NAME)
+      : buildTitle(tr("المدينة", "City"), SITE_NAME),
+    description: city?.description,
+    path: `/cities/${encodeURIComponent(cityId ?? "")}`,
+    image: city?.imageUrl,
+    type: "article",
+    jsonLd: city
+      ? { "@context": "https://schema.org", "@type": "City", name: city.name, alternateName: city.nameArabic, description: city.description }
+      : null,
+  });
+
+  // Links such as /cities/damascus#hotel-xyz (search results, favourites) scroll to that hotel once the list has loaded.
+  useEffect(() => {
+    if (isHotelsLoading || hotels.length === 0 || !window.location.hash.startsWith("#hotel-")) return;
+    const target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+    target?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [isHotelsLoading, hotels.length]);
 
   const documentation = useMemo<CityDoc>(() => {
     if (!city) return genericCityDoc(language, "");
@@ -452,8 +479,12 @@ export default function CityDetail() {
                 {hotels.map((hotel) => (
                   <div
                     key={hotel.id}
-                    className="rounded-2xl border border-[#2B1D14]/10 bg-[#F9F4ED] p-4"
+                    id={`hotel-${hotel.id}`}
+                    className="scroll-mt-28 rounded-2xl border border-[#2B1D14]/10 bg-[#F9F4ED] p-4"
                   >
+                    {hotel.imageUrl && (
+                      <img src={hotel.imageUrl} alt={pairName(hotel.name, hotel.nameArabic, language)} loading="lazy" className="mb-4 h-44 w-full rounded-xl object-cover" />
+                    )}
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <h3 className="font-heading text-2xl text-[#2B1D14]">
@@ -463,9 +494,12 @@ export default function CityDetail() {
                           {language === "ar" ? hotel.name : hotel.nameArabic}
                         </p>
                       </div>
-                      <span className="rounded-full bg-[#C79A3E]/15 px-2 py-1 text-xs font-semibold text-[#A6432E]">
-                        {hotel.starRating} ★
-                      </span>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <span className="rounded-full bg-[#C79A3E]/15 px-2 py-1 text-xs font-semibold text-[#A6432E]">
+                          {hotel.starRating} ★
+                        </span>
+                        <FavoriteButton kind="hotels" id={hotel.id} className="border border-[#2B1D14]/10" />
+                      </div>
                     </div>
                     <p className="mt-3 text-sm leading-7 text-[#2B1D14]/80">
                       {hotel.description}
@@ -481,6 +515,13 @@ export default function CityDetail() {
                       longitude={hotel.geoLocation?.longitude}
                       address={hotel.address}
                     />
+                    <button
+                      type="button"
+                      onClick={() => setReviewHotel(hotel)}
+                      className="mt-4 rounded-full border border-[#A6432E]/40 px-4 py-2 text-sm font-semibold text-[#A6432E] transition-colors hover:bg-[#A6432E]/10"
+                    >
+                      {tr("التقييمات والمراجعات", "Ratings & reviews")}
+                    </button>
                   </div>
                 ))}
               </div>
@@ -544,6 +585,16 @@ export default function CityDetail() {
           </div>
         </section>
       </main>
+
+      <Dialog open={reviewHotel !== null} onOpenChange={(open) => { if (!open) setReviewHotel(null); }}>
+        <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto bg-[#F1E7D5] text-[#2B1D14]">
+          <DialogHeader>
+            <DialogTitle className="font-heading">{reviewHotel ? pairName(reviewHotel.name, reviewHotel.nameArabic, language) : ""}</DialogTitle>
+            <DialogDescription>{tr("تقييمات الزوار وصورهم لهذا الفندق.", "Guest ratings and photos for this hotel.")}</DialogDescription>
+          </DialogHeader>
+          {reviewHotel && <ReviewsSection kind="hotels" targetId={reviewHotel.id} />}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

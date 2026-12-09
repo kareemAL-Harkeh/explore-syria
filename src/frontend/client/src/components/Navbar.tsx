@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Compass, Menu, Languages } from "lucide-react";
+import { Compass, Heart, Languages, Menu, Route as RouteIcon, Search } from "lucide-react";
+import { NotificationBell } from "@/components/NotificationBell";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -11,7 +12,7 @@ export function Navbar() {
   const [location] = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user, isAuthenticated, logout } = useAuth();
-  const { language, direction, toggleLanguage, t } = useLanguage();
+  const { language, direction, toggleLanguage, t, tr } = useLanguage();
   const userRole = user?.role?.toUpperCase();
   const userId = user?.id;
   const isAdmin = userRole === "ADMIN";
@@ -24,6 +25,16 @@ export function Navbar() {
     ...(isAuthenticated && isAdmin ? [{ href: "/admin", label: t("Dashboard") }] : []),
     ...(isAuthenticated && isInfluencerOrAdmin && userId ? [{ href: `/profile/${encodeURIComponent(userId)}`, label: t("My profile") }] : []),
   ];
+
+  // Personal pages: icon buttons on desktop, text links inside the mobile menu.
+  const memberItems = isAuthenticated
+    ? [
+        { href: "/favorites", label: tr("مفضلتي", "Favourites"), icon: Heart },
+        { href: "/trips", label: tr("رحلاتي", "My trips"), icon: RouteIcon },
+      ]
+    : [];
+  const iconButtonClass = (href: string) =>
+    `hidden h-9 w-9 items-center justify-center rounded-md text-[#F1E7D5]/80 hover:bg-[#F1E7D5]/10 hover:text-[#F1E7D5] sm:flex ${location.startsWith(href) ? "bg-[#F1E7D5]/10 text-[#F1E7D5]" : ""}`;
 
   return (
     <header className="sticky top-0 z-[2000] border-b-2 border-[#C79A3E]/25 bg-[#2B1D14]/95 backdrop-blur-md" dir={direction}>
@@ -42,6 +53,15 @@ export function Navbar() {
               <Link href={item.href}>{item.label}</Link>
             </Button>
           ))}
+          <Link href="/search" className={iconButtonClass("/search")} aria-label={tr("بحث", "Search")} title={tr("بحث", "Search")}>
+            <Search className="h-5 w-5" />
+          </Link>
+          {memberItems.map(({ href, label, icon: Icon }) => (
+            <Link key={href} href={href} className={iconButtonClass(href)} aria-label={label} title={label}>
+              <Icon className="h-5 w-5" />
+            </Link>
+          ))}
+          {isAuthenticated && <NotificationBell />}
           {isAuthenticated ? (
             <Button variant="ghost" size="sm" className="hidden sm:flex text-[#F1E7D5]/80 hover:bg-[#F1E7D5]/10 hover:text-[#A6432E]" onClick={logout}>{t("Log out")}</Button>
           ) : (
@@ -71,7 +91,7 @@ export function Navbar() {
                 <SheetDescription className="font-sans text-[#F1E7D5]/60">{t("Explore Syria")}</SheetDescription>
               </SheetHeader>
               <div className="mt-6 flex flex-col gap-2 font-sans">
-                {navItems.map((item) => <MobileNavLink key={item.href} href={item.href} active={location === item.href} direction={direction} onClick={() => setMobileMenuOpen(false)}>{item.label}</MobileNavLink>)}
+                {[...navItems, { href: "/search", label: tr("بحث", "Search") }, ...memberItems].map((item) => <MobileNavLink key={item.href} href={item.href} active={location === item.href} direction={direction} onClick={() => setMobileMenuOpen(false)}>{item.label}</MobileNavLink>)}
                 {isAuthenticated ? (
                   <button type="button" className="mt-3 border-t border-[#C79A3E]/20 px-3 pt-4 text-start text-sm font-semibold text-[#A6432E] hover:text-[#F1E7D5]" onClick={() => { logout(); setMobileMenuOpen(false); }}>{t("Log out")}</button>
                 ) : <MobileNavLink href="/login" active={location === "/login"} direction={direction} onClick={() => setMobileMenuOpen(false)} accent>{t("Log in")}</MobileNavLink>}

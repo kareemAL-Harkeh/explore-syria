@@ -85,7 +85,8 @@ public class UpdateUserProfileCommandHandler : IRequestHandler<UpdateUserProfile
             user.Email!,
             user.FullName,
             user.UserRole,
-            user.CreatedAt
+            user.CreatedAt,
+            user.Address
         );
     }
 }

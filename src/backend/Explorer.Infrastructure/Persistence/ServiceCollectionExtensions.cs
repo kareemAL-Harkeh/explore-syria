@@ -136,6 +136,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IUserRepository, UserRepository>();
         // داخل ميثود AddInfrastructure
         services.AddScoped<ITokenService, TokenService>();
+        services.AddScoped<NotificationService>();
 
         return services;
     }

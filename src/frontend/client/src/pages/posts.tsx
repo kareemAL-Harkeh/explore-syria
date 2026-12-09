@@ -1,5 +1,5 @@
 // src/pages/Posts.tsx
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -33,6 +33,8 @@ import type {
 } from "@/types/dtos";
 import { useLanguage } from "@/lib/LanguageContext";
 import { regionName as localRegionName } from "@/lib/localize";
+import { useSeo } from "@/hooks/useSeo";
+import { SITE_NAME } from "@/lib/seo";
 
 const POST_CATEGORIES = [
   "تاريخية",
@@ -95,6 +97,27 @@ export default function Posts() {
       return res.data;
     },
   });
+
+  useSeo({
+    title: `${tr("قصص السفر من سوريا", "Travel stories from Syria")} | ${SITE_NAME}`,
+    description: tr(
+      "اقرأ قصص السفر والنصائح والاكتشافات التي يشاركها مجتمع المستكشفين وصنّاع المحتوى في سوريا.",
+      "Read travel stories, tips and discoveries shared by our community of explorers and content creators in Syria.",
+    ),
+    path: "/posts",
+  });
+
+  // Notifications link here as /posts?post=<id>: scroll to that story and highlight it for a moment.
+  const [highlightedPostId, setHighlightedPostId] = useState<string | null>(null);
+  useEffect(() => {
+    const target = new URLSearchParams(window.location.search).get("post");
+    if (!target || posts.length === 0 || !posts.some((post) => post.id === target)) return;
+
+    setHighlightedPostId(target);
+    const scrollTimer = window.setTimeout(() => document.getElementById(`post-${target}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 150);
+    const clearTimer = window.setTimeout(() => setHighlightedPostId(null), 4000);
+    return () => { window.clearTimeout(scrollTimer); window.clearTimeout(clearTimer); };
+  }, [posts]);
 
   const authorOptions = useMemo(
     () => Array.from(new Set(posts.map((p) => p.authorName).filter(Boolean))),
@@ -409,10 +432,11 @@ export default function Posts() {
               {filteredPosts.map((post) => (
                 <motion.article
                   key={post.id}
+                  id={`post-${post.id}`}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95 }}
-                  className="bg-white rounded-[2rem] border-2 border-[#2B1D14]/10 shadow-sm overflow-hidden relative"
+                  className={`bg-white rounded-[2rem] border-2 shadow-sm overflow-hidden relative transition-colors duration-700 ${highlightedPostId === post.id ? "border-[#C79A3E] ring-4 ring-[#C79A3E]/40" : "border-[#2B1D14]/10"}`}
                 >
                   <div className="absolute top-4 left-4 opacity-10 pointer-events-none">
                     <OrnamentalMotif size={26} color="#A6432E" />

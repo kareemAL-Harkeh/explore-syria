@@ -1,6 +1,8 @@
 import { Link, useRoute } from "wouter";
 import { ArrowLeft, MapPin, Sparkles, Star } from "lucide-react";
 import { useLanguage } from "@/lib/LanguageContext";
+import { useSeo } from "@/hooks/useSeo";
+import { SITE_NAME, buildTitle } from "@/lib/seo";
 
 const craftDetails = [
   {
@@ -121,6 +123,10 @@ export default function CraftDetailPage() {
   const { language, tr } = useLanguage();
   const base = craftDetails.find((item) => item.slug === params?.slug);
   const craft = base && language === "en" && craftDetailsEn[base.slug] ? { ...base, ...craftDetailsEn[base.slug] } : base;
+  useSeo({
+    title: buildTitle(craft?.name ?? tr("حرفة", "Craft"), SITE_NAME),
+    path: `/crafts/${params?.slug ?? ""}`,
+  });
 
   if (!match || !craft) {
     return (

@@ -27,12 +27,14 @@ import { PostImageUploader } from "@/components/PostImageUploader";
 import { OrnamentalMotif, MotifDivider } from "@/components/OrnamentalMotif";
 import { Button } from "@/components/ui/button";
 import type {
-  UserManagementDto,
+  UserProfileDto,
   PostDto,
   UpdateProfileRequest,
   CreatePostRequest,
   UpdatePostRequest,
 } from "@/types/dtos";
+import { useSeo } from "@/hooks/useSeo";
+import { SITE_NAME, buildTitle } from "@/lib/seo";
 
 interface PostFormData {
   title: string;
@@ -52,6 +54,7 @@ const POST_CATEGORIES = ["تاريخية", "أثرية", "طبيعية", "دين
 
 export default function InfluencerProfile() {
   const { t, tr, language } = useLanguage();
+  useSeo({ title: buildTitle(tr("صانع محتوى", "Content creator"), SITE_NAME), path: window.location.pathname });
   const { data: regionList = [] } = useQuery<{ id: string; name: string; nameArabic: string }[]>({
     queryKey: ["api", "regions"],
     queryFn: async () => (await apiClient.get("/regions")).data,
@@ -91,10 +94,10 @@ export default function InfluencerProfile() {
 
   // Fetching target profile info
   const { data: profileUser, isLoading: profileLoading } =
-    useQuery<UserManagementDto>({
+    useQuery<UserProfileDto>({
       queryKey: ["api", "users", profileId],
       queryFn: async () => {
-        const res = await apiClient.get<UserManagementDto>(
+        const res = await apiClient.get<UserProfileDto>(
           `/users/${profileId}`
         );
         return res.data;

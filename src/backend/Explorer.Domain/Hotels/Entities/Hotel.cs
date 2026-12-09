@@ -15,6 +15,7 @@ public class Hotel
     public string PhoneNumber { get; private set; } = null!;
     public decimal PricePerNight { get; private set; }
     public GeoLocation GeoLocation { get; private set; } = null!;
+    public string? ImageUrl { get; private set; }
 
     public virtual City? City { get; private set; }
 
@@ -30,7 +31,8 @@ public class Hotel
         string address,
         string phoneNumber,
         decimal pricePerNight,
-        GeoLocation geoLocation)
+        GeoLocation geoLocation,
+        string? imageUrl = null)
     {
         if (string.IsNullOrWhiteSpace(id)) throw new ArgumentException("Hotel Id is required", nameof(id));
         if (string.IsNullOrWhiteSpace(cityId)) throw new ArgumentException("CityId is required", nameof(cityId));
@@ -53,6 +55,7 @@ public class Hotel
         PhoneNumber = phoneNumber;
         PricePerNight = pricePerNight;
         GeoLocation = geoLocation;
+        ImageUrl = string.IsNullOrWhiteSpace(imageUrl) ? null : imageUrl.Trim();
     }
 
     public static Hotel Create(
@@ -65,9 +68,10 @@ public class Hotel
         string address,
         string phoneNumber,
         decimal pricePerNight,
-        GeoLocation geoLocation)
+        GeoLocation geoLocation,
+        string? imageUrl = null)
     {
-        return new Hotel(id, cityId, name, nameArabic, description, starRating, address, phoneNumber, pricePerNight, geoLocation);
+        return new Hotel(id, cityId, name, nameArabic, description, starRating, address, phoneNumber, pricePerNight, geoLocation, imageUrl);
     }
 
     public void UpdateDetails(
@@ -80,7 +84,8 @@ public class Hotel
         string address,
         string phoneNumber,
         decimal pricePerNight,
-        GeoLocation geoLocation)
+        GeoLocation geoLocation,
+        string? imageUrl = null)
     {
         if (string.IsNullOrWhiteSpace(id)) throw new ArgumentException("Hotel Id is required", nameof(id));
         if (string.IsNullOrWhiteSpace(cityId)) throw new ArgumentException("CityId is required", nameof(cityId));
@@ -103,5 +108,6 @@ public class Hotel
         PhoneNumber = phoneNumber;
         PricePerNight = pricePerNight;
         GeoLocation = geoLocation;
+        ImageUrl = string.IsNullOrWhiteSpace(imageUrl) ? null : imageUrl.Trim();
     }
 }

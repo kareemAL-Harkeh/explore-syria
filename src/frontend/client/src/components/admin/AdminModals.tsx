@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Loader2 } from "lucide-react";
+import { ImageUploadField } from "@/components/ImageUploadField";
 import type { RegionDto, CityDto, PlaceDto } from "@/types/dtos";
 
 interface HotelModalProps {
@@ -36,6 +37,7 @@ interface HotelModalProps {
     pricePerNight: string;
     latitude: string;
     longitude: string;
+    imageUrl: string;
   };
   setForm: React.Dispatch<React.SetStateAction<any>>;
   onClose: () => void;
@@ -148,6 +150,10 @@ export function HotelModal({
               onChange={(e) => setForm({ ...form, longitude: e.target.value })}
               required
             />
+          </div>
+          <div className="space-y-2">
+            <p className="text-sm font-semibold">{tr("صورة الفندق", "Hotel photo")}</p>
+            <ImageUploadField kind="hotels" value={form.imageUrl} onChange={(url) => setForm({ ...form, imageUrl: url })} />
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
@@ -484,6 +490,9 @@ interface PlaceModalProps {
     nameArabic: string;
     description: string;
     category: string;
+    imageUrl: string;
+    latitude: string;
+    longitude: string;
   };
   setForm: React.Dispatch<React.SetStateAction<any>>;
   onClose: () => void;
@@ -588,6 +597,32 @@ export function PlaceModal({
               <SelectItem value="museum">{tr("متحف", "Museum")}</SelectItem>
             </SelectContent>
           </Select>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <Input
+              type="number"
+              step="0.000001"
+              min={-90}
+              max={90}
+              placeholder={tr("خط العرض (اختياري)", "Latitude (optional)")}
+              value={form.latitude}
+              onChange={(e) => setForm({ ...form, latitude: e.target.value })}
+            />
+            <Input
+              type="number"
+              step="0.000001"
+              min={-180}
+              max={180}
+              placeholder={tr("خط الطول (اختياري)", "Longitude (optional)")}
+              value={form.longitude}
+              onChange={(e) => setForm({ ...form, longitude: e.target.value })}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <p className="text-sm font-semibold">{tr("صورة المكان", "Place photo")}</p>
+            <ImageUploadField kind="places" value={form.imageUrl} onChange={(url) => setForm({ ...form, imageUrl: url })} />
+          </div>
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>

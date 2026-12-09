@@ -1,6 +1,8 @@
 using System.Net;
 using System.Threading.RateLimiting;
 using Explorer.Api.Middleware;
+using Explorer.Api.Seo;
+using Explorer.Api.Services;
 using Explorer.Application.Common.Behaviors;
 using Explorer.Domain.Users.Entities;
 using Explorer.Infrastructure.Data;
@@ -79,7 +81,21 @@ builder.Services.AddRateLimiter(options =>
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0
             }));
+
+    // Photo uploads attached to reviews: generous for people, tight enough to stop abuse.
+    options.AddPolicy("uploads", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 30,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
 });
+
+builder.Services.AddSingleton<UploadedImageStore>();
+builder.Services.AddSingleton<SpaSeoRenderer>();
 
 builder.Services.AddOpenApi();
 
@@ -142,6 +158,10 @@ if (!args.Contains("--ef-design-time"))
     {
         var logger = app.Services.GetRequiredService<ILogger<Program>>();
         logger.LogError(ex, "An error occurred while initializing the database.");
+
+        // Outside Development a half-initialised database (missing migrations, no admin account) must stop the
+        // deployment so the platform keeps the previous healthy version, instead of serving a broken site.
+        if (!app.Environment.IsDevelopment()) throw;
     }
 }
 
@@ -179,32 +199,40 @@ if (serveSpa)
     {
         var fileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(clientDist);
 
-        app.UseDefaultFiles(new DefaultFilesOptions
-        {
-            FileProvider = fileProvider,
-            DefaultFileNames = { "index.html" },
-        });
-
         app.UseStaticFiles(new StaticFileOptions
         {
             FileProvider = fileProvider
         });
 
+        // index.html is rendered per request (title, description, canonical, Open Graph, JSON-LD) for every route.
+        var indexPath = Path.Combine(clientDist, "index.html");
         app.MapFallback(async context =>
         {
-            // Unknown /api routes must stay a real 404, not index.html.
-            if (context.Request.Path.StartsWithSegments("/api"))
+            var method = context.Request.Method;
+            var isRead = HttpMethods.IsGet(method) || HttpMethods.IsHead(method);
+
+            // Unknown /api routes and missing files (anything with an extension) must stay a real 404, not index.html.
+            if (!isRead
+                || context.Request.Path.StartsWithSegments("/api")
+                || Path.HasExtension(context.Request.Path.Value))
             {
                 context.Response.StatusCode = StatusCodes.Status404NotFound;
                 return;
             }
 
-            context.Response.ContentType = "text/html";
-            await context.Response.SendFileAsync(Path.Combine(clientDist, "index.html"));
+            var renderer = context.RequestServices.GetRequiredService<SpaSeoRenderer>();
+            var dbContext = context.RequestServices.GetRequiredService<ExplorerDbContext>();
+            var result = await renderer.RenderAsync(indexPath, context, dbContext, context.RequestAborted);
+
+            context.Response.StatusCode = result.StatusCode;
+            context.Response.ContentType = "text/html; charset=utf-8";
+            context.Response.Headers.CacheControl = "no-cache";
+            await context.Response.WriteAsync(result.Html, context.RequestAborted);
         });
     }
 }
 
+app.MapSeoEndpoints();
 app.MapControllers();
 
 app.Run();

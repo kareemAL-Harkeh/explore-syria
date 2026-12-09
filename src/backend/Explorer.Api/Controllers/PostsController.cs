@@ -9,6 +9,7 @@ using Explorer.Application.Posts.Commands.DeletePost;
 using Explorer.Application.Posts.Commands.AddComment;
 using Explorer.Application.Posts.Commands.ToggleLike;
 using Explorer.Application.Posts.Commands.DeleteComment;
+using Explorer.Infrastructure.Services;
 
 namespace Explorer.Api.Controllers;
 
@@ -18,10 +19,12 @@ namespace Explorer.Api.Controllers;
 public class PostsController : ControllerBase
 {
     private readonly IMediator _mediator;
+    private readonly NotificationService _notifications;
 
-    public PostsController(IMediator mediator)
+    public PostsController(IMediator mediator, NotificationService notifications)
     {
         _mediator = mediator;
+        _notifications = notifications;
     }
 
     [HttpGet]
@@ -110,6 +113,7 @@ public class PostsController : ControllerBase
 
         var command = new AddCommentCommand(id, userId, userName, request.Text);
         await _mediator.Send(command, cancellationToken);
+        await _notifications.NotifyPostCommentedAsync(id, userId, userName, cancellationToken);
         return Ok(new { message = "تم إضافة تعليقك بنجاح!" });
     }
 
@@ -121,6 +125,9 @@ public class PostsController : ControllerBase
         
         var command = new ToggleLikeCommand(id, userId);
         await _mediator.Send(command, cancellationToken);
+
+        var actorName = User.FindFirstValue("FullName") ?? User.FindFirstValue(ClaimTypes.Name) ?? "مستخدم مستكشف";
+        await _notifications.NotifyPostLikedAsync(id, userId, actorName, cancellationToken);
         return Ok(new { message = "تم تحديث حالة الإعجاب بنجاح." });
     }
 

@@ -1,6 +1,6 @@
 // useAdminData.ts
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { adminService } from "@/services/admin.service";
+import { adminService, type CarRentalPayload, type HotelPayload } from "@/services/admin.service";
 import type {
   PagedResult,
   RegionDto,
@@ -138,27 +138,21 @@ export function useAdminData(placeFilters: AdminPlacesFilters) {
   });
 
   const saveHotel = useMutation({
-    mutationFn: ({
-      cityId,
-      data,
-    }: {
-      cityId: string;
-      data: Partial<HotelDto>;
-    }) => adminService.createHotel({ ...data, cityId }),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["admin", "hotels"] }),
+    mutationFn: ({ data, isEdit }: { data: HotelPayload; isEdit: boolean }) =>
+      isEdit && data.id ? adminService.updateHotel(data.id, data) : adminService.createHotel(data),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["admin", "hotels"] });
+      void queryClient.invalidateQueries({ queryKey: ["city"] });
+    },
   });
 
   const saveCarRental = useMutation({
-    mutationFn: ({
-      cityId,
-      data,
-    }: {
-      cityId: string;
-      data: Partial<CarRentalDto>;
-    }) => adminService.createCarRental({ ...data, cityId }),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["admin", "car-rentals"] }),
+    mutationFn: ({ data, isEdit }: { data: CarRentalPayload; isEdit: boolean }) =>
+      isEdit && data.id ? adminService.updateCarRental(data.id, data) : adminService.createCarRental(data),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["admin", "car-rentals"] });
+      void queryClient.invalidateQueries({ queryKey: ["city"] });
+    },
   });
 
   const updateUserRole = useMutation({

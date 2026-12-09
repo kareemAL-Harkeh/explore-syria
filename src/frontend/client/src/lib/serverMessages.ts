@@ -51,9 +51,38 @@ const serverMessages: Record<string, string> = {
   "حدث خطأ غير متوقع في الخادم.": "An unexpected server error occurred.",
 };
 
-/** Translate a known server message when the UI is in English; otherwise return it unchanged. */
+// Messages of the newer features are written in English by the API; Arabic users get these translations.
+const englishMessages: Record<string, string> = {
+  "Choose an image first.": "اختر صورة أولاً.",
+  "Image size must not exceed 5 MB.": "حجم الصورة يجب ألا يتجاوز 5 ميغابايت.",
+  "Only valid JPEG, PNG, and WebP images are accepted.": "يُقبل فقط ملفات JPEG أو PNG أو WebP صالحة.",
+  "Unsupported upload kind.": "نوع الرفع غير مدعوم.",
+  "Unsupported target type.": "نوع العنصر غير مدعوم.",
+  "The item was not found.": "العنصر غير موجود.",
+  "Rating must be between 1 and 5.": "التقييم يجب أن يكون بين 1 و5.",
+  "Review photos must be uploaded through the site.": "يجب رفع صور التقييم عبر الموقع.",
+  "You have already reviewed this item. Reload the page and try again.": "لقد قيّمت هذا العنصر مسبقاً. أعد تحميل الصفحة وحاول مرة أخرى.",
+  "Trip title is required.": "اسم الرحلة مطلوب.",
+  "You can keep at most 50 trips.": "يمكنك الاحتفاظ بـ 50 رحلة كحد أقصى.",
+  "One of the places no longer exists.": "أحد الأماكن لم يعد موجوداً.",
+  "Every stop needs a place.": "يجب أن يكون لكل محطة مكان.",
+  "The place was not found.": "المكان غير موجود.",
+  "This place is already on that day.": "هذا المكان موجود مسبقاً في هذا اليوم.",
+  "Unsupported search type.": "نوع البحث غير مدعوم.",
+};
+
+/** Translate a known server message to the interface language; otherwise return it unchanged. */
 export function localizeServerMessage(message: string): string {
-  if (currentLanguage() !== "en" || !message) return message;
+  if (!message) return message;
+  if (currentLanguage() !== "en") {
+    const exact = englishMessages[message.trim()];
+    if (exact) return exact;
+    // Messages that embed a number (limits) are matched by their fixed prefix.
+    if (/^A trip can have at most \d+ stops\.$/.test(message.trim())) return message.replace(/^A trip can have at most (\d+) stops\.$/, "يمكن أن تحتوي الرحلة على $1 محطة كحد أقصى.");
+    if (/^Days must be between 1 and \d+\.$/.test(message.trim())) return message.replace(/^Days must be between 1 and (\d+)\.$/, "الأيام يجب أن تكون بين 1 و$1.");
+    if (/^A review can include at most \d+ photos\.$/.test(message.trim())) return message.replace(/^A review can include at most (\d+) photos\.$/, "يمكن أن يحتوي التقييم على $1 صور كحد أقصى.");
+    return message;
+  }
   const trimmed = message.trim();
   if (serverMessages[trimmed]) return serverMessages[trimmed];
   // Several messages can be joined with a space: translate each known one.

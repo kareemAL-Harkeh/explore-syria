@@ -9,9 +9,12 @@ import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
 import { apiClient, type AppApiError } from "@/lib/apiClient";
 import { useLanguage } from "@/lib/LanguageContext";
+import { useSeo } from "@/hooks/useSeo";
+import { SITE_NAME, buildTitle } from "@/lib/seo";
 
 export default function Login() {
   const { t, direction } = useLanguage();
+  useSeo({ title: buildTitle(t("تسجيل الدخول"), SITE_NAME), path: "/login", noindex: true });
   const [, setLocation] = useLocation();
   const { login } = useAuth();
   const [email, setEmail] = useState("");
